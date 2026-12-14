@@ -3,8 +3,8 @@
 // Interface: createImporter({ library, toast, onDone }) -> { render(el) }
 //   render draws the sheet into el; the file is read in this browser (exports.js) and never sent anywhere.
 //   Importing is one library.act("import"), so one Undo takes it all back. onDone(result) runs after an import.
-import { readExport } from "./exports.js?v=286a4f519f";
-import { STATUS, fmtFinished } from "./library.js?v=286a4f519f";
+import { readExport } from "./exports.js?v=52e832f147";
+import { STATUS, fmtFinished } from "./library.js?v=52e832f147";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const n0 = n => n.toLocaleString("en-GB");

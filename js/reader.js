@@ -5,11 +5,11 @@
 //    the reading log, marginalia and a commonplace book, kin and colophon. Page turns animate a leaf.
 //  - Everything that changes data goes through library.act(); the reader repaints on every library change.
 //  - anchorFor(id) returns the shelf element to fly back to on close (or null).
-import { STATUS, pace, finishedOn, today, fmtFinished, finishDate, MONTHS } from "./library.js?v=286a4f519f";
-import { LISTS } from "./taste.js?v=286a4f519f";
-import { CATS } from "./covers.js?v=286a4f519f";
-import { clock } from "./timer.js?v=286a4f519f";
-import { input as starInput } from "./stars.js?v=286a4f519f";
+import { STATUS, pace, finishedOn, today, fmtFinished, finishDate, MONTHS } from "./library.js?v=52e832f147";
+import { LISTS } from "./taste.js?v=52e832f147";
+import { CATS } from "./covers.js?v=52e832f147";
+import { clock } from "./timer.js?v=52e832f147";
+import { input as starInput } from "./stars.js?v=52e832f147";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));

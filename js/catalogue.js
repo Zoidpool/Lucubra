@@ -21,6 +21,8 @@ const WD = "https://query.wikidata.org/sparql";
 const GB = "https://www.googleapis.com/books/v1/volumes";
 const PACE = { openlibrary: 1000, wikidata: 1000, google: 250 };
 const TIMEOUT = 15000; // a request that hasn't answered by then counts as missed, so one slow query can't stall the queue
+// years and page counts from outside sources are taken only as numbers, so they are safe to show in the page
+const num = x => (x !== null && x !== "" && Number.isFinite(+x) ? +x : null);
 const OL_FIELDS = "key,title,author_name,first_publish_year,number_of_pages_median,subject,editions,editions.key,editions.isbn,editions.publisher,editions.language,editions.title";
 
 // ---- matching ----
@@ -65,9 +67,9 @@ const SOURCES = {
       const e = d.editions?.docs?.[0] || {};
       return {
         source: "openlibrary", id: d.key?.replace("/works/", ""), olid: d.key?.replace("/works/", ""),
-        title: d.title, author: person(d.author_name?.[0]), authors: (d.author_name || []).map(person), year: d.first_publish_year ?? null,
+        title: d.title, author: person(d.author_name?.[0]), authors: (d.author_name || []).map(person), year: num(d.first_publish_year),
         editionCount: d.editions?.numFound ?? 0,
-        pages: d.number_of_pages_median ?? null, publisher: tidyPublisher(e.publisher?.[0]), isbns: (e.isbn || []).filter(i => i.length === 13).concat((e.isbn || []).filter(i => i.length === 10)),
+        pages: num(d.number_of_pages_median), publisher: tidyPublisher(e.publisher?.[0]), isbns: (e.isbn || []).filter(i => i.length === 13).concat((e.isbn || []).filter(i => i.length === 10)),
         genres: d.subject || [], language: LANG[e.language?.[0]] || e.language?.[0] || null, edition: e.key?.replace("/books/", "") || null,
       };
     });
@@ -96,7 +98,7 @@ const SOURCES = {
       const v = k => b[k]?.value ?? null;
       return {
         source: "wikidata", id: v("work")?.split("/").pop(), olid: v("olid"), title: v("workLabel"), author: v("author"), authors: [v("author")].filter(Boolean),
-        year: v("year") ? +v("year") : null, series: v("seriesLabel"), seriesId: v("series")?.split("/").pop() || null, seriesIndex: v("ord") && /^\d+(\.\d+)?$/.test(v("ord")) ? +v("ord") : null,
+        year: num(v("year")), series: v("seriesLabel"), seriesId: v("series")?.split("/").pop() || null, seriesIndex: v("ord") && /^\d+(\.\d+)?$/.test(v("ord")) ? +v("ord") : null,
         genres: (v("genres") || "").split("|").filter(Boolean),
       };
     }).filter(c => (seen.has(c.id) ? false : seen.add(c.id)));
@@ -109,7 +111,7 @@ const SOURCES = {
       const v = i.volumeInfo || {}, ids = v.industryIdentifiers || [];
       return {
         source: "google", id: i.id, title: v.title, author: v.authors?.[0] || null, authors: v.authors || [],
-        year: /^\d{4}/.test(v.publishedDate || "") ? +v.publishedDate.slice(0, 4) : null, pages: v.pageCount || null,
+        year: /^\d{4}/.test(v.publishedDate || "") ? +v.publishedDate.slice(0, 4) : null, pages: num(v.pageCount) || null,
         publisher: tidyPublisher(v.publisher), isbns: ids.filter(x => x.type === "ISBN_13").map(x => x.identifier).concat(ids.filter(x => x.type === "ISBN_10").map(x => x.identifier)),
         genres: (v.categories || []).flatMap(c => c.split(/\s*\/\s*/)), language: v.language || null,
       };

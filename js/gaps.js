@@ -97,7 +97,7 @@ export function createGaps({ library, catalogue, onChange = () => {} }) {
   function row(id, f) {
     const b = library.get(id); if (!b) return "";
     const chips = f.shown.map(k => `<span class="gp-f" title="From ${esc(SRC[f.from[k]] || f.from[k])}"><small>${esc(NAMES[k] || "number in series")}</small>${esc(fmt(k, f.facts[k]))}</span>`).join("");
-    const found = f.sure ? "" : `<p class="gp-who">Found <b>${esc(f.record.title)}</b> by ${esc(f.record.author || "?")}${f.record.year ? `, ${f.record.year}` : ""}. Is that this book?</p>`;
+    const found = f.sure ? "" : `<p class="gp-who">Found <b>${esc(f.record.title)}</b> by ${esc(f.record.author || "?")}${f.record.year ? `, ${esc(f.record.year)}` : ""}. Is that this book?</p>`;
     return `<li class="gp-row${f.sure ? "" : " gp-unsure"}"><label><input type="checkbox" data-gpick="${esc(id)}" ${S.picked.has(id) ? "checked" : ""}>
       <span class="gp-t"><b>${esc(String(b.title).split(":")[0])}</b> <span>${esc(b.author)}</span></span></label>${found}<div class="gp-fs">${chips}</div></li>`;
   }

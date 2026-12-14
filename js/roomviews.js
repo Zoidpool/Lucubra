@@ -6,7 +6,7 @@
 //   drawers  the card catalogue: a cabinet with a drawer per group; the open drawer's cards stand in a tray you flip through
 // Every book element carries data-book, so the key's highlighting, the hover card and opening a book work as elsewhere.
 // rerender() asks for the same view again (used when a drawer opens).
-import { STATUS, finishedOn, fmtFinished } from "./library.js?v=286a4f519f";
+import { STATUS, finishedOn, fmtFinished } from "./library.js?v=52e832f147";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
