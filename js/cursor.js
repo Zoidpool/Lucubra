@@ -1,5 +1,7 @@
 // Cursor: a brass ring that trails the pointer and says what a click will do. Mouse only; off when motion is reduced.
 // Interface: startCursor() — reads data-cue on (or above) the hovered element, else "Open" over books.
+//   data-cue-small on that element shows the cue as a small tag under the pointer instead of the big disc (for small,
+//   close-set buttons such as the room switch, where the disc would cover the neighbours).
 export function startCursor() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
   const ring = document.createElement("div");
@@ -14,7 +16,9 @@ export function startCursor() {
     if (!shown) { shown = true; cx = x; cy = y; ring.classList.add("on"); }
     const t = e.target.closest?.("[data-cue],[data-book],button,a,input,select,textarea,label");
     const cue = t?.dataset.cue ?? (t?.matches("[data-book]") ? "Open" : "");
-    ring.classList.toggle("big", !!cue);
+    const tag = !!cue && t.hasAttribute("data-cue-small");
+    ring.classList.toggle("big", !!cue && !tag);
+    ring.classList.toggle("tag", tag);
     ring.classList.toggle("small", !!t && !cue);
     if (label.textContent !== cue) label.textContent = cue;
   }, { passive: true });

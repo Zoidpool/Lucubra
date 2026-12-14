@@ -6,7 +6,7 @@
 //    files, or this browser's storage); memoryStore below is for tests.
 //  - facts you change with "edit" are marked as yours (book.from[field] = "you"); "fill" sets facts found by the catalogue.
 
-import { FACTS } from "./records.js?v=52e832f147";
+import { FACTS } from "./records.js?v=dddabd28f6";
 
 export const STATUS = { read: "Read", reading: "Reading", "to-read": "Up next", recommended: "Wishlist", dismissed: "Set aside" };
 

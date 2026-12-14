@@ -1,10 +1,12 @@
 // The "Bring your library" sheet: choose an export file (Goodreads, StoryGraph, LibraryThing, Libib or a spreadsheet),
-// see what it holds, import it in one step.
+// see what it holds, import it in one step. Or start from a few starter lists (starters.js): their books go on your
+// wishlist, a shelf per list, so a new library isn't empty.
 // Interface: createImporter({ library, toast, onDone }) -> { render(el) }
 //   render draws the sheet into el; the file is read in this browser (exports.js) and never sent anywhere.
 //   Importing is one library.act("import"), so one Undo takes it all back. onDone(result) runs after an import.
-import { readExport } from "./exports.js?v=52e832f147";
-import { STATUS, fmtFinished } from "./library.js?v=52e832f147";
+import { readExport } from "./exports.js?v=dddabd28f6";
+import { STATUS, fmtFinished } from "./library.js?v=dddabd28f6";
+import { STARTERS, starterBooks } from "./starters.js?v=dddabd28f6";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const n0 = n => n.toLocaleString("en-GB");
@@ -12,6 +14,7 @@ const books = n => `${n0(n)} book${n === 1 ? "" : "s"}`;
 
 export function createImporter({ library, toast, onDone }) {
   let read = null, name = "", fill = true; // what the chosen file held, its name, and whether to fill in what your copies miss
+  const picked = new Set(); // the starter lists chosen
 
   function render(el) {
     const dry = read && read.books.length ? library.act("import", null, { books: read.books, dry: true }) : null;
@@ -42,7 +45,15 @@ export function createImporter({ library, toast, onDone }) {
           : `<h3>Nothing to add</h3><p class="hint">${esc(dry?.message || read.problems[0]?.why || "That file had no books in it.")}</p>`}
         ${read.problems.length && read.books.length ? `<p class="hint">${n0(read.problems.length)} row${read.problems.length === 1 ? "" : "s"} had no title or author and will be left out.</p>` : ""}
         ${dry?.ok && go ? `<div class="row"><button type="button" class="btn ink" data-im-go>${dry.added ? `Import ${books(dry.added)}` : `Fill in ${books(gapsList.length)}`}${dry.added && fill && gapsList.length ? ` and fill in ${n0(gapsList.length)}` : ""}</button><span class="hint">One Undo takes it all back.</span></div>` : ""}
-      </div>` : ""}`;
+      </div>` : ""}
+      ${starters()}`;
+    el.querySelectorAll("[data-st]").forEach(b => (b.onclick = () => { const id = b.dataset.st; picked.has(id) ? picked.delete(id) : picked.add(id); render(el); }));
+    const stGo = el.querySelector("[data-st-go]");
+    if (stGo) stGo.onclick = () => {
+      const r = library.act("import", null, { books: starterBooks([...picked]) });
+      toast(r.ok ? `${r.message} to your wishlist` : r.message, r.ok);
+      if (r.ok) { picked.clear(); onDone?.(r); }
+    };
     el.querySelector("[data-im-file]").onchange = async e => {
       const f = e.target.files?.[0]; if (!f) return;
       name = f.name; read = readExport(await f.text()); render(el);
@@ -55,6 +66,17 @@ export function createImporter({ library, toast, onDone }) {
       toast(r.message, r.ok);
       if (r.ok) { read = null; onDone?.(r); }
     };
+  }
+  // starter lists: pick any, see how many are new to you, add them to the wishlist in one step (one Undo)
+  function starters() {
+    const dry = picked.size ? library.act("import", null, { books: starterBooks([...picked]), dry: true }) : null;
+    return `<div class="im-start"><h3>${library.all().length ? "Or add a starter list" : "Or start with a few lists"}</h3>
+      <p class="hint">A dozen well-loved books of each kind, put on your wishlist to look through. Pick as many as you like.</p>
+      <div class="st-lists">${STARTERS.map(l => `<button type="button" class="st-list" data-st="${l.id}" aria-pressed="${picked.has(l.id)}">
+        <b>${esc(l.name)}</b><small>${esc(l.blurb)}</small></button>`).join("")}</div>
+      ${dry ? `<div class="row">${dry.added ? `<button type="button" class="btn ink" data-st-go>Add ${books(dry.added)} to my wishlist</button><span class="hint">${dry.already ? `${books(dry.already)} you already have stay as they are. ` : ""}One Undo takes it all back.</span>`
+        : `<span class="hint">You already have every book on ${picked.size === 1 ? "that list" : "those lists"}.</span>`}</div>` : ""}
+    </div>`;
   }
   return { render };
 }

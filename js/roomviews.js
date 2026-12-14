@@ -6,7 +6,7 @@
 //   drawers  the card catalogue: a cabinet with a drawer per group; the open drawer's cards stand in a tray you flip through
 // Every book element carries data-book, so the key's highlighting, the hover card and opening a book work as elsewhere.
 // rerender() asks for the same view again (used when a drawer opens).
-import { STATUS, finishedOn, fmtFinished } from "./library.js?v=52e832f147";
+import { STATUS, finishedOn, fmtFinished } from "./library.js?v=dddabd28f6";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -155,6 +155,7 @@ export function createRoomViews({ covers, rerender }) {
         const k = i - cur;
         c.style.setProperty("--k", k);
         c.classList.toggle("past", k < 0); c.classList.toggle("front", k === 0); c.classList.toggle("far", k > 9);
+        c.classList.toggle("gone", k < -2 || k > 11); // well out of sight: not drawn at all, so flipping stays smooth in a big drawer
         if (k) c.setAttribute("data-noopen", ""); else c.removeAttribute("data-noopen");
         c.tabIndex = k === 0 ? 0 : -1;
       });
@@ -162,8 +163,17 @@ export function createRoomViews({ covers, rerender }) {
       if (focus) cards[cur]?.focus({ preventScroll: true });
     };
     show(cur);
-    let wheelT = 0;
-    tray.addEventListener("wheel", e => { e.preventDefault(); const now = performance.now(); if (now - wheelT < 60) return; wheelT = now; show(cur + (e.deltaY > 0 ? 1 : -1)); }, { passive: false });
+    // a mouse wheel notch is one card; a trackpad's many small scrolls add up, a card per 60 px, at most one card every 70 ms
+    let wheelT = 0, pending = 0;
+    tray.addEventListener("wheel", e => {
+      e.preventDefault();
+      const px = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
+      if (Math.sign(px) !== Math.sign(pending)) pending = 0;
+      pending += px;
+      const now = performance.now();
+      if (Math.abs(pending) < 60 || now - wheelT < 70) return;
+      wheelT = now; show(cur + Math.sign(pending)); pending = 0;
+    }, { passive: false });
     tray.addEventListener("keydown", e => {
       const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, PageDown: 10, PageUp: -10 }[e.key];
       if (d) { e.preventDefault(); show(cur + d, true); }

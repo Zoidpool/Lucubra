@@ -13,7 +13,7 @@
 // }
 // Colours are OKLCH so each set of keys is evenly spaced in hue or lightness; a light colour gets dark lettering.
 
-import { ERAS, LENS, eraKey, lenKey } from "./query.js?v=52e832f147";
+import { ERAS, LENS, eraKey, lenKey } from "./query.js?v=dddabd28f6";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -27,6 +27,9 @@ const SHELF = {
   "European Classics": C(0.63, 0.11, 85), "Philosophy & Strategy": C(0.43, 0.13, 310), "Business & Ideas": C(0.58, 0.035, 70),
   "Childhood Classics": C(0.7, 0.13, 150), "Black Library": C(0.27, 0.025, 150), "Comics & Graphic Novels": C(0.64, 0.16, 18),
   "Russian Classics": C(0.5, 0.17, 38), "Epic Poetry & Antiquity": C(0.74, 0.12, 95), "Gothic & Horror Classics": C(0.3, 0.07, 350),
+  // the starter lists' shelves (starters.js)
+  Classics: C(0.54, 0.09, 70), "Contemporary Fiction": C(0.6, 0.1, 205), Romance: C(0.6, 0.14, 0), Horror: C(0.31, 0.11, 20),
+  "Science & Ideas": C(0.52, 0.1, 170), "History & Biography": C(0.46, 0.08, 45),
   Other: C(0.5, 0.02, 60),
 };
 const GREY = C(0.36, 0.01, 60);
