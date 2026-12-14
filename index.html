@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lucubra</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=a988927a2f">
+<link rel="stylesheet" href="fonts/fonts.css?v=88e75877d0">
 <style>
 :root{
   --wall:#12201a; --wall2:#1b2f26; --wood:#2e1a0f; --wood2:#4d2e1a; --wood3:#6b4226;
@@ -1177,6 +1177,7 @@ body:has(.qin:hover) .cursor{opacity:0}
   <nav class="roomsw" id="roomsw" aria-label="Room"></nav>
   <label class="qpill"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sr">Filter by words</span><input id="qbox" autocomplete="off" placeholder="Filter by title, author, series"><button type="button" id="qx" hidden aria-label="Clear the words">×</button></label>
   <div class="tools">
+    <button type="button" class="tbtn" id="swap" hidden></button>
     <button type="button" class="tbtn" id="search" data-cue="Find"><span class="lbl2">Find a book</span><kbd>/</kbd></button>
     <button type="button" class="tbtn" id="dice" data-cue="Pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/></svg><span class="lbl2">Pick for me</span></button>
     <button type="button" class="tbtn" id="tri" data-cue="Sort">Sort my wishlist</button>
@@ -1209,6 +1210,6 @@ body:has(.qin:hover) .cursor{opacity:0}
   <ul id="pal-list" role="listbox"></ul>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js?v=a988927a2f"></script>
+<script type="module" src="js/app.js?v=88e75877d0"></script>
 </body>
 </html>
