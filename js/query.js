@@ -16,8 +16,8 @@
 //   fromHash(str) -> state, toHash(state) -> str     state is a plain object: { s, c, a, era, len, st, react, fv, nt, l, ser, fin, q, g, o, od, v, ax, cb, ar, cv }
 //   run(books, state, { covers, tasteFor }) -> { items, groups: [{ label, books }], counts: { facet: { c: { value: n }, opts } }, total, taste }
 // Everything is pure: same books, state and helpers, same answer. Nothing is kept between calls.
-import { finishedOn, fmtFinished, STATUS } from "./library.js?v=dddabd28f6";
-import { LISTS } from "./taste.js?v=dddabd28f6";
+import { finishedOn, fmtFinished, STATUS } from "./library.js?v=a988927a2f";
+import { LISTS } from "./taste.js?v=a988927a2f";
 
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const Y = new Date().getFullYear();

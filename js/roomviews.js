@@ -6,7 +6,7 @@
 //   drawers  the card catalogue: a cabinet with a drawer per group; the open drawer's cards stand in a tray you flip through
 // Every book element carries data-book, so the key's highlighting, the hover card and opening a book work as elsewhere.
 // rerender() asks for the same view again (used when a drawer opens).
-import { STATUS, finishedOn, fmtFinished } from "./library.js?v=dddabd28f6";
+import { STATUS, finishedOn, fmtFinished } from "./library.js?v=a988927a2f";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -155,7 +155,7 @@ export function createRoomViews({ covers, rerender }) {
         const k = i - cur;
         c.style.setProperty("--k", k);
         c.classList.toggle("past", k < 0); c.classList.toggle("front", k === 0); c.classList.toggle("far", k > 9);
-        c.classList.toggle("gone", k < -2 || k > 11); // well out of sight: not drawn at all, so flipping stays smooth in a big drawer
+        c.classList.toggle("offdeck", k < -2 || k > 11); // well out of sight: not drawn at all, so flipping stays smooth in a big drawer
         if (k) c.setAttribute("data-noopen", ""); else c.removeAttribute("data-noopen");
         c.tabIndex = k === 0 ? 0 : -1;
       });
