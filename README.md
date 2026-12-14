@@ -2,7 +2,7 @@
 
 A home library you can walk around in: your books on cloth-bound spines, shelved by genre, with filters that read like a sentence ("Show me books I've read on the Science Fiction shelf, newest finished first"), a reading desk for the book you're on, and a year-in-books summary at the end.
 
-**Try it:** open the site and you'll find Andrei's library as a sample to look around in. Changes to the sample aren't saved.
+**Try it:** open the site and you'll find Zoidpool's library (the author's own) as a sample to look around in. Changes to the sample aren't saved.
 
 ## Bring your own library
 
