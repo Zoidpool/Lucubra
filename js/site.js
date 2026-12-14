@@ -1,0 +1,16 @@
+// Which build this is. The local app (your own folder) is the default below; tools/build_site.py writes the public
+// site's copy of this file with public: true.
+// Interface: SITE.public  the public "try it" site: it opens on the sample library unless this browser holds the visitor's own,
+//                         never saves changes to the sample, and shows no cover pictures and no sounds
+//            SITE.sample  where the sample library file is ({ entries, records }), relative to the page
+//            SITE.owner   whose library the sample is, for the banner
+//            siteLibrary() -> { askSample, options }   what a page passes to openLibrary (source.js): on the public site,
+//                         ?sample opens the sample without touching the visitor's own library (askSample), and there
+//                         are no data files to look for; locally, the defaults
+export const SITE = { public: true, sample: "data/sample.json?v=286a4f519f", owner: "Andrei" };
+export function siteLibrary(search = globalThis.location?.search || "") {
+  const askSample = SITE.public && new URLSearchParams(search).has("sample");
+  return { askSample, options: SITE.public
+    ? { storage: askSample ? null : globalThis.localStorage, base: null, sample: () => fetch(SITE.sample).then(r => r.json()) }
+    : {} };
+}

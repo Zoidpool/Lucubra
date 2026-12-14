@@ -1,0 +1,38 @@
+// Flip: change the page and let every book that stays in view travel to its new place.
+// Interface: morph(root, change) — change() rebuilds the DOM under root; books are matched by data-book.
+//   Books that were on screen glide from their old box to the new one; books new to the screen rise in, a few at a time.
+//   Anything inside [data-noflip] (the sky map, the card drawer) is left to animate itself.
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const onScreen = r => r.bottom > -80 && r.top < innerHeight + 80 && r.right > -80 && r.left < innerWidth + 80;
+
+export function morph(root, change) {
+  if (calm()) return change();
+  const before = new Map();
+  for (const el of root.querySelectorAll("[data-book]")) {
+    if (before.has(el.dataset.book) || el.closest("[data-noflip]")) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width && onScreen(r)) before.set(el.dataset.book, r);
+    if (before.size > 220) break;
+  }
+  const out = change();
+  let fresh = 0, moved = 0;
+  const seen = new Set();
+  for (const el of root.querySelectorAll("[data-book]")) {
+    const id = el.dataset.book;
+    if (seen.has(id) || el.closest("[data-noflip]")) continue; seen.add(id);
+    const r = el.getBoundingClientRect();
+    if (!r.width || !onScreen(r)) continue;
+    const a = before.get(id);
+    if (a && moved < 220) {
+      moved++;
+      const dx = a.left - r.left, dy = a.top - r.top, sx = a.width / r.width, sy = a.height / r.height;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < .01) continue;
+      el.animate([{ transformOrigin: "0 0", transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})` }, { transformOrigin: "0 0", transform: "none" }],
+        { duration: 620, easing: "cubic-bezier(.2,.8,.2,1)", delay: Math.min(moved, 60) * 4 });
+    } else if (fresh < 80) {
+      el.animate([{ opacity: 0, transform: "translateY(26px)" }, { opacity: 1, transform: "none" }],
+        { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)", delay: 120 + fresh++ * 14, fill: "backwards" });
+    }
+  }
+  return out;
+}

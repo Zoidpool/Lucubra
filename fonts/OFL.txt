@@ -1,0 +1,5 @@
+These fonts are free software under the SIL Open Font License, Version 1.1 (https://openfontlicense.org),
+downloaded from Google Fonts: IM Fell English and IM Fell English SC (Igino Marini), EB Garamond (Georg Duffner, Octavio Pardo),
+Caveat (Impallari Type), Alegreya Sans (Huerta Tipográfica), Big Shoulders Display (Patric King), Instrument Sans (Instrument),
+Bodoni Moda (Owen Earl), Jost (Owen Earl), Courier Prime (Alan Dague-Greene), Libre Caslon Text (Impallari Type).
+Each font's copyright stays with its authors; the license text is at https://openfontlicense.org/open-font-license-official-text/
