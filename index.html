@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lucubra: your books on shelves you can walk along. Import from Goodreads, StoryGraph or a CSV; everything stays in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312201a'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-size='22' text-anchor='middle' fill='%23ecd393'%3EL%3C/text%3E%3C/svg%3E">
 <title>Lucubra</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=0c97cf25e5">
+<link rel="stylesheet" href="fonts/fonts.css?v=7291e3f3ab">
 <style>
 :root{
   --wall:#12201a; --wall2:#1b2f26; --wood:#2e1a0f; --wood2:#4d2e1a; --wood3:#6b4226;
@@ -13,6 +15,12 @@
   --fell:"IM Fell English SC",Georgia,serif; --fell-i:"IM Fell English",Georgia,serif; --book:"EB Garamond",Georgia,serif; --hand:"Caveat",cursive; --ui:"Alegreya Sans",system-ui,sans-serif;
   color-scheme:dark;
 }
+/* Pointer-driven glows (16 Dec 2026): registered as not inherited, so moving the mouse restyles only the element that holds them,
+   not the ~2,300 elements under it (it was 48 ms per move on a mid-range phone). Initial values = the old var() fallbacks. */
+@property --mx{syntax:"<length-percentage>";inherits:false;initial-value:50%}
+@property --my{syntax:"<length-percentage>";inherits:false;initial-value:20%}
+@property --lx{syntax:"<length-percentage>";inherits:false;initial-value:50%}
+@property --ly{syntax:"<length-percentage>";inherits:false;initial-value:0px}
 *{box-sizing:border-box}
 html{scrollbar-color:var(--wood3) var(--wall)}
 body{margin:0;min-height:100vh;color:var(--paper);font:17px/1.5 var(--ui);background:var(--wall);
@@ -109,7 +117,7 @@ main .lbl{color:var(--sage)}
 .case{position:relative;padding:22px 18px 30px;border-radius:4px 4px 0 0;
   background:linear-gradient(90deg,#1e1009,#2a170c 4%,#2a170c 96%,#1e1009);
   box-shadow:0 0 0 10px var(--wood2),0 0 0 12px #1a0d06,0 30px 80px rgba(0,0,0,.6);margin:12px 12px 0}
-.case::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+.case::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;--lx:inherit;--ly:inherit;
   background:radial-gradient(420px 320px at var(--lx,50%) var(--ly,0),rgba(255,220,150,.13),transparent 70%)}
 .bay{margin:0 0 26px}
 .plaque{display:flex;align-items:baseline;gap:10px;margin:0 0 4px 6px}
@@ -1179,7 +1187,7 @@ body:has(.qin:hover) .cursor{opacity:0}
   <div class="tools">
     <button type="button" class="tbtn" id="swap" hidden></button>
     <button type="button" class="tbtn" id="search" data-cue="Find"><span class="lbl2">Find a book</span><kbd>/</kbd></button>
-    <button type="button" class="tbtn" id="dice" data-cue="Pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/></svg><span class="lbl2">Pick for me</span></button>
+    <button type="button" class="tbtn" id="dice" data-cue="Pick" aria-label="Pick a book for me" title="Pick a book for me"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/></svg><span class="lbl2">Pick for me</span></button>
     <button type="button" class="tbtn" id="tri" data-cue="Sort">Sort my wishlist</button>
     <button type="button" class="tbtn" id="gaps" data-cue="Open">Fill in the gaps</button>
     <button type="button" class="tbtn" id="dia" data-cue="Open">Diary</button>
@@ -1210,6 +1218,6 @@ body:has(.qin:hover) .cursor{opacity:0}
   <ul id="pal-list" role="listbox"></ul>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js?v=0c97cf25e5"></script>
+<script type="module" src="js/app.js?v=7291e3f3ab"></script>
 </body>
 </html>

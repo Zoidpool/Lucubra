@@ -1,27 +1,27 @@
 // App: loads the data, keeps the query in the address, and wires the sentence, the views and the tools together.
-import { createLibrary, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=0c97cf25e5";
-import { openLibrary, startOwnLibrary } from "./source.js?v=0c97cf25e5";
-import { createPrefs } from "./prefs.js?v=0c97cf25e5";
-import { SITE, siteLibrary } from "./site.js?v=0c97cf25e5";
-import { createCatalogue, browserCache } from "./catalogue.js?v=0c97cf25e5";
-import { createGaps } from "./gaps.js?v=0c97cf25e5";
-import { createImporter } from "./importer.js?v=0c97cf25e5";
-import { createStacks } from "./stacks.js?v=0c97cf25e5";
-import { entry as nameEntry } from "./name.js?v=0c97cf25e5";
-import { makeTaste, pickWeighted } from "./taste.js?v=0c97cf25e5";
-import { createCovers, clothOf } from "./covers.js?v=0c97cf25e5";
-import { LISTS } from "./taste.js?v=0c97cf25e5";
-import { createReader } from "./reader.js?v=0c97cf25e5";
-import { sound } from "./sound.js?v=0c97cf25e5";
-import { createTimer, clock } from "./timer.js?v=0c97cf25e5";
-import { diary, acquire } from "./rooms.js?v=0c97cf25e5";
-import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=0c97cf25e5";
-import * as shelfArr from "./arrange.js?v=0c97cf25e5";
-import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=0c97cf25e5";
-import { createViews } from "./views.js?v=0c97cf25e5";
-import { morph } from "./flip.js?v=0c97cf25e5";
-import { startCursor } from "./cursor.js?v=0c97cf25e5";
-import { createTriage } from "./triage.js?v=0c97cf25e5";
+import { createLibrary, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=7291e3f3ab";
+import { openLibrary, startOwnLibrary } from "./source.js?v=7291e3f3ab";
+import { createPrefs } from "./prefs.js?v=7291e3f3ab";
+import { SITE, siteLibrary } from "./site.js?v=7291e3f3ab";
+import { createCatalogue, browserCache } from "./catalogue.js?v=7291e3f3ab";
+import { createGaps } from "./gaps.js?v=7291e3f3ab";
+import { createImporter } from "./importer.js?v=7291e3f3ab";
+import { createStacks } from "./stacks.js?v=7291e3f3ab";
+import { entry as nameEntry } from "./name.js?v=7291e3f3ab";
+import { makeTaste, pickWeighted } from "./taste.js?v=7291e3f3ab";
+import { createCovers, clothOf } from "./covers.js?v=7291e3f3ab";
+import { LISTS } from "./taste.js?v=7291e3f3ab";
+import { createReader } from "./reader.js?v=7291e3f3ab";
+import { sound } from "./sound.js?v=7291e3f3ab";
+import { createTimer, clock } from "./timer.js?v=7291e3f3ab";
+import { diary, acquire } from "./rooms.js?v=7291e3f3ab";
+import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=7291e3f3ab";
+import * as shelfArr from "./arrange.js?v=7291e3f3ab";
+import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=7291e3f3ab";
+import { createViews } from "./views.js?v=7291e3f3ab";
+import { morph } from "./flip.js?v=7291e3f3ab";
+import { startCursor } from "./cursor.js?v=7291e3f3ab";
+import { createTriage } from "./triage.js?v=7291e3f3ab";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -42,7 +42,7 @@ const library = createLibrary(books, store);
 // Import: one sheet to bring a whole library in (Goodreads, StoryGraph, LibraryThing, Libib or a spreadsheet); afterwards, show everything that arrived
 const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDone: r => { sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added) setTimeout(() => toast(`Added ${r.added} books. Fill in the gaps can look up their missing details.`, true), 2600); } });
 // the catalogue keeps finished lookups in this browser; a Google Books key, if you set one, lets it ask Google too
-const stacks = createStacks({ load: () => fetch("data/stacks.json?v=0c97cf25e5").then(r => (r.ok ? r.json() : { authors: [], series: [], books: [] })) });
+const stacks = createStacks({ load: () => fetch("data/stacks.json?v=7291e3f3ab").then(r => (r.ok ? r.json() : { authors: [], series: [], books: [] })) });
 const catalogue = createCatalogue({ cache: browserCache(), stacks, googleKey: prefs.get("google") || null });
 const gaps = createGaps({ library, catalogue, onChange: () => { if (sheetKind === "gaps") openSheet("gaps"); } });
 const covers = createCovers(meta, wiki);
@@ -675,7 +675,9 @@ $("#yside").addEventListener("click", e => {
   if (t.dataset.open) openBook(t.dataset.open, anchorFor(t.dataset.open));
 });
 // keep the sticky headings under the two header rows
-const sizeTop = () => { const b = $(".bar").offsetHeight, f = $("#fbar").offsetHeight; document.documentElement.style.setProperty("--bh", b + "px"); document.documentElement.style.setProperty("--hh", b + f + "px"); };
+// (only when a height really changed: --bh / --hh are inherited, so setting them restyles the whole page)
+let topSizes = "";
+const sizeTop = () => { const b = $(".bar").offsetHeight, f = $("#fbar").offsetHeight; if (topSizes === b + "," + f) return; topSizes = b + "," + f; document.documentElement.style.setProperty("--bh", b + "px"); document.documentElement.style.setProperty("--hh", b + f + "px"); };
 new ResizeObserver(sizeTop).observe($(".bar")); new ResizeObserver(sizeTop).observe($("#fbar"));
 
 // ---------- render ----------
@@ -776,7 +778,12 @@ addEventListener("keydown", e => {
   if (e.key === "z" && (e.ctrlKey || e.metaKey) && !typing) { if (library.undo()) toast("Undone.", false); e.preventDefault(); }
   if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-4]$/.test(e.key)) setState({ v: Object.keys(VIEWS)[+e.key - 1] });
 });
-addEventListener("pointermove", e => { document.body.style.setProperty("--mx", e.clientX + "px"); document.body.style.setProperty("--my", e.clientY + "px"); }, { passive: true });
+// the room's glow follows the pointer: at most once a frame (--mx / --my are registered as not inherited in index.html, so this restyles <body> only)
+let glowRaf = 0, glowX = 0, glowY = 0;
+addEventListener("pointermove", e => {
+  glowX = e.clientX; glowY = e.clientY;
+  if (!glowRaf) glowRaf = requestAnimationFrame(() => { glowRaf = 0; document.body.style.setProperty("--mx", glowX + "px"); document.body.style.setProperty("--my", glowY + "px"); });
+}, { passive: true });
 
 // ---------- start ----------
 render();

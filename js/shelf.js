@@ -36,21 +36,19 @@ export function createShelf(el, { covers, onOpen }) {
   el.classList.add("case");
   el.addEventListener("click", e => { const b = e.target.closest("[data-book]"); if (b) onOpen(b.dataset.book, b); });
 
-  // pointer tilt: the case leans toward the pointer, a lamp glow follows it
+  // a lamp glow follows the pointer (.case::before reads --lx / --ly; they are registered as not inherited in index.html, so
+  // the books inside the case aren't restyled on every move). The tilt variables --rx / --ry that used to be set here had no CSS
+  // reading them and were removed on 16 Dec 2026.
   let raf = 0;
   el.addEventListener("pointermove", e => {
     if (calm() || e.pointerType !== "mouse") return;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
       const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      el.style.setProperty("--ry", (x * 5).toFixed(2) + "deg");
-      el.style.setProperty("--rx", (-y * 3).toFixed(2) + "deg");
       el.style.setProperty("--lx", (e.clientX - r.left) + "px");
       el.style.setProperty("--ly", (e.clientY - r.top) + "px");
     });
   });
-  el.addEventListener("pointerleave", () => { el.style.setProperty("--ry", "0deg"); el.style.setProperty("--rx", "0deg"); });
 
   const PILE = 8;
   // A divider stands on the shelf like a book: a card in the group's colour, its name running up it.
