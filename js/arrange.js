@@ -19,7 +19,7 @@
 //        leave them out, the other rooms still show them); away: Set of tucked book ids (Pick for me and the key skip them)
 //   isArranged(st) -> bool                           anything for "all shelves" to clear
 // Pure: no page, no storage.
-import { vals } from "./query.js?v=4ee5a549dc";
+import { vals } from "./query.js?v=0c97cf25e5";
 
 const split = s => (s ? String(s).split("|").filter(Boolean) : []);
 const join = xs => xs.join("|");

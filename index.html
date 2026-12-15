@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lucubra</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=4ee5a549dc">
+<link rel="stylesheet" href="fonts/fonts.css?v=0c97cf25e5">
 <style>
 :root{
   --wall:#12201a; --wall2:#1b2f26; --wood:#2e1a0f; --wood2:#4d2e1a; --wood3:#6b4226;
@@ -967,7 +967,7 @@ body[data-room=sky] .query .count b{font:italic 500 1.5em var(--fell);color:#ecd
   .rail{display:block;position:sticky;top:var(--hh,110px);height:calc(100vh - var(--hh,110px));overflow:auto;padding:22px 10px 40px 18px;border-right:1px solid var(--line);scrollbar-width:thin}
   .presets{display:none}
 }
-@media (max-width:760px){.qpill{order:4;max-width:none;flex-basis:100%}}
+@media (max-width:760px){.qpill{order:4;max-width:none;flex-basis:100%}.bar .tools{flex-wrap:wrap}}  /* phones: the tool buttons wrap instead of running off the screen (15 Dec 2026) */
 .tbtn{white-space:nowrap;flex:none}
 .bar .tools{flex:none}
 .qpill{min-width:150px}
@@ -1210,6 +1210,6 @@ body:has(.qin:hover) .cursor{opacity:0}
   <ul id="pal-list" role="listbox"></ul>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js?v=4ee5a549dc"></script>
+<script type="module" src="js/app.js?v=0c97cf25e5"></script>
 </body>
 </html>
