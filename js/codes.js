@@ -13,7 +13,7 @@
 // }
 // Colours are OKLCH so each set of keys is evenly spaced in hue or lightness; a light colour gets dark lettering.
 
-import { ERAS, LENS, eraKey, lenKey } from "./query.js?v=e5c9887e03";
+import { ERAS, LENS, eraKey, lenKey } from "./query.js?v=7c722572ea";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -37,6 +37,9 @@ const GREY = C(0.36, 0.01, 60);
 export function createCodes({ yearOf, pagesOf }) {
   const eraOf = b => { const y = yearOf(b); return y == null ? "" : y < 1800 ? "old" : y < 1945 ? "classic" : "modern"; };
 
+  // how you own a book (book.copies): print and digital together, print only, e-book, audiobook, or not marked
+  const ownKey = b => { const c = b.copies || [], p = c.includes("print"), d = c.includes("ebook") || c.includes("audio");
+    return p && d ? "both" : p ? "print" : c.includes("ebook") ? "ebook" : c.includes("audio") ? "audio" : ""; };
   const MODES = {
     shelf: {
       label: "Shelf", phrase: "coloured by shelf",
@@ -65,6 +68,13 @@ export function createCodes({ yearOf, pagesOf }) {
       colour: k => ({ old: C(0.42, 0.08, 55), c19: C(0.42, 0.13, 15), early: C(0.44, 0.1, 305), post: C(0.5, 0.11, 240), now: C(0.68, 0.12, 175) }[k] || GREY),
       filter: k => (k ? { era: k } : null),
     },
+    owned: {
+      label: "Owned copy", phrase: "coloured by how I own them",
+      key: ownKey,
+      keys: () => [["print", "Print"], ["both", "Print and digital"], ["ebook", "E-book"], ["audio", "Audiobook"], ["", "Not marked"]],
+      colour: k => ({ print: C(0.44, 0.1, 45), both: C(0.66, 0.13, 85), ebook: C(0.56, 0.12, 225), audio: C(0.5, 0.14, 310) }[k] || GREY),
+      filter: k => ({ print: { own: "print" }, both: { own: "print" }, ebook: { own: "ebook" }, audio: { own: "audio" } }[k] || { own: "none" }),
+    },
     length: {
       label: "Length", phrase: "coloured by length",
       key: b => lenKey(pagesOf(b)),
@@ -76,6 +86,8 @@ export function createCodes({ yearOf, pagesOf }) {
 
   const api = {
     MODES, era: eraOf,
+    // owned, but with no print copy: drawn as a see-through spine (class m-digital) whatever the colour mode
+    digitalOnly: b => { const c = b.copies || []; return c.length > 0 && !c.includes("print"); },
     modeOf: cb => (MODES[cb] ? cb : "shelf"),
     colour(b, mode) {
       const M = MODES[mode] || MODES.shelf, base = M.colour(M.key(b)) || GREY;
@@ -110,6 +122,7 @@ export function createCodes({ yearOf, pagesOf }) {
       { key: "fav", label: "Star at the head: favourite", test: b => !!b.favorite },
       { key: "old", label: "Raised ribs: written before 1800", test: b => eraOf(b) === "old" },
       { key: "classic", label: "Dark label: 1800 to 1944", test: b => eraOf(b) === "classic" },
+      { key: "digital", label: "See-through, glowing: owned only as an e-book or audiobook", test: b => api.digitalOnly(b) },
     ],
     marks(b) {
       const n = parseFloat(b.seriesIndex);

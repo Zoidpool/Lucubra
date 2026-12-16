@@ -3,14 +3,14 @@
 //   result comes from query.run(); ui holds per-view settings (cover size, selection, expanded groups).
 //   highlight(ids) dims every other book on the stage (the key uses it); null clears it.
 //   Hovering or focusing a book on the shelf or the timeline shows a card with what its spine can't fit.
-import { createShelf } from "./shelf.js?v=e5c9887e03";
-import { STATUS, finishedOn, fmtFinished, ownedLine } from "./library.js?v=e5c9887e03";
-import { createRoomViews } from "./roomviews.js?v=e5c9887e03";
-import { clothOf } from "./covers.js?v=e5c9887e03";
-import { sortOf } from "./query.js?v=e5c9887e03";
-import { estimate } from "./defer.js?v=e5c9887e03";
-import { layoutOf } from "./state.js?v=e5c9887e03";
-import { view as starView, input as starInput } from "./stars.js?v=e5c9887e03";
+import { createShelf } from "./shelf.js?v=7c722572ea";
+import { STATUS, finishedOn, fmtFinished, ownedLine } from "./library.js?v=7c722572ea";
+import { createRoomViews } from "./roomviews.js?v=7c722572ea";
+import { clothOf } from "./covers.js?v=7c722572ea";
+import { sortOf } from "./query.js?v=7c722572ea";
+import { estimate } from "./defer.js?v=7c722572ea";
+import { layoutOf } from "./state.js?v=7c722572ea";
+import { view as starView, input as starInput } from "./stars.js?v=7c722572ea";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
@@ -72,7 +72,7 @@ export function createViews({ covers, onOpen }) {
   function coversView(el, r, st, ui) {
     el.innerHTML = r.groups.map(g => `<section class="cgroup">${head(g, g.books.length)}
       <div class="wall" style="--cs:${ui.size}px">${capped(g, ui).map(b => `<button type="button" class="tile" data-book="${esc(b.id)}" style="${covers.paint(b)}" aria-label="${esc(b.title)} by ${esc(b.author)}">
-        <span class="tl">${covers.front(b)}<i class="glare"></i>${b.status === "reading" ? `<i class="prog" style="--p:${b.pages ? Math.min(100, Math.round(100 * (b.currentPage || 0) / b.pages)) : 0}%"></i>` : ""}</span>
+        <span class="tl">${covers.front(b)}<i class="glare"></i>${covers.codes.digitalOnly(b) ? `<i class="tdig">${(b.copies || []).includes("ebook") ? "E-book" : "Audiobook"}</i>` : ""}${b.status === "reading" ? `<i class="prog" style="--p:${b.pages ? Math.min(100, Math.round(100 * (b.currentPage || 0) / b.pages)) : 0}%"></i>` : ""}</span>
         <span class="cap"><b>${esc(b.title)}</b><span>${esc(b.author)}</span>${b.rating ? starView(b.rating, "st") : ""}</span></button>`).join("")}</div>${more(g, ui)}</section>`).join("");
     estimate(el, ".cgroup", ".tile");   // off-screen groups skip layout (defer.js)
     el.onpointermove = e => {

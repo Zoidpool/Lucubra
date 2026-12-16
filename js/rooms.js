@@ -1,7 +1,7 @@
 // Sheets: the diary and the acquisitions desk. Each is one function: render(el, ctx) where ctx = { library, covers, tasteFor, ui, rerender, onOpen, onShelved, toast }.
 // The rooms keep their own filter state in ctx.ui and call ctx.rerender() after changing it.
-import { STATUS, finishedIn, MONTHS_SHORT, parseDay, today } from "./library.js?v=e5c9887e03";
-import { CATS, clothOf } from "./covers.js?v=e5c9887e03";
+import { STATUS, finishedIn, MONTHS_SHORT, parseDay, today } from "./library.js?v=7c722572ea";
+import { CATS, clothOf } from "./covers.js?v=7c722572ea";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));

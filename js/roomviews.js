@@ -6,7 +6,7 @@
 //   drawers  the card catalogue: a cabinet with a drawer per group; the open drawer's cards stand in a tray you flip through
 // Every book element carries data-book, so the key's highlighting, the hover card and opening a book work as elsewhere.
 // rerender() asks for the same view again (used when a drawer opens).
-import { STATUS, finishedOn, fmtFinished } from "./library.js?v=e5c9887e03";
+import { STATUS, finishedOn, fmtFinished, ownedLine } from "./library.js?v=7c722572ea";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -21,7 +21,7 @@ export function createRoomViews({ covers, rerender }) {
     const band = (b, i) => {
       const { h, t } = covers.dims(b), hs = hash(b.id), era = covers.codes.era(b);
       const w = Math.round(58 + ((h - 118) / 58) * 36), off = (hs % 9) - 4, title = String(b.title).split(":")[0];
-      return `<button type="button" class="band s-${b.status}${era ? " e-" + era : ""}" data-book="${esc(b.id)}"
+      return `<button type="button" class="band s-${b.status}${era ? " e-" + era : ""}${covers.codes.digitalOnly(b) ? " m-digital" : ""}" data-book="${esc(b.id)}"
         style="${covers.paint(b)};--bw:${w}%;--bo:${off * 0.6}%;--bh:${Math.round(t * 1.1 + 22)}px;--rot:${((hs >> 3) % 5 - 2) * 0.18}deg;--i:${i}"
         aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}, ${STATUS[b.status]}">
         ${b.series && b.seriesIndex ? `<span class="bno">${esc(b.seriesIndex)}</span>` : ""}
@@ -59,7 +59,7 @@ export function createRoomViews({ covers, rerender }) {
         const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
         pos.set(b.id, [x, y]);
         const p = covers.pagesOf(b) || 300, R = Math.min(6.5, 1.3 + p / 230);
-        stars += `<g class="star s-${b.status}${b.rating === 5 ? " five" : ""}" data-book="${esc(b.id)}" tabindex="0" role="button" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}, ${STATUS[b.status]}" style="${covers.paint(b)};--d:${(gi * 90 + i * 6) % 1600}ms">
+        stars += `<g class="star s-${b.status}${b.rating === 5 ? " five" : ""}${covers.codes.digitalOnly(b) ? " m-digital" : ""}" data-book="${esc(b.id)}" tabindex="0" role="button" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}, ${STATUS[b.status]}" style="${covers.paint(b)};--d:${(gi * 90 + i * 6) % 1600}ms">
           <circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R * 3.2).toFixed(1)}"/>
           ${b.rating === 5 ? `<path class="spark" d="M${x.toFixed(1)} ${(y - R * 4).toFixed(1)}V${(y + R * 4).toFixed(1)}M${(x - R * 4).toFixed(1)} ${y.toFixed(1)}H${(x + R * 4).toFixed(1)}"/>` : ""}
           <circle class="core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R.toFixed(1)}"/></g>`;
@@ -143,7 +143,7 @@ export function createRoomViews({ covers, rerender }) {
           <span class="cbody"><span class="cl">${esc(b.author || "Anonymous")}</span><span class="cl ctitle">${esc(b.title)}</span>
             <span class="cl">${[yr(covers.yearOf(b)) && yr(covers.yearOf(b)) + ".", covers.pagesOf(b) ? covers.pagesOf(b) + " p." : ""].filter(Boolean).join(" ")}</span>
             <span class="cl">${b.series ? `Series: ${esc(b.series)}${b.seriesIndex ? ", no. " + esc(b.seriesIndex) : ""}.` : ""}</span>
-            <span class="cl">${b.rating ? `Stars: ${+(+b.rating).toFixed(2)} of 5.` : ""}${b.favorite ? "  Favourite." : ""}</span>
+            <span class="cl">${b.rating ? `Stars: ${+(+b.rating).toFixed(2)} of 5.` : ""}${b.favorite ? "  Favourite." : ""}${ownedLine(b) ? `${b.rating || b.favorite ? "  " : ""}Owned: ${esc(ownedLine(b))}.` : ""}</span>
             <span class="cl cthought">${b.thoughts ? esc(String(b.thoughts).slice(0, 110)) + (String(b.thoughts).length > 110 ? "…" : "") : ""}</span></span>
           <i class="cstamp">${esc(stamp(b))}</i><i class="chole"></i></button>`).join("")}</div></section>`;
     const deck = el.querySelector(".deck2"), cards = [...deck.children], ci = el.querySelector(".ci"), tray = el.querySelector(".tray");

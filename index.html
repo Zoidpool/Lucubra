@@ -6,7 +6,7 @@
 <meta name="description" content="Lucubra: your books on shelves you can walk along. Import from Goodreads, StoryGraph or a CSV; everything stays in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312201a'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-size='22' text-anchor='middle' fill='%23ecd393'%3EL%3C/text%3E%3C/svg%3E">
 <title>Lucubra</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=e5c9887e03">
+<link rel="stylesheet" href="fonts/fonts.css?v=7c722572ea">
 <style>
 :root{
   --wall:#12201a; --wall2:#1b2f26; --wood:#2e1a0f; --wood2:#4d2e1a; --wood3:#6b4226;
@@ -160,6 +160,18 @@ main .lbl{color:var(--sage)}
 .sp:has(.m-stars) .m-fav{bottom:42px}
 .sp:has(.m-stars):has(.m-fav){padding-bottom:56px}
 .sp:has(.m-fav):not(:has(.m-stars)){padding-bottom:24px}
+/* owned only digitally: the binding becomes a dark glass panel lit by the book's colour, like a screen, with faint scan lines;
+   the title glows in that colour, so it reads as "not on paper" in any colour mode */
+.m-digital .sp,.ks.m-digital{background-color:color-mix(in oklch,var(--c) 16%,#07110e);
+  background-image:repeating-linear-gradient(var(--dir,180deg),color-mix(in oklch,var(--c) 16%,transparent) 0 1px,transparent 1px 4px),var(--bands,none);
+  box-shadow:inset 0 0 0 1.5px var(--c),inset 0 0 5px color-mix(in oklch,var(--c) 45%,transparent)}
+.m-digital .sp-t,.m-digital .sp-a{color:color-mix(in oklch,var(--c) 45%,#fff);text-shadow:0 0 6px var(--c)}
+.band.m-digital{background:repeating-linear-gradient(0deg,color-mix(in oklch,var(--c) 16%,transparent) 0 1px,transparent 1px 4px),color-mix(in oklch,var(--c) 16%,#07110e);
+  box-shadow:inset 0 0 0 1.5px var(--c),inset 0 0 6px color-mix(in oklch,var(--c) 45%,transparent),0 3px 8px -2px rgba(0,0,0,.35);color:color-mix(in oklch,var(--c) 40%,#fff)}
+.band.m-digital::after{display:none} /* no paper, so no page block */
+.star.m-digital .core{fill:none;stroke:color-mix(in oklch,var(--c) 45%,#fffbe8);stroke-width:1.3}
+.tdig{position:absolute;right:6px;top:6px;z-index:2;padding:2px 7px;border-radius:20px;background:color-mix(in oklch,var(--c) 22%,#07110e);box-shadow:inset 0 0 0 1px var(--c);
+  color:color-mix(in oklch,var(--c) 40%,#fff);font:600 11px var(--ui);font-style:normal}
 /* up next (to-read): a thin paper band round the spine, with crisp edges (an 18px cream block read as a rendering glitch) */
 .m-band{left:-1px;right:-1px;top:58%;height:5px;background:#efe3c4;border-block:1px solid rgba(60,40,20,.55);box-shadow:0 1px 2px rgba(0,0,0,.4);z-index:2}
 .m-prog{right:1px;bottom:3px;width:3px;height:calc(var(--p) * .9);background:#ff8a6a;box-shadow:0 0 6px #ff6b4a;border-radius:2px}
@@ -1228,6 +1240,6 @@ body:has(.qin:hover) .cursor{opacity:0}
   <ul id="pal-list" role="listbox"></ul>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js?v=e5c9887e03"></script>
+<script type="module" src="js/app.js?v=7c722572ea"></script>
 </body>
 </html>

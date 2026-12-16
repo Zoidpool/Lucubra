@@ -28,7 +28,7 @@ export function face(bk) {
 export function bookHTML(b, covers, extra = "") {
   const { h, t, w } = covers.dims(b);
   const era = covers.codes.era(b);
-  const cls = ["bk", "s-" + b.status, era && "e-" + era, b.favorite && "fav", b.status === "reading" && "rd", b.status === "recommended" && "wish", b.rating === 5 && "five", extra].filter(Boolean).join(" ");
+  const cls = ["bk", "s-" + b.status, era && "e-" + era, b.favorite && "fav", b.status === "reading" && "rd", b.status === "recommended" && "wish", b.rating === 5 && "five", covers.codes.digitalOnly(b) && "m-digital", extra].filter(Boolean).join(" ");
   faces.set(b.id, () => covers.front(b));
   return `<button class="${cls}" data-book="${esc(b.id)}" style="--h:${h}px;--t:${t}px;--w:${w}px;${covers.paint(b)}" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}">
     <span class="bx"><span class="f sp">${covers.spine(b)}</span></span>
@@ -39,7 +39,7 @@ export function bookHTML(b, covers, extra = "") {
 export function layHTML(b, covers, i) {
   const { h, t } = covers.dims(b), era = covers.codes.era(b);
   const hs = [...String(b.id)].reduce((n, c) => n * 31 + c.charCodeAt(0) | 0, 7);
-  const cls = ["lay", "s-" + b.status, era && "e-" + era, b.favorite && "fav"].filter(Boolean).join(" ");
+  const cls = ["lay", "s-" + b.status, era && "e-" + era, b.favorite && "fav", covers.codes.digitalOnly(b) && "m-digital"].filter(Boolean).join(" ");
   return `<button class="${cls}" data-book="${esc(b.id)}" style="--h:${h}px;--t:${t}px;--dx:${(hs % 13) - 6}px;--rot:${((hs >> 4) % 5 - 2) * .5}deg;--i:${i};${covers.paint(b)}" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}">
     <span class="sp">${covers.spine(b)}</span></button>`;
 }
