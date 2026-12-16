@@ -3,14 +3,14 @@
 //   result comes from query.run(); ui holds per-view settings (cover size, selection, expanded groups).
 //   highlight(ids) dims every other book on the stage (the key uses it); null clears it.
 //   Hovering or focusing a book on the shelf or the timeline shows a card with what its spine can't fit.
-import { createShelf } from "./shelf.js?v=1c4bdcc67b";
-import { STATUS, finishedOn, fmtFinished } from "./library.js?v=1c4bdcc67b";
-import { createRoomViews } from "./roomviews.js?v=1c4bdcc67b";
-import { clothOf } from "./covers.js?v=1c4bdcc67b";
-import { sortOf } from "./query.js?v=1c4bdcc67b";
-import { estimate } from "./defer.js?v=1c4bdcc67b";
-import { layoutOf } from "./state.js?v=1c4bdcc67b";
-import { view as starView, input as starInput } from "./stars.js?v=1c4bdcc67b";
+import { createShelf } from "./shelf.js?v=e5c9887e03";
+import { STATUS, finishedOn, fmtFinished, ownedLine } from "./library.js?v=e5c9887e03";
+import { createRoomViews } from "./roomviews.js?v=e5c9887e03";
+import { clothOf } from "./covers.js?v=e5c9887e03";
+import { sortOf } from "./query.js?v=e5c9887e03";
+import { estimate } from "./defer.js?v=e5c9887e03";
+import { layoutOf } from "./state.js?v=e5c9887e03";
+import { view as starView, input as starInput } from "./stars.js?v=e5c9887e03";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
@@ -95,7 +95,7 @@ export function createViews({ covers, onOpen }) {
       const rateable = b.status === "read" || b.status === "reading", f = finishedOn(b);
       return `<div class="irow${pick.has(b.id) ? " picked" : ""}" role="listitem" tabindex="0" data-book="${esc(b.id)}" data-cue="${sel ? "Select" : "Open"}" style="${covers.paint(b)}">
         ${sel ? `<span class="tk" aria-hidden="true"></span>` : ""}
-        <span class="ti"><b title="${esc(b.title)}">${esc(b.title)}</b><small><i class="tsw"></i>${esc(b.category || "Other")}${b.series ? `, ${esc(b.series)}${b.seriesIndex ? " " + esc(b.seriesIndex) : ""}` : ""}${b.favorite ? `, <span class="tfav">favourite</span>` : ""}</small></span>
+        <span class="ti"><b title="${esc(b.title)}">${esc(b.title)}</b><small><i class="tsw"></i>${esc(b.category || "Other")}${b.series ? `, ${esc(b.series)}${b.seriesIndex ? " " + esc(b.seriesIndex) : ""}` : ""}${b.favorite ? `, <span class="tfav">favourite</span>` : ""}${ownedLine(b) ? `, <span class="town">own: ${esc(ownedLine(b))}</span>` : ""}</small></span>
         <span class="au">${esc(b.author)}</span>
         <span class="yr">${esc(yr(covers.yearOf(b)))}</span>
         <span class="pp">${covers.pagesOf(b) ? covers.pagesOf(b) + " pp" : ""}</span>

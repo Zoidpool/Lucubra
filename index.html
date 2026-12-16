@@ -6,7 +6,7 @@
 <meta name="description" content="Lucubra: your books on shelves you can walk along. Import from Goodreads, StoryGraph or a CSV; everything stays in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312201a'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-size='22' text-anchor='middle' fill='%23ecd393'%3EL%3C/text%3E%3C/svg%3E">
 <title>Lucubra</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=1c4bdcc67b">
+<link rel="stylesheet" href="fonts/fonts.css?v=e5c9887e03">
 <style>
 :root{
   --wall:#12201a; --wall2:#1b2f26; --wood:#2e1a0f; --wood2:#4d2e1a; --wood3:#6b4226;
@@ -1046,6 +1046,13 @@ button.sep:hover .sep-c{translate:0 -3px}
 .vrow .hint{margin:0}
 .vd .heart{flex:none;width:36px;height:36px;margin:0;padding:0;border-radius:50%;border:1px solid rgba(138,36,36,.35);font-size:18px;line-height:1;display:grid;place-items:center}
 .vd .heart[aria-pressed=true]{background:var(--blood);color:#f6e7d0;border-color:var(--blood)}
+.own{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 12px}
+.own-l{margin-right:4px;font:italic 15px var(--book);color:var(--ink2)}
+.own-c{padding:4px 12px;border:1px solid color-mix(in oklch,var(--ink2) 45%,transparent);border-radius:30px;background:none;color:var(--ink2);font:14px var(--ui);cursor:pointer}
+.own-c:hover{border-color:var(--ink2);color:var(--ink)}
+.own-c[aria-pressed=true]{background:var(--ink2);border-color:var(--ink2);color:var(--paper)}
+.own-c[aria-pressed=true]::before{content:"✓ "}
+.town{font-style:italic}
 .vseg{display:inline-flex;border:1px solid #c2ab80;border-radius:999px;padding:2px;gap:2px;margin:0 0 12px}
 .vseg button{border:0;background:none;border-radius:999px;padding:4px 11px;font:500 13px var(--ui);color:var(--ink2);cursor:pointer}
 .vseg button:hover{background:rgba(42,31,21,.07)}
@@ -1221,6 +1228,6 @@ body:has(.qin:hover) .cursor{opacity:0}
   <ul id="pal-list" role="listbox"></ul>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js?v=1c4bdcc67b"></script>
+<script type="module" src="js/app.js?v=e5c9887e03"></script>
 </body>
 </html>

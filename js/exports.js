@@ -92,7 +92,17 @@ const COLS = {
   pages: ["number of pages", "page count", "pages", "length", "num pages"],
   year: ["original publication year", "year published", "publication year", "publish_date", "date", "year", "published"],
   publisher: ["publisher", "publication"],
+  owned: ["owned?", "owned", "owned copies", "own", "in collection"],
+  format: ["format", "binding", "media", "edition format", "book format"],
 };
+// the copy you own: Goodreads gives Owned Copies and the edition's Binding, StoryGraph Owned? and Format, LibraryThing Media
+// (everything in it is yours). No owned column and no LibraryThing media: nothing is said about owning.
+const formatOf = v => /audio|audible|mp3|cd\b/i.test(v) ? "audio" : /kindle|e-?book|digital|epub|nook|kobo|pdf/i.test(v) ? "ebook" : v ? "print" : null;
+function copiesOf(owned, format, ownsAll) {
+  const yes = /^(yes|y|true|1|owned|x)$/i.test(owned) || parseInt(owned, 10) > 0;
+  if (!yes && !(ownsAll && format)) return null;
+  return [formatOf(format) || "print"];
+}
 const ISBN = /(?:97[89])?\d{9}[\dX]/gi;
 const stars = v => { const n = parseFloat(say(v)); return Number.isFinite(n) && n > 0 && n <= 5 ? Math.round(n * 4) / 4 : n > 5 && n <= 10 ? Math.round(n * 2) / 4 : null; };
 const num = v => { const n = parseInt(say(v), 10); return Number.isFinite(n) && n > 0 ? n : null; };
@@ -147,6 +157,8 @@ export function readExport(text) {
       ...(review ? { thoughts: review } : {}), ...(note ? { note } : {}),
       ...(P.extra ? P.extra(col) : {}),
     };
+    const copies = copiesOf(get("owned"), get("format"), P.site === "LibraryThing");
+    if (copies) b.copies = copies;
     b.from = Object.fromEntries(["title", "author", "series", "seriesIndex", "isbns", "pages", "year", "publisher"].filter(k => b[k] != null).map(k => [k, "import"]));
     books.push(b);
   });

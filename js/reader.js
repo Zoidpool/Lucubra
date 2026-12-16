@@ -5,11 +5,11 @@
 //    the reading log, marginalia and a commonplace book, kin and colophon. Page turns animate a leaf.
 //  - Everything that changes data goes through library.act(); the reader repaints on every library change.
 //  - anchorFor(id) returns the shelf element to fly back to on close (or null).
-import { STATUS, pace, finishedOn, today, fmtFinished, finishDate, MONTHS } from "./library.js?v=1c4bdcc67b";
-import { LISTS } from "./taste.js?v=1c4bdcc67b";
-import { CATS } from "./covers.js?v=1c4bdcc67b";
-import { clock } from "./timer.js?v=1c4bdcc67b";
-import { input as starInput } from "./stars.js?v=1c4bdcc67b";
+import { STATUS, COPIES, pace, finishedOn, today, fmtFinished, finishDate, MONTHS } from "./library.js?v=e5c9887e03";
+import { LISTS } from "./taste.js?v=e5c9887e03";
+import { CATS } from "./covers.js?v=e5c9887e03";
+import { clock } from "./timer.js?v=e5c9887e03";
+import { input as starInput } from "./stars.js?v=e5c9887e03";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
@@ -80,6 +80,8 @@ export function createReader({ library, covers, tasteFor, sound, timer, toast, a
         <button type="button" class="heart" data-act="favourite" aria-pressed="${!!b.favorite}" aria-label="${b.favorite ? "A favourite. Remove from favourites" : "Mark as a favourite"}" title="${b.favorite ? "A favourite" : "Mark as a favourite"}">${b.favorite ? "♥" : "♡"}</button></div>
       ${b.status === "read" ? reacts(b.reaction, "data-react") : ""}
       ${b.thoughts ? `<p class="hand quote">“${esc(b.thoughts)}”</p>` : ""}
+      <div class="own" role="group" aria-label="Copies you own"><span class="own-l">On my shelves</span>${Object.entries(COPIES).map(([k, l]) =>
+        `<button type="button" class="own-c" data-act="own" data-copy="${k}" aria-pressed="${(b.copies || []).includes(k)}">${l}</button>`).join("")}</div>
       <div class="row wrap acts">${acts}</div>
     </div>`;
   }
@@ -287,7 +289,7 @@ export function createReader({ library, covers, tasteFor, sound, timer, toast, a
     if (d.turn) return turn(+d.turn);
     if (d.go != null) return turn(0, +d.go);
     if (d.act) {
-      const r = act(d.act);
+      const r = act(d.act, d.copy ? { copy: d.copy } : undefined);
       if (d.act === "start" && r.ok) turn(0, 1);
       return;
     }

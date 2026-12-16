@@ -16,8 +16,8 @@
 //   fromHash(str) -> state, toHash(state) -> str     state is a plain object: { s, c, a, era, len, st, react, fv, nt, l, ser, fin, q, g, o, od, v, ax, cb, ar, cv }
 //   run(books, state, { covers, tasteFor }) -> { items, groups: [{ label, books }], counts: { facet: { c: { value: n }, opts } }, total, taste }
 // Everything is pure: same books, state and helpers, same answer. Nothing is kept between calls.
-import { finishedOn, fmtFinished, STATUS } from "./library.js?v=1c4bdcc67b";
-import { LISTS } from "./taste.js?v=1c4bdcc67b";
+import { finishedOn, fmtFinished, STATUS, COPIES } from "./library.js?v=e5c9887e03";
+import { LISTS } from "./taste.js?v=e5c9887e03";
 
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const Y = new Date().getFullYear();
@@ -68,6 +68,11 @@ export const FACETS = {
   react: { label: "How it landed", any: "however it landed", section: "reading", multi: true,
     options: () => [opt("loved", "that I loved", "Loved it"), opt("fine", "that were fine", "It was fine"), opt("not-for-me", "that weren't for me", "Not for me")],
     test: (b, v) => b.reaction === v },
+  own: { label: "Owned", any: "owned or not", section: "reading", multi: true,
+    many: (vs, ps) => vs.includes("none") ? or(ps) : "that I own " + or(ps.map(p => p.replace(/^that I own /, ""))),
+    options: () => [opt("print", "that I own in print", "In print"), opt("digital", "that I own digitally", "Digital (e-book or audio)"),
+      opt("ebook", "that I own as an e-book", "E-book"), opt("audio", "that I own as an audiobook", "Audiobook"), opt("none", "that I don't own", "Not owned")],
+    test: (b, v) => { const c = (b.copies || []).filter(x => COPIES[x]); return v === "none" ? !c.length : v === "digital" ? c.some(x => x !== "print") : c.includes(v); } },
   fv: { label: "Favourites", any: "favourite or not", section: "reading", options: () => [opt("1", "marked as a favourite", "Favourites")], test: b => !!b.favorite },
   nt: { label: "My notes", any: "with or without notes", section: "reading", options: () => [opt("1", "with my notes", "With my notes"), opt("0", "without notes", "Without notes")],
     test: (b, v) => !!(b.thoughts || (b.quotes || []).length) === (v === "1") },
@@ -81,7 +86,7 @@ export const FACETS = {
   era: { label: "Era", any: "from any era", section: "book", multi: true, options: () => ERAS.map(e => opt(e.k, e.phrase, e.label)), test: (b, v, ctx) => eraKey(ctx.year(b)) === v },
   q: { label: "Words", any: "", text: true, test: (b, v) => norm([b.title, b.author, b.series, b.category, b.thoughts].join(" ")).includes(norm(v).trim()) },
 };
-export const OPTIONAL = ["a", "era", "len", "st", "react", "fv", "nt", "l", "ser", "fin", "q"];
+export const OPTIONAL = ["a", "era", "len", "st", "react", "own", "fv", "nt", "l", "ser", "fin", "q"];
 export const MULTI = new Set(Object.keys(FACETS).filter(k => FACETS[k].multi));
 export const BAR = Object.keys(FACETS).filter(k => FACETS[k].bar);
 export const SECTIONS = [["The books", "books"], ["My reading", "reading"], ["The book itself", "book"]]

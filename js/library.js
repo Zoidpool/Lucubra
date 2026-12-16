@@ -6,9 +6,12 @@
 //    files, or this browser's storage); memoryStore below is for tests.
 //  - facts you change with "edit" are marked as yours (book.from[field] = "you"); "fill" sets facts found by the catalogue.
 
-import { FACTS } from "./records.js?v=1c4bdcc67b";
+import { FACTS } from "./records.js?v=e5c9887e03";
 
 export const STATUS = { read: "Read", reading: "Reading", "to-read": "Up next", recommended: "Wishlist", dismissed: "Set aside" };
+// the copies you own of a book (book.copies, a list; empty or missing = you don't own it): physical or digital
+export const COPIES = { print: "Print", ebook: "E-book", audio: "Audiobook" };
+export const ownedLine = b => (b.copies || []).filter(c => COPIES[c]).map(c => COPIES[c].toLowerCase()).join(" and ");
 
 export const today = () => {
   const d = new Date();
@@ -177,6 +180,14 @@ export function createLibrary(initial, store) {
     rate(b, { rating }) { b.rating = b.rating === rating ? null : rating; return b.rating ? `Rated ${+(+b.rating).toFixed(2)} of 5` : "Rating cleared"; },
     react(b, { reaction }) { b.reaction = b.reaction === reaction ? null : reaction; return "Noted"; },
     favourite(b) { b.favorite = !b.favorite; return b.favorite ? "Added to favourites" : "Removed from favourites"; },
+    own(b, { copy }) {
+      if (!COPIES[copy]) return null;
+      const has = new Set(b.copies || []);
+      has.has(copy) ? has.delete(copy) : has.add(copy);
+      b.copies = Object.keys(COPIES).filter(c => has.has(c));
+      if (!b.copies.length) delete b.copies;
+      return has.has(copy) ? `Owned as ${copy === "print" ? "a print copy" : copy === "ebook" ? "an e-book" : "an audiobook"}` : `No ${COPIES[copy].toLowerCase()} copy any more`;
+    },
     note(b, { thoughts }) { b.thoughts = thoughts?.trim() || null; return "Marginalia saved"; },
     quote(b, { text, page }) { if (!text?.trim()) return null; (b.quotes = b.quotes || []).push({ text: text.trim(), page: page || null, date: today() }); return "Passage copied into the commonplace book"; },
     unquote(b, { index }) { b.quotes?.splice(index, 1); return "Passage removed"; },
