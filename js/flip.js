@@ -2,14 +2,18 @@
 // Interface: morph(root, change) — change() rebuilds the DOM under root; books are matched by data-book.
 //   Books that were on screen glide from their old box to the new one; books new to the screen rise in, a few at a time.
 //   Anything inside [data-noflip] (the sky map, the card drawer) is left to animate itself.
+//   Books in a group the browser is skipping (content-visibility: auto, off-screen: see js/defer.js) are passed over without
+//   being measured: measuring one would make the browser lay out its whole group, which on a big library (800 books, 10,000
+//   elements) cost most of a second per click (16 Dec 2026).
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const onScreen = r => r.bottom > -80 && r.top < innerHeight + 80 && r.right > -80 && r.left < innerWidth + 80;
+const skipped = el => el.checkVisibility ? !el.checkVisibility({ contentVisibilityAuto: true }) : false;
 
 export function morph(root, change) {
   if (calm()) return change();
   const before = new Map();
   for (const el of root.querySelectorAll("[data-book]")) {
-    if (before.has(el.dataset.book) || el.closest("[data-noflip]")) continue;
+    if (before.has(el.dataset.book) || el.closest("[data-noflip]") || skipped(el)) continue;
     const r = el.getBoundingClientRect();
     if (r.width && onScreen(r)) before.set(el.dataset.book, r);
     if (before.size > 220) break;
@@ -19,7 +23,7 @@ export function morph(root, change) {
   const seen = new Set();
   for (const el of root.querySelectorAll("[data-book]")) {
     const id = el.dataset.book;
-    if (seen.has(id) || el.closest("[data-noflip]")) continue; seen.add(id);
+    if (seen.has(id) || el.closest("[data-noflip]") || skipped(el)) continue; seen.add(id);
     const r = el.getBoundingClientRect();
     if (!r.width || !onScreen(r)) continue;
     const a = before.get(id);

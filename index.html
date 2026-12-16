@@ -6,7 +6,7 @@
 <meta name="description" content="Lucubra: your books on shelves you can walk along. Import from Goodreads, StoryGraph or a CSV; everything stays in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312201a'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-size='22' text-anchor='middle' fill='%23ecd393'%3EL%3C/text%3E%3C/svg%3E">
 <title>Lucubra</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=7291e3f3ab">
+<link rel="stylesheet" href="fonts/fonts.css?v=1c4bdcc67b">
 <style>
 :root{
   --wall:#12201a; --wall2:#1b2f26; --wood:#2e1a0f; --wood2:#4d2e1a; --wood3:#6b4226;
@@ -449,6 +449,9 @@ input[type=range]{accent-color:var(--brass);width:130px}
 .gh{position:sticky;top:61px;z-index:4;display:flex;align-items:baseline;gap:12px;margin:36px 0 12px;padding:10px 0 8px;font:400 clamp(22px,2.2vw,30px)/1.1 var(--fell);color:var(--brass2);background:linear-gradient(180deg,var(--wall) 75%,rgba(18,32,26,0))}
 .gh small{font:14px var(--ui);color:var(--sage)}
 .cgroup:first-child .gh,.igroup:first-child .gh{margin-top:0}
+/* Groups after the first skip layout and painting while off-screen (16 Dec 2026): a click redrew every group of a long list.
+   Each gets a height guess from js/defer.js; the 800px here only covers the moment before that runs. */
+.cgroup+.cgroup,.igroup+.igroup{content-visibility:auto;contain-intrinsic-size:auto none auto 800px}
 .tl .prog{position:absolute;left:0;bottom:0;height:5px;width:var(--p);background:var(--blood);box-shadow:0 0 8px var(--blood)}
 .more{display:block;margin:16px auto 0;border:1px solid var(--line);background:none;color:var(--brass2);border-radius:30px;padding:7px 18px}
 .more:hover{border-color:var(--brass)}
@@ -1218,6 +1221,6 @@ body:has(.qin:hover) .cursor{opacity:0}
   <ul id="pal-list" role="listbox"></ul>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js?v=7291e3f3ab"></script>
+<script type="module" src="js/app.js?v=1c4bdcc67b"></script>
 </body>
 </html>

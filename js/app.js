@@ -1,27 +1,28 @@
 // App: loads the data, keeps the query in the address, and wires the sentence, the views and the tools together.
-import { createLibrary, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=7291e3f3ab";
-import { openLibrary, startOwnLibrary } from "./source.js?v=7291e3f3ab";
-import { createPrefs } from "./prefs.js?v=7291e3f3ab";
-import { SITE, siteLibrary } from "./site.js?v=7291e3f3ab";
-import { createCatalogue, browserCache } from "./catalogue.js?v=7291e3f3ab";
-import { createGaps } from "./gaps.js?v=7291e3f3ab";
-import { createImporter } from "./importer.js?v=7291e3f3ab";
-import { createStacks } from "./stacks.js?v=7291e3f3ab";
-import { entry as nameEntry } from "./name.js?v=7291e3f3ab";
-import { makeTaste, pickWeighted } from "./taste.js?v=7291e3f3ab";
-import { createCovers, clothOf } from "./covers.js?v=7291e3f3ab";
-import { LISTS } from "./taste.js?v=7291e3f3ab";
-import { createReader } from "./reader.js?v=7291e3f3ab";
-import { sound } from "./sound.js?v=7291e3f3ab";
-import { createTimer, clock } from "./timer.js?v=7291e3f3ab";
-import { diary, acquire } from "./rooms.js?v=7291e3f3ab";
-import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=7291e3f3ab";
-import * as shelfArr from "./arrange.js?v=7291e3f3ab";
-import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=7291e3f3ab";
-import { createViews } from "./views.js?v=7291e3f3ab";
-import { morph } from "./flip.js?v=7291e3f3ab";
-import { startCursor } from "./cursor.js?v=7291e3f3ab";
-import { createTriage } from "./triage.js?v=7291e3f3ab";
+import { createLibrary, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=1c4bdcc67b";
+import { openLibrary, startOwnLibrary } from "./source.js?v=1c4bdcc67b";
+import { createPrefs } from "./prefs.js?v=1c4bdcc67b";
+import { SITE, siteLibrary } from "./site.js?v=1c4bdcc67b";
+import { createCatalogue, browserCache } from "./catalogue.js?v=1c4bdcc67b";
+import { createGaps } from "./gaps.js?v=1c4bdcc67b";
+import { createImporter } from "./importer.js?v=1c4bdcc67b";
+import { createStacks } from "./stacks.js?v=1c4bdcc67b";
+import { entry as nameEntry } from "./name.js?v=1c4bdcc67b";
+import { makeTaste, pickWeighted } from "./taste.js?v=1c4bdcc67b";
+import { createCovers, clothOf } from "./covers.js?v=1c4bdcc67b";
+import { LISTS } from "./taste.js?v=1c4bdcc67b";
+import { createReader } from "./reader.js?v=1c4bdcc67b";
+import { sound } from "./sound.js?v=1c4bdcc67b";
+import { createTimer, clock } from "./timer.js?v=1c4bdcc67b";
+import { diary, acquire } from "./rooms.js?v=1c4bdcc67b";
+import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=1c4bdcc67b";
+import * as shelfArr from "./arrange.js?v=1c4bdcc67b";
+import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=1c4bdcc67b";
+import { createViews } from "./views.js?v=1c4bdcc67b";
+import { morph } from "./flip.js?v=1c4bdcc67b";
+import { face } from "./shelf.js?v=1c4bdcc67b";
+import { startCursor } from "./cursor.js?v=1c4bdcc67b";
+import { createTriage } from "./triage.js?v=1c4bdcc67b";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -42,7 +43,7 @@ const library = createLibrary(books, store);
 // Import: one sheet to bring a whole library in (Goodreads, StoryGraph, LibraryThing, Libib or a spreadsheet); afterwards, show everything that arrived
 const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDone: r => { sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added) setTimeout(() => toast(`Added ${r.added} books. Fill in the gaps can look up their missing details.`, true), 2600); } });
 // the catalogue keeps finished lookups in this browser; a Google Books key, if you set one, lets it ask Google too
-const stacks = createStacks({ load: () => fetch("data/stacks.json?v=7291e3f3ab").then(r => (r.ok ? r.json() : { authors: [], series: [], books: [] })) });
+const stacks = createStacks({ load: () => fetch("data/stacks.json?v=1c4bdcc67b").then(r => (r.ok ? r.json() : { authors: [], series: [], books: [] })) });
 const catalogue = createCatalogue({ cache: browserCache(), stacks, googleKey: prefs.get("google") || null });
 const gaps = createGaps({ library, catalogue, onChange: () => { if (sheetKind === "gaps") openSheet("gaps"); } });
 const covers = createCovers(meta, wiki);
@@ -450,7 +451,7 @@ function onShelved(id) {
   const b = library.get(id);
   sheet.close();
   setState({ s: ["recommended", "to-read", "reading"].includes(b.status) ? b.status : "read", c: b.category, g: "none", o: "title", v: st.v === "time" ? "shelf" : st.v }, { fresh: true });
-  setTimeout(() => { const el = anchorFor(id); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("arrive", "glow"); setTimeout(() => el.classList.remove("glow"), 2600); sound.play("thud"); } }, 250);
+  setTimeout(() => { const el = anchorFor(id); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); face(el); el.classList.add("arrive", "glow"); setTimeout(() => el.classList.remove("glow"), 2600); sound.play("thud"); } }, 250);
 }
 
 // ---------- a copy of your library to keep (both halves in one file) ----------

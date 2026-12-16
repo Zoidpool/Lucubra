@@ -3,13 +3,14 @@
 //   result comes from query.run(); ui holds per-view settings (cover size, selection, expanded groups).
 //   highlight(ids) dims every other book on the stage (the key uses it); null clears it.
 //   Hovering or focusing a book on the shelf or the timeline shows a card with what its spine can't fit.
-import { createShelf } from "./shelf.js?v=7291e3f3ab";
-import { STATUS, finishedOn, fmtFinished } from "./library.js?v=7291e3f3ab";
-import { createRoomViews } from "./roomviews.js?v=7291e3f3ab";
-import { clothOf } from "./covers.js?v=7291e3f3ab";
-import { sortOf } from "./query.js?v=7291e3f3ab";
-import { layoutOf } from "./state.js?v=7291e3f3ab";
-import { view as starView, input as starInput } from "./stars.js?v=7291e3f3ab";
+import { createShelf } from "./shelf.js?v=1c4bdcc67b";
+import { STATUS, finishedOn, fmtFinished } from "./library.js?v=1c4bdcc67b";
+import { createRoomViews } from "./roomviews.js?v=1c4bdcc67b";
+import { clothOf } from "./covers.js?v=1c4bdcc67b";
+import { sortOf } from "./query.js?v=1c4bdcc67b";
+import { estimate } from "./defer.js?v=1c4bdcc67b";
+import { layoutOf } from "./state.js?v=1c4bdcc67b";
+import { view as starView, input as starInput } from "./stars.js?v=1c4bdcc67b";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
@@ -73,6 +74,7 @@ export function createViews({ covers, onOpen }) {
       <div class="wall" style="--cs:${ui.size}px">${capped(g, ui).map(b => `<button type="button" class="tile" data-book="${esc(b.id)}" style="${covers.paint(b)}" aria-label="${esc(b.title)} by ${esc(b.author)}">
         <span class="tl">${covers.front(b)}<i class="glare"></i>${b.status === "reading" ? `<i class="prog" style="--p:${b.pages ? Math.min(100, Math.round(100 * (b.currentPage || 0) / b.pages)) : 0}%"></i>` : ""}</span>
         <span class="cap"><b>${esc(b.title)}</b><span>${esc(b.author)}</span>${b.rating ? starView(b.rating, "st") : ""}</span></button>`).join("")}</div>${more(g, ui)}</section>`).join("");
+    estimate(el, ".cgroup", ".tile");   // off-screen groups skip layout (defer.js)
     el.onpointermove = e => {
       const t = e.target.closest(".tile"); if (!t || e.pointerType !== "mouse") return;
       const b = t.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
@@ -100,6 +102,7 @@ export function createViews({ covers, onOpen }) {
         <span class="rs" data-noopen data-cue="">${rateable ? starInput(b.rating, "", `Rate ${esc(b.title)}`) : ""}</span>
         <span class="ss"><i class="pill ${b.status}">${STATUS[b.status]}</i>${b.status === "read" ? `<button type="button" class="fin${f ? "" : " none"}" data-fin data-noopen data-cue="${f ? "Change" : "Add"}" aria-label="${f ? "Finished " + esc(finLabel(f)) + ". Change the date" : "Add the date you finished it"}">${f ? esc(finLabel(f)) : "Add finish date"}</button>` : ""}</span>
       </div>`; }).join("")}</div>${more(g, ui)}</section>`).join("");
+    estimate(el, ".igroup", ".irow");   // off-screen groups skip layout (defer.js)
     // the cover follows the pointer along the rows and leans with its speed
     let lx = 0, cur = null;
     el.onpointermove = e => {

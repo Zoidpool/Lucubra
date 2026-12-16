@@ -14,12 +14,24 @@
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// A book's front cover (with its back and page top) is drawn only when it can be seen: hover, focus, or a book picked, lit or just shelved (face()). It is
+// hidden behind the spine otherwise, and drawing all of them made every switch to the shelf lay out ~10 extra elements per book:
+// 3 s on a phone for an 800-book library (16 Dec 2026). faces holds each book's drawing until then; render() empties it.
+const faces = new Map();
+export function face(bk) {
+  const bx = bk?.querySelector?.(":scope > .bx");
+  if (!bx || bx.querySelector(":scope > .fc")) return;
+  const draw = faces.get(bk.dataset.book);
+  if (draw) bx.insertAdjacentHTML("beforeend", `<span class="f fc">${draw()}</span><span class="f bc"></span><span class="f tp"></span>`);
+}
+
 export function bookHTML(b, covers, extra = "") {
   const { h, t, w } = covers.dims(b);
   const era = covers.codes.era(b);
   const cls = ["bk", "s-" + b.status, era && "e-" + era, b.favorite && "fav", b.status === "reading" && "rd", b.status === "recommended" && "wish", b.rating === 5 && "five", extra].filter(Boolean).join(" ");
+  faces.set(b.id, () => covers.front(b));
   return `<button class="${cls}" data-book="${esc(b.id)}" style="--h:${h}px;--t:${t}px;--w:${w}px;${covers.paint(b)}" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}">
-    <span class="bx"><span class="f sp">${covers.spine(b)}</span><span class="f fc">${covers.front(b)}</span><span class="f bc"></span><span class="f tp"></span></span>
+    <span class="bx"><span class="f sp">${covers.spine(b)}</span></span>
   </button>`;
 }
 
@@ -35,6 +47,7 @@ export function layHTML(b, covers, i) {
 export function createShelf(el, { covers, onOpen }) {
   el.classList.add("case");
   el.addEventListener("click", e => { const b = e.target.closest("[data-book]"); if (b) onOpen(b.dataset.book, b); });
+  for (const ev of ["pointerover", "focusin"]) el.addEventListener(ev, e => face(e.target.closest?.(".bk")));
 
   // a lamp glow follows the pointer (.case::before reads --lx / --ly; they are registered as not inherited in index.html, so
   // the books inside the case aren't restyled on every move). The tilt variables --rx / --ry that used to be set here had no CSS
@@ -61,6 +74,7 @@ export function createShelf(el, { covers, onOpen }) {
     ? ` <button type="button" class="sh-fold" data-fold="${esc(g.label)}" aria-expanded="${!g.folded}">${g.folded ? "Take them out" : "Tuck away"}</button>` : ""}</header>`;
   const tuckedNote = g => `<p class="sh-tnote">${g.total} book${g.total === 1 ? "" : "s"} tucked away.</p>`;
   function render(groups, { empty = "Nothing on these shelves yet.", arrange = "upright", merge = null, width = 1000 } = {}) {
+    faces.clear();
     el.classList.toggle("stacked", arrange === "stacks");
     // labelled: a title over every group; a group too long for one shelf gets its own bay,
     // short groups that follow share a shelf, side by side, with an upright between them
@@ -129,11 +143,11 @@ export function createShelf(el, { covers, onOpen }) {
       const r = path[i].getBoundingClientRect();
       lamp.style.left = r.left + r.width / 2 + "px";
       lamp.style.top = r.top + r.height / 2 + "px";
-      path[i].classList.add("lit");
+      face(path[i]); path[i].classList.add("lit");
       await new Promise(res => setTimeout(res, calm() ? 40 : 170 + i * 35));
       if (path[i] !== target) path[i].classList.remove("lit");
     }
-    target?.classList.add("picked");
+    face(target); target?.classList.add("picked");
     setTimeout(() => { el.classList.remove("dim"); lamp.remove(); target?.classList.remove("lit", "picked"); }, 4200);
     return target;
   }
