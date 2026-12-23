@@ -6,7 +6,40 @@
 <meta name="description" content="Lucubra: your books on shelves you can walk along. Import from Goodreads, StoryGraph or a CSV; everything stays in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312201a'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-size='22' text-anchor='middle' fill='%23ecd393'%3EL%3C/text%3E%3C/svg%3E">
 <title>Lucubra</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=7c722572ea">
+<link rel="stylesheet" href="fonts/fonts.css?v=e06328079b">
+<!-- fetch every script at once, not one import after another (tests/preload.test.mjs keeps the list complete), and the library
+     data with them unless this browser has a library of its own. The public build swaps in the sample (tools/build_site.py). -->
+<link rel="modulepreload" href="js/arrange.js?v=e06328079b">
+<link rel="modulepreload" href="js/catalogue.js?v=e06328079b">
+<link rel="modulepreload" href="js/codes.js?v=e06328079b">
+<link rel="modulepreload" href="js/covers.js?v=e06328079b">
+<link rel="modulepreload" href="js/cursor.js?v=e06328079b">
+<link rel="modulepreload" href="js/defer.js?v=e06328079b">
+<link rel="modulepreload" href="js/exports.js?v=e06328079b">
+<link rel="modulepreload" href="js/flip.js?v=e06328079b">
+<link rel="modulepreload" href="js/gaps.js?v=e06328079b">
+<link rel="modulepreload" href="js/importer.js?v=e06328079b">
+<link rel="modulepreload" href="js/library.js?v=e06328079b">
+<link rel="modulepreload" href="js/name.js?v=e06328079b">
+<link rel="modulepreload" href="js/prefs.js?v=e06328079b">
+<link rel="modulepreload" href="js/query.js?v=e06328079b">
+<link rel="modulepreload" href="js/reader.js?v=e06328079b">
+<link rel="modulepreload" href="js/records.js?v=e06328079b">
+<link rel="modulepreload" href="js/rooms.js?v=e06328079b">
+<link rel="modulepreload" href="js/roomviews.js?v=e06328079b">
+<link rel="modulepreload" href="js/shelf.js?v=e06328079b">
+<link rel="modulepreload" href="js/site.js?v=e06328079b">
+<link rel="modulepreload" href="js/sound.js?v=e06328079b">
+<link rel="modulepreload" href="js/source.js?v=e06328079b">
+<link rel="modulepreload" href="js/stacks.js?v=e06328079b">
+<link rel="modulepreload" href="js/stars.js?v=e06328079b">
+<link rel="modulepreload" href="js/starters.js?v=e06328079b">
+<link rel="modulepreload" href="js/state.js?v=e06328079b">
+<link rel="modulepreload" href="js/taste.js?v=e06328079b">
+<link rel="modulepreload" href="js/timer.js?v=e06328079b">
+<link rel="modulepreload" href="js/triage.js?v=e06328079b">
+<link rel="modulepreload" href="js/views.js?v=e06328079b">
+<script>try{if(!localStorage.getItem("library-v1")||/[?&]sample\b/.test(location.search))for(const u of ["data/sample.json?v=e06328079b"])document.head.append(Object.assign(document.createElement("link"),{rel:"preload",as:"fetch",crossOrigin:"anonymous",href:u}))}catch{}</script>
 <style>
 :root{
   --wall:#12201a; --wall2:#1b2f26; --wood:#2e1a0f; --wood2:#4d2e1a; --wood3:#6b4226;
@@ -130,6 +163,9 @@ main .lbl{color:var(--sage)}
     linear-gradient(90deg,#24130a,#311a0d 50%,#24130a)}
 /* each book has its own vanishing point, so every row of a tall case is seen from the same height (one shared point made lower rows show huge tops) */
 .bk{all:unset;cursor:pointer;position:relative;height:var(--row,196px);padding-bottom:14px;box-sizing:border-box;display:flex;align-items:flex-end;margin-right:1px;perspective:1100px;perspective-origin:50% 30%}
+/* a book off the screen is neither styled nor laid out inside (its slot keeps its size); the clip margin leaves a hovered book room to
+   come out of its slot. Halved the time to show 860 books (23 Dec 2026). */
+.bk{content-visibility:auto;contain-intrinsic-size:var(--t) 182px;overflow-clip-margin:300px}
 /* the moving 3D box never takes the pointer: each book is hit only on its own slot, so a book pulled out can't hide its neighbours */
 .bk .bx{pointer-events:none}
 .bk:focus-visible .sp{outline:2px solid var(--brass2);outline-offset:2px}
@@ -155,11 +191,12 @@ main .lbl{color:var(--sage)}
 .m-fav{bottom:9px;left:0;right:0;text-align:center;font-size:10px;line-height:1;color:var(--ct,#ecd393)}
 .m-no{top:14px;left:50%;translate:-50% 0;min-width:15px;height:15px;padding:0 2px;box-sizing:border-box;border-radius:8px;border:1px solid var(--ct,#ecd393);color:var(--ct,#ecd393);font:600 9px/13px var(--ui);text-align:center}
 .s-read .m-no,.s-reading .m-no{top:19px}
-.sp:has(.m-no){padding-top:40px}
-.sp:has(.m-stars){padding-bottom:42px}
-.sp:has(.m-stars) .m-fav{bottom:42px}
-.sp:has(.m-stars):has(.m-fav){padding-bottom:56px}
-.sp:has(.m-fav):not(:has(.m-stars)){padding-bottom:24px}
+/* k-no, k-stars, k-fav: which marks a book has (shelf.js), so the spine leaves them room without a :has() check per spine */
+.k-no .sp{padding-top:40px}
+.k-stars .sp{padding-bottom:42px}
+.k-stars .sp .m-fav{bottom:42px}
+.k-stars.k-fav .sp{padding-bottom:56px}
+.k-fav:not(.k-stars) .sp{padding-bottom:24px}
 /* owned only digitally: the binding becomes a dark glass panel lit by the book's colour, like a screen, with faint scan lines;
    the title glows in that colour, so it reads as "not on paper" in any colour mode */
 .m-digital .sp,.ks.m-digital{background-color:color-mix(in oklch,var(--c) 16%,#07110e);
@@ -265,6 +302,15 @@ ol.sess li{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;padding:6
 .acq{display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:30px;align-items:start}
 .acq form input,.acq form select{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:3px;padding:8px 10px}
 .acq form input[type=file]{padding:6px}
+/* books from the built-in list that match the title being typed */
+.a-sug{margin:6px 0 2px;padding:6px;border:1px solid var(--line);border-radius:18px;background:rgba(0,0,0,.18)}
+.a-sug .hint{margin:4px 10px}
+.a-sg{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;padding:7px 12px;border-radius:12px;transition:background .15s}
+.a-sg:hover,.a-sg:focus-visible{background:color-mix(in srgb,var(--brass) 22%,transparent)}
+.a-sg:focus-visible{outline:2px solid var(--brass2);outline-offset:-2px}
+.a-sg b{font:600 16px/1.25 var(--book)}
+.a-sg span{grid-column:1;font-size:14px;opacity:.8}
+.a-sg small{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:13px;opacity:.8}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .sw{width:30px;height:42px;border-radius:2px;border:2px solid transparent;background:var(--c);box-shadow:inset 3px 0 3px rgba(255,255,255,.15),inset -3px 0 4px rgba(0,0,0,.4)}
 .sw.on{border-color:var(--brass2);transform:translateY(-4px)}
@@ -463,7 +509,7 @@ input[type=range]{accent-color:var(--brass);width:130px}
 .cgroup:first-child .gh,.igroup:first-child .gh{margin-top:0}
 /* Groups after the first skip layout and painting while off-screen (16 Dec 2026): a click redrew every group of a long list.
    Each gets a height guess from js/defer.js; the 800px here only covers the moment before that runs. */
-.cgroup+.cgroup,.igroup+.igroup{content-visibility:auto;contain-intrinsic-size:auto none auto 800px}
+.cgroup+.cgroup,.igroup+.igroup,.sgroup+.sgroup{content-visibility:auto;contain-intrinsic-size:auto none auto 800px}
 .tl .prog{position:absolute;left:0;bottom:0;height:5px;width:var(--p);background:var(--blood);box-shadow:0 0 8px var(--blood)}
 .more{display:block;margin:16px auto 0;border:1px solid var(--line);background:none;color:var(--brass2);border-radius:30px;padding:7px 18px}
 .more:hover{border-color:var(--brass)}
@@ -653,7 +699,7 @@ body:has(dialog[open]) .cursor{opacity:0}
   box-shadow:0 2px 3px rgba(0,0,0,.45);animation:settle .5s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(var(--i) * 30ms)}
 .lay .sp{width:100%;height:100%;flex-direction:row;align-items:center;padding:0 40px 0 14px;box-sizing:border-box;
   --shade:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 40%,rgba(0,0,0,.35));border-radius:1px 3px 3px 1px}
-.lay .sp:has(.m-no){padding-left:34px}
+.lay.k-no .sp{padding-left:34px}
 .lay .sp-t{writing-mode:horizontal-tb;transform:none;flex:1;min-width:0;max-height:none;font-size:13px;line-height:1.1}
 .lay .sp-a{writing-mode:horizontal-tb;transform:none;margin:0 0 0 8px;max-height:none;max-width:70px;text-overflow:ellipsis}
 .lay .e-classic .sp-t,.lay.e-classic .sp-t{flex:0 1 auto;margin:0;padding:2px 8px}
@@ -748,7 +794,7 @@ body[data-room=stack] .tbtn:not(.ink),body[data-room=stack] .seg{background:rgba
 body[data-room=stack] .banner{background:#1c1b19;color:#f3efe6}
 body[data-room=sky] .banner{background:#17204d;color:#ecd393}
 body[data-room=catalogue] .banner{background:#1b0f07;color:#e2bf74}
-.sgroup{margin:0 0 56px}
+.sgroup{padding:0 0 56px} /* padding, not margin: an off-screen pile clips at its own edge, and the hover covers need the room */
 .sgh{display:flex;align-items:baseline;gap:14px;margin:0 0 14px;font:800 clamp(26px,3vw,40px)/1 var(--fell);letter-spacing:-.01em;color:#1c1b19;border-bottom:2px solid #1c1b19;padding-bottom:6px}
 .sgh small{font:500 15px var(--ui);color:#5e5a52}
 .pile2{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:2px;padding:6px 96px 0 110px}
@@ -764,7 +810,7 @@ body[data-room=catalogue] .banner{background:#1b0f07;color:#e2bf74}
 .band:hover,.band:focus-visible{transform:translateX(min(6vw,80px)) rotate(0deg);box-shadow:0 1px 0 rgba(0,0,0,.35),0 14px 28px -8px rgba(0,0,0,.5);z-index:2}
 .band .bno{font:800 15px var(--fell);background:var(--ct);color:var(--c);padding:1px 7px;border-radius:2px}
 .band .bt{grid-column:2;font:800 clamp(17px,calc(var(--bh) * .62),40px)/1 var(--fell);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:var(--ts)}
-.band:not(:has(.bno)) .bt{grid-column:1 / 3}
+.band.no-n .bt{grid-column:1 / 3}
 .band .ba{font:500 14px var(--ui);opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22ch}
 .band .bm{display:flex;align-items:center;gap:10px;font:500 13px var(--ui)}
 .band .by{opacity:.7;font-variant-numeric:tabular-nums}
@@ -993,6 +1039,7 @@ body[data-room=sky] .query .count b{font:italic 500 1.5em var(--fell);color:#ecd
 @media (max-width:760px){.qpill{order:4;max-width:none;flex-basis:100%}.bar .tools{flex-wrap:wrap}}  /* phones: the tool buttons wrap instead of running off the screen (15 Dec 2026) */
 .tbtn{white-space:nowrap;flex:none}
 .bar .tools{flex:none}
+.bar{flex-wrap:wrap;row-gap:8px} /* the buttons take a second row when they don't fit (under ~1270 px "Add a book" ran off the screen) */
 .qpill{min-width:150px}
 @media (max-width:1640px) and (min-width:761px){.tbtn .lbl2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#search,#dice{padding:0 12px}}
 @media (min-width:1100px){body[data-room] .query{font-size:clamp(26px,2.5vw,46px);line-height:1.22}body[data-room] .hero{padding-top:clamp(18px,4vh,44px)}}
@@ -1240,6 +1287,6 @@ body:has(.qin:hover) .cursor{opacity:0}
   <ul id="pal-list" role="listbox"></ul>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js?v=7c722572ea"></script>
+<script type="module" src="js/app.js?v=e06328079b"></script>
 </body>
 </html>

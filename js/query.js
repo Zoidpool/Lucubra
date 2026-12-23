@@ -16,8 +16,8 @@
 //   fromHash(str) -> state, toHash(state) -> str     state is a plain object: { s, c, a, era, len, st, react, fv, nt, l, ser, fin, q, g, o, od, v, ax, cb, ar, cv }
 //   run(books, state, { covers, tasteFor }) -> { items, groups: [{ label, books }], counts: { facet: { c: { value: n }, opts } }, total, taste }
 // Everything is pure: same books, state and helpers, same answer. Nothing is kept between calls.
-import { finishedOn, fmtFinished, STATUS, COPIES } from "./library.js?v=7c722572ea";
-import { LISTS } from "./taste.js?v=7c722572ea";
+import { finishedOn, fmtFinished, STATUS, COPIES } from "./library.js?v=e06328079b";
+import { LISTS } from "./taste.js?v=e06328079b";
 
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const Y = new Date().getFullYear();
@@ -42,6 +42,8 @@ export const lenKey = p => !p ? "" : LENS.find(e => e.test(p))?.k || "";
 
 // ---------- facets ----------
 // options(books) -> [[value, phrase, label]]; test(book, value, ctx); many(values, phrases, labels) says several values at once.
+// of(book): the values a book has, for facets with a value per shelf, author, year or list: run() then counts them in one pass
+// over the books instead of one pass per value (400 authors x 900 books was half the time of every click, 23 Dec 2026).
 // bar: shown in the filter bar even when unset. section: where the panel puts it. multi: several values may be picked.
 const opt = (v, phrase, label) => [v, phrase, label];
 export const FACETS = {
@@ -54,16 +56,16 @@ export const FACETS = {
       : v === "unrated" ? b.status === "read" && !b.rating : v === "down" ? b.status === "to-read" && !!b.putDown : b.status === v,
   },
   c: { label: "Shelf", any: "on every shelf", bar: true, section: "books", multi: true, search: true,
-    options: bs => uniq(bs.map(b => b.category || "Other")).map(c => opt(c, `on the ${c} shelf`, c)), test: (b, v) => (b.category || "Other") === v,
+    of: b => [b.category || "Other"], options: bs => uniq(bs.map(b => b.category || "Other")).map(c => opt(c, `on the ${c} shelf`, c)), test: (b, v) => (b.category || "Other") === v,
     many: vs => `on the ${or(vs)} shelves` },
   a: { label: "Author", any: "by anyone", bar: true, section: "books", multi: true, search: true,
-    options: bs => uniq(bs.map(b => b.author).filter(Boolean)).map(a => opt(a, `by ${a}`, a)), test: (b, v) => b.author === v, many: vs => `by ${or(vs)}` },
+    of: b => [b.author], options: bs => uniq(bs.map(b => b.author).filter(Boolean)).map(a => opt(a, `by ${a}`, a)), test: (b, v) => b.author === v, many: vs => `by ${or(vs)}` },
   st: { label: "Stars", any: "with any rating", bar: true, section: "reading",
     options: () => [opt("5", "rated five stars", "Five stars"), opt("4.5", "rated 4.5 or more", "4.5 stars or more"), opt("4", "rated four or more", "Four stars or more"),
       opt("3.5", "rated 3.5 or more", "3.5 stars or more"), opt("3", "rated three or less", "Three or less"), opt("0", "not yet rated", "No stars yet")],
     test: (b, v) => v === "0" ? !b.rating : v === "3" ? b.rating > 0 && b.rating <= 3 : (b.rating || 0) >= +v },
   fin: { label: "Finished", any: "finished any time", bar: true, section: "reading", multi: true,
-    options: bs => uniq(bs.map(b => (finishedOn(b) || "").slice(0, 4)).filter(Boolean)).sort().reverse().map(y => opt(y, +y === Y ? "finished this year" : `finished in ${y}`, `Finished in ${y}`)),
+    of: b => [(finishedOn(b) || "").slice(0, 4)], options: bs => uniq(bs.map(b => (finishedOn(b) || "").slice(0, 4)).filter(Boolean)).sort().reverse().map(y => opt(y, +y === Y ? "finished this year" : `finished in ${y}`, `Finished in ${y}`)),
     test: (b, v) => (finishedOn(b) || "").startsWith(v), many: vs => `finished in ${or(vs)}` },
   react: { label: "How it landed", any: "however it landed", section: "reading", multi: true,
     options: () => [opt("loved", "that I loved", "Loved it"), opt("fine", "that were fine", "It was fine"), opt("not-for-me", "that weren't for me", "Not for me")],
@@ -80,7 +82,7 @@ export const FACETS = {
     options: () => [opt("started", "from a series I've started", "Series I've started"), opt("any", "that belong to a series", "In a series"), opt("none", "that stand alone", "Standalones")],
     test: (b, v, ctx) => v === "none" ? !b.series : v === "any" ? !!b.series : !!b.series && ctx.started.has(b.series) },
   l: { label: "Great-books list", any: "on any list", section: "books", multi: true,
-    options: bs => uniq(bs.flatMap(b => b.lists || [])).map(l => opt(l, `on the ${LISTS[l] || l} list`, LISTS[l] || l)), test: (b, v) => (b.lists || []).includes(v),
+    of: b => new Set(b.lists || []), options: bs => uniq(bs.flatMap(b => b.lists || [])).map(l => opt(l, `on the ${LISTS[l] || l} list`, LISTS[l] || l)), test: (b, v) => (b.lists || []).includes(v),
     many: (vs, ps, ls) => `on the ${or(ls)} lists` },
   len: { label: "Length", any: "of any length", section: "book", multi: true, options: () => LENS.map(e => opt(e.k, e.phrase, e.label)), test: (b, v, ctx) => lenKey(ctx.pages(b)) === v },
   era: { label: "Era", any: "from any era", section: "book", multi: true, options: () => ERAS.map(e => opt(e.k, e.phrase, e.label)), test: (b, v, ctx) => eraKey(ctx.year(b)) === v },
@@ -190,17 +192,27 @@ export function context(books, { covers, tasteFor, colours } = {}) {
 export function run(books, st, helpers = {}) {
   const ctx = context(books, { ...helpers, colours: st.cb });
   const active = Object.keys(FACETS).filter(k => st[k] != null && st[k] !== "");
-  const pass = (b, skip) => active.every(k => k === skip || matches(k, b, st[k], ctx));
-  // facet counts: each facet counted against all the *other* filters, so you can see what a change would give
+  // facet counts: each facet counted against all the *other* filters, so you can see what a change would give.
+  // One pass sorts the books out: `hits` pass every filter; base[k] also has those that only filter k turns away.
+  const hits = [], base1 = Object.fromEntries(active.map(k => [k, []]));
+  for (const b of books) {
+    let miss = null, n = 0;
+    for (const k of active) if (!matches(k, b, st[k], ctx)) { miss = k; if (++n > 1) break; }
+    if (!n) { hits.push(b); for (const k of active) base1[k].push(b); } else if (n === 1) base1[miss].push(b);
+  }
   const counts = {};
   for (const k of Object.keys(FACETS)) {
     const f = FACETS[k]; if (f.text) continue;
-    const base = books.filter(b => pass(b, k)), opts = f.options(base.length ? base : books), c = {};
-    for (const [v] of opts) c[v] = base.reduce((n, b) => n + (f.test(b, v, ctx) ? 1 : 0), 0);
+    const base = base1[k] || hits, opts = f.options(base.length ? base : books), c = {};
+    if (f.of) {
+      const n = new Map();
+      for (const b of base) for (const v of f.of(b)) n.set(v, (n.get(v) || 0) + 1);
+      for (const [v] of opts) c[v] = n.get(v) || 0;
+    } else for (const [v] of opts) c[v] = base.reduce((n, b) => n + (f.test(b, v, ctx) ? 1 : 0), 0);
     c[""] = base.length;
     counts[k] = { c, opts: opts.filter(([v]) => c[v] > 0 || vals(k, st[k]).includes(v)) };
   }
-  const items = order(books.filter(b => pass(b)), st, ctx);
+  const items = order(hits, st, ctx);
   const gk = (GROUPS[st.g] || GROUPS.none)[1], m = new Map();
   for (const b of items) { const k = gk(b, ctx); if (!m.has(k)) m.set(k, []); m.get(k).push(b); }
   const groups = [...m].map(([label, bs]) => ({ label, books: bs }));

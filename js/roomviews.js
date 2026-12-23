@@ -6,7 +6,8 @@
 //   drawers  the card catalogue: a cabinet with a drawer per group; the open drawer's cards stand in a tray you flip through
 // Every book element carries data-book, so the key's highlighting, the hover card and opening a book work as elsewhere.
 // rerender() asks for the same view again (used when a drawer opens).
-import { STATUS, finishedOn, fmtFinished, ownedLine } from "./library.js?v=7c722572ea";
+import { STATUS, finishedOn, fmtFinished, ownedLine } from "./library.js?v=e06328079b";
+import { estimate } from "./defer.js?v=e06328079b";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -17,24 +18,33 @@ const groupsOf = r => r.groups.map(g => ({ ...g, label: g.label || "Every book" 
 
 export function createRoomViews({ covers, rerender }) {
   // ---------- stack ----------
+  // a band's cover shows only on hover or focus, so it's drawn then (as on the shelf: shelf.js face())
+  let piled = new Map(), pileEl = null;
+  const drawCover = e => {
+    const x = e.target.closest?.(".band"), box = x?.querySelector(".bcov"), b = x && piled.get(x.dataset.book);
+    if (box && b && !box.firstChild) box.innerHTML = covers.front(b);
+  };
   function stack(el, r, st, ui) {
+    piled = new Map(r.items.map(b => [b.id, b]));
+    if (pileEl !== el) { pileEl = el; for (const ev of ["pointerover", "focusin"]) el.addEventListener(ev, drawCover); }
     const band = (b, i) => {
       const { h, t } = covers.dims(b), hs = hash(b.id), era = covers.codes.era(b);
       const w = Math.round(58 + ((h - 118) / 58) * 36), off = (hs % 9) - 4, title = String(b.title).split(":")[0];
-      return `<button type="button" class="band s-${b.status}${era ? " e-" + era : ""}${covers.codes.digitalOnly(b) ? " m-digital" : ""}" data-book="${esc(b.id)}"
+      return `<button type="button" class="band s-${b.status}${b.series && b.seriesIndex ? "" : " no-n"}${era ? " e-" + era : ""}${covers.codes.digitalOnly(b) ? " m-digital" : ""}" data-book="${esc(b.id)}"
         style="${covers.paint(b)};--bw:${w}%;--bo:${off * 0.6}%;--bh:${Math.round(t * 1.1 + 22)}px;--rot:${((hs >> 3) % 5 - 2) * 0.18}deg;--i:${i}"
         aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}, ${STATUS[b.status]}">
         ${b.series && b.seriesIndex ? `<span class="bno">${esc(b.seriesIndex)}</span>` : ""}
         <span class="bt">${esc(title)}</span>
         <span class="ba">${esc(b.author || "")}</span>
         <span class="bm">${b.rating ? `<i class="bstars" style="--n:${Math.round(b.rating)}"></i>` : ""}${b.status === "to-read" ? `<i class="bnext">next</i>` : ""}<span class="by">${esc(yr(covers.yearOf(b)))}</span></span>
-        <span class="bcov" aria-hidden="true">${covers.front(b)}</span></button>`;
+        <span class="bcov" aria-hidden="true"></span></button>`;
     };
     const capped = g => (ui.open.includes(g.label) ? g.books : g.books.slice(0, CAP));
     el.innerHTML = groupsOf(r).map(g => `<section class="sgroup">
         ${r.groups.length > 1 || r.groups[0].label ? `<h3 class="sgh"><span>${esc(g.label)}</span><small>${g.books.length}</small></h3>` : ""}
         <div class="pile2">${capped(g).map(band).join("")}</div>
         ${g.books.length > CAP && !ui.open.includes(g.label) ? `<button type="button" class="more" data-more="${esc(g.label)}">Show all ${g.books.length}</button>` : ""}</section>`).join("");
+    estimate(el, ".sgroup", ".band");   // off-screen piles skip layout (defer.js)
   }
 
   // ---------- sky ----------

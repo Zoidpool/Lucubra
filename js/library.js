@@ -1,12 +1,15 @@
 // Library: the one module that owns the books.
-// Interface: createLibrary(books, store) -> { all, get, act, undo, canUndo, subscribe, stats }
+// Interface: createLibrary(books, store) -> { all, get, act, undo, canUndo, subscribe, stats, flush }
+//  - flush() saves at once whatever is still waiting to be saved; the page calls it when it is closed or put in the background.
+//  - subscribers also hear { type: "save-failed" } when a save didn't work (the change is only in this tab) and { type: "saved" }
+//    once a later one does.
 //  - act(action, id, payload) is the only way to change data. act("import", null, { books }) adds many at once (exports.js reads them). It validates, records one undo step,
 //    notifies subscribers and asks the store to save. Returns { ok, message }.
 //  - store is an adapter with save(books) -> Promise. The real ones come from openLibrary in source.js (the artifact's
 //    files, or this browser's storage); memoryStore below is for tests.
 //  - facts you change with "edit" are marked as yours (book.from[field] = "you"); "fill" sets facts found by the catalogue.
 
-import { FACTS } from "./records.js?v=7c722572ea";
+import { FACTS } from "./records.js?v=e06328079b";
 
 export const STATUS = { read: "Read", reading: "Reading", "to-read": "Up next", recommended: "Wishlist", dismissed: "Set aside" };
 // the copies you own of a book (book.copies, a list; empty or missing = you don't own it): physical or digital
@@ -82,11 +85,17 @@ export function createLibrary(initial, store) {
   let books = initial.map(b => ({ lists: [], ...b }));
   const undoStack = [];
   const subs = new Set();
-  let saveTimer = null;
+  let saveTimer = null, failing = false;
 
   const get = id => books.find(b => b.id === id);
   const emit = (change) => subs.forEach(fn => fn(change));
-  const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => store.save(books).catch(() => emit({ type: "save-failed" })), 1800); };
+  const save = async () => {
+    clearTimeout(saveTimer); saveTimer = null;
+    try { await store.save(books); if (failing) { failing = false; emit({ type: "saved" }); } }
+    catch { failing = true; emit({ type: "save-failed" }); }
+  };
+  const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 1800); };
+  const flush = () => (saveTimer ? save() : Promise.resolve());
 
   function logPage(b, page) {
     page = Math.max(0, Math.round(page));
@@ -326,6 +335,7 @@ export function createLibrary(initial, store) {
     canUndo: () => undoStack.length > 0,
     subscribe: fn => (subs.add(fn), () => subs.delete(fn)),
     stats,
+    flush,
   };
 }
 

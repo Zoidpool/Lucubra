@@ -8,12 +8,13 @@
 //   rank(book, mode) -> number colour order, for the "in colour order" sort
 //   legend(books, mode) -> [{ key, label, colour, ink, n, ids, filter }]   the key for these books
 //   marks(book) -> html        the small things printed on a spine (status, stars, series, favourite)
+//   markClasses(book) -> [class]   which of those marks a spine has to leave room for (k-no, k-stars, k-fav), for the book's element
 //   MARKS -> [{ key, label, test }]   what each spine mark means, for the key
 //   era(book) -> "old" | "classic" | "modern" | ""   the binding style
 // }
 // Colours are OKLCH so each set of keys is evenly spaced in hue or lightness; a light colour gets dark lettering.
 
-import { ERAS, LENS, eraKey, lenKey } from "./query.js?v=7c722572ea";
+import { ERAS, LENS, eraKey, lenKey } from "./query.js?v=e06328079b";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -124,6 +125,7 @@ export function createCodes({ yearOf, pagesOf }) {
       { key: "classic", label: "Dark label: 1800 to 1944", test: b => eraOf(b) === "classic" },
       { key: "digital", label: "See-through, glowing: owned only as an e-book or audiobook", test: b => api.digitalOnly(b) },
     ],
+    markClasses: b => [b.series && parseFloat(b.seriesIndex) && "k-no", b.rating && "k-stars", b.favorite && "k-fav"].filter(Boolean),
     marks(b) {
       const n = parseFloat(b.seriesIndex);
       return [

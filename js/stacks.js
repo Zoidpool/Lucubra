@@ -5,6 +5,8 @@
 //   search(text, { limit }) -> Promise<record[]>   every word must start a word of the title or author; most-read first
 //   find({ title, author }) -> Promise<record|null> the book with this title (ignoring "the" and subtitles) by this author
 //   size() -> Promise<number>
+// stacksInWorker({ url, worker }) -> the same three, answered by a background worker (js/stacks-worker.js): opening 95,000 books
+//   takes over a second, which froze the page when it was done here. Where a worker can't start, they are searched in the page.
 // Records have the catalogue's shape (title, author, year, pages, series, seriesIndex, seriesIds, ids, from),
 // with from = "stacks" for every fact, so the catalogue can rank them below a live answer.
 
@@ -48,4 +50,25 @@ export function createStacks({ load }) {
     return hit ? record(s, hit) : null;
   }
   return { search, find, size: async () => (await open()).books.length };
+}
+
+const getStacks = url => fetch(url).then(r => (r.ok ? r.json() : { authors: [], series: [], books: [] }));
+export const pageStacks = url => createStacks({ load: () => getStacks(url) });
+
+export function stacksInWorker({ url, worker = () => new Worker(new URL("./stacks-worker.js?v=e06328079b", import.meta.url), { type: "module" }), fallback = () => pageStacks(url) }) {
+  let w = null, here = null, n = 0;
+  const waiting = new Map(); // id -> { ask: [what, args], ok, no }
+  const inPage = ([what, args]) => (here ||= fallback())[what](...args);
+  // the worker couldn't start or broke: answer everything still waiting, and all that follows, in the page
+  const giveUp = () => { w?.terminate?.(); w = null; here ||= fallback(); for (const q of waiting.values()) inPage(q.ask).then(q.ok, q.no); waiting.clear(); };
+  const ask = (...a) => {
+    if (here) return inPage(a);
+    if (!w) {
+      try { w = worker(); } catch { giveUp(); return inPage(a); }
+      w.onmessage = e => { const q = waiting.get(e.data.id); if (!q) return; waiting.delete(e.data.id); "error" in e.data ? q.no(new Error(e.data.error)) : q.ok(e.data.answer); };
+      w.onerror = e => { e.preventDefault?.(); giveUp(); };
+    }
+    return new Promise((ok, no) => { const id = ++n; waiting.set(id, { ask: a, ok, no }); w.postMessage({ id, url, what: a[0], args: a[1] }); });
+  };
+  return { search: (...args) => ask("search", args), find: (...args) => ask("find", args), size: () => ask("size", []) };
 }

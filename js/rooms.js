@@ -1,7 +1,7 @@
 // Sheets: the diary and the acquisitions desk. Each is one function: render(el, ctx) where ctx = { library, covers, tasteFor, ui, rerender, onOpen, onShelved, toast }.
 // The rooms keep their own filter state in ctx.ui and call ctx.rerender() after changing it.
-import { STATUS, finishedIn, MONTHS_SHORT, parseDay, today } from "./library.js?v=7c722572ea";
-import { CATS, clothOf } from "./covers.js?v=7c722572ea";
+import { STATUS, finishedIn, MONTHS_SHORT, parseDay, today } from "./library.js?v=e06328079b";
+import { CATS, clothOf } from "./covers.js?v=e06328079b";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
@@ -39,17 +39,23 @@ export function diary(el, { library, covers, ui, rerender, prefs }) {
 }
 
 // ---------------- the acquisitions desk ----------------
-export function acquire(el, { library, covers, ui, onShelved, toast }) {
+// Typing a title offers matching books from the stacks (the built-in list: nothing is sent anywhere); picking one fills in the rest.
+export function acquire(el, { library, covers, ui, onShelved, toast, stacks }) {
   const A = ui.acq ||= { title: "", author: "", category: "Epic Fantasy", status: "to-read", pages: "", year: "", series: "", seriesIndex: "", cloth: null, coverData: null };
+  // your own shelves first (the fullest first), then the built-in ones
+  const mine = new Map(); for (const b of library.all()) if (b.category) mine.set(b.category, (mine.get(b.category) || 0) + 1);
+  const shelves = [...new Set([...[...mine].sort((a, b) => b[1] - a[1]).map(x => x[0]), ...CATS])];
+  if (!shelves.includes(A.category)) A.category = shelves[0];
   el.innerHTML = `<div class="roomhead"><div><h2>Acquisitions</h2><p>Bind a new book and shelve it. Drag the book to turn it over.</p></div><button type="button" class="btn ghost" data-goto-import>Bring your library</button></div>
     <div class="acq">
       <form class="card" id="acqf">
-        <label class="lbl" for="a-t">Title</label><input id="a-t" required value="${esc(A.title)}" autocomplete="off">
+        <label class="lbl" for="a-t">Title</label><input id="a-t" required value="${esc(A.title)}" autocomplete="off" placeholder="Start typing to look it up" aria-controls="a-sug">
+        <div id="a-sug" class="a-sug" role="group" aria-label="Matching books" hidden></div>
         <div id="a-hint"></div>
         <label class="lbl" for="a-a">Author</label><input id="a-a" required list="a-al" value="${esc(A.author)}"><datalist id="a-al">${[...new Set(library.all().map(b => b.author).filter(Boolean))].sort().map(a => `<option value="${esc(a)}">`).join("")}</datalist>
         <div class="two"><div><label class="lbl" for="a-s">Series</label><input id="a-s" value="${esc(A.series)}"></div><div><label class="lbl" for="a-n">No.</label><input id="a-n" value="${esc(A.seriesIndex)}"></div></div>
         <div class="two"><div><label class="lbl" for="a-p">Pages</label><input id="a-p" type="number" min="1" value="${esc(A.pages)}"></div><div><label class="lbl" for="a-y">Year written</label><input id="a-y" type="number" value="${esc(A.year)}" placeholder="e.g. 1954"></div></div>
-        <label class="lbl" for="a-c">Shelf</label><select id="a-c">${CATS.map(c => `<option${A.category === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        <label class="lbl" for="a-c">Shelf</label><select id="a-c">${shelves.map(c => `<option${A.category === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
         <span class="lbl">Where it goes</span>${chips("astatus", [["read", "Already read"], ["reading", "Reading now"], ["to-read", "Up next"], ["recommended", "Wishlist"]], A.status)}
         <span class="lbl">Binding</span><div class="swatches">${["", "#6A2C2A", "#24456A", "#2D6340", "#86641F", "#523A63", "#2B2B2B", "#953E2E", "#21457A"].map(c => `<button type="button" class="sw${(A.cloth || "") === c ? " on" : ""}" data-cloth="${c}" style="--c:${c || clothOf(A.category)}" aria-label="${c ? "Cloth " + c : "Shelf colour"}"></button>`).join("")}</div>
         <label class="lbl" for="a-f">Cover photo (optional)</label><input id="a-f" type="file" accept="image/*">
@@ -75,6 +81,43 @@ export function acquire(el, { library, covers, ui, onShelved, toast }) {
     draw();
   };
   f.addEventListener("input", sync);
+  // ---- suggestions from the stacks ----
+  const box = f.querySelector("#a-sug"), tIn = f.querySelector("#a-t");
+  let asked = 0, wait = 0, offers = [];
+  const hush = () => { asked++; clearTimeout(wait); box.hidden = true; };
+  const suggest = async () => {
+    const q = tIn.value.trim(), n = ++asked;
+    if (!stacks || q.length < 2) return hush();
+    const slow = setTimeout(() => { if (n === asked) { box.innerHTML = `<p class="hint">Looking…</p>`; box.hidden = false; } }, 350);
+    const found = await stacks.search(q, { limit: 6 }).catch(() => []);
+    clearTimeout(slow);
+    if (n !== asked || !box.isConnected) return; // you've typed on, or closed the sheet
+    offers = found; box.hidden = !found.length;
+    const key = b => norm(b.title + "|" + b.author).replace(/[^a-z0-9|]/g, ""), have = new Set(library.all().map(key));
+    box.innerHTML = found.map((r, i) => `<button type="button" class="a-sg" data-sug="${i}"><b>${esc(r.title)}</b><span>${esc(r.author || "")}${r.year != null ? `, ${esc(yr(r.year))}` : ""}</span>${have.has(key(r)) ? `<small>on your shelves</small>` : ""}</button>`).join("");
+  };
+  const choose = r => {
+    hush();
+    const set = (id, v) => { f.querySelector(id).value = v ?? ""; };
+    set("#a-t", r.title); set("#a-a", r.author); set("#a-s", r.series); set("#a-n", r.seriesIndex); set("#a-p", r.pages); set("#a-y", r.year);
+    // the shelf you keep this series on, else the one that holds most of your books by this author
+    const most = bs => { const n = new Map(); for (const b of bs) if (b.category) n.set(b.category, (n.get(b.category) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1])[0]?.[0]; };
+    const kin = (r.series && most(library.all().filter(b => b.series === r.series))) || most(library.all().filter(b => b.author === r.author));
+    if (kin) { set("#a-c", kin); el.querySelectorAll(".sw")[0].style.setProperty("--c", clothOf(kin)); }
+    A.record = r; sync();
+    f.querySelector("[data-astatus][aria-pressed=true]")?.focus();
+  };
+  tIn.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(suggest, 140); });
+  box.addEventListener("click", e => { const b = e.target.closest("[data-sug]"); if (b) choose(offers[+b.dataset.sug]); });
+  f.addEventListener("keydown", e => {
+    if (box.hidden || !(e.target === tIn || box.contains(e.target))) return;
+    const bs = [...box.querySelectorAll("button")], i = bs.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" && bs.length) { e.preventDefault(); bs[Math.min(bs.length - 1, i + 1)].focus(); }
+    if (e.key === "ArrowUp" && i >= 0) { e.preventDefault(); (bs[i - 1] || tIn).focus(); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); hush(); tIn.focus(); }
+  });
+  stacks?.size().catch(() => {}); // open the list now, so the first letters find it ready
+  if (A.title && !A.author) suggest(); // arriving from Find with a title typed
   f.querySelector("#a-c").addEventListener("change", () => { sync(); el.querySelectorAll(".sw")[0].style.setProperty("--c", clothOf(A.category)); });
   f.addEventListener("click", e => {
     const t = e.target.closest("[data-astatus],[data-cloth],[data-areset]"); if (!t) return;
@@ -97,7 +140,12 @@ export function acquire(el, { library, covers, ui, onShelved, toast }) {
   f.addEventListener("submit", e => {
     e.preventDefault(); sync();
     const num = s => { const n = parseInt(s, 10); return isNaN(n) ? null : n; };
-    const r = library.act("add", null, { title: A.title, author: A.author, series: A.series.trim() || null, seriesIndex: A.seriesIndex.trim() || null, pages: num(A.pages), year: num(A.year), category: A.category, status: A.status, cloth: A.cloth || undefined, coverData: A.coverData || undefined, note: null });
+    // still the book you picked: keep its catalogue IDs, and where each fact came from
+    const R = A.record, same = R && R.title === A.title.trim() && R.author === A.author.trim();
+    const now = { title: A.title.trim(), author: A.author.trim(), series: A.series.trim() || null, seriesIndex: A.seriesIndex.trim() || null, pages: num(A.pages), year: num(A.year) };
+    const known = !same ? {} : { ids: R.ids, ...(R.seriesIds && now.series === R.series ? { seriesIds: R.seriesIds } : {}),
+      from: Object.fromEntries(Object.entries(R.from).filter(([k]) => k in now && String(now[k]) === String(R[k]))) };
+    const r = library.act("add", null, { ...known, title: A.title, author: A.author, series: A.series.trim() || null, seriesIndex: A.seriesIndex.trim() || null, pages: num(A.pages), year: num(A.year), category: A.category, status: A.status, cloth: A.cloth || undefined, coverData: A.coverData || undefined, note: null });
     toast(r.message, r.ok);
     if (r.ok) { ui.acq = null; onShelved(r.id); }
   });

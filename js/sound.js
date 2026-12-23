@@ -11,7 +11,7 @@ const FILES = {
   open: "sounds/open.mp3",
   close: "sounds/close.mp3",
 };
-import { SITE } from "./site.js?v=7c722572ea";
+import { SITE } from "./site.js?v=e06328079b";
 const VOLUME = 0.35;
 let muted = false, prefs = null;
 const cache = {};

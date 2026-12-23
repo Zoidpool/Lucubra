@@ -1,28 +1,28 @@
 // App: loads the data, keeps the query in the address, and wires the sentence, the views and the tools together.
-import { createLibrary, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=7c722572ea";
-import { openLibrary, startOwnLibrary } from "./source.js?v=7c722572ea";
-import { createPrefs } from "./prefs.js?v=7c722572ea";
-import { SITE, siteLibrary } from "./site.js?v=7c722572ea";
-import { createCatalogue, browserCache } from "./catalogue.js?v=7c722572ea";
-import { createGaps } from "./gaps.js?v=7c722572ea";
-import { createImporter } from "./importer.js?v=7c722572ea";
-import { createStacks } from "./stacks.js?v=7c722572ea";
-import { entry as nameEntry } from "./name.js?v=7c722572ea";
-import { makeTaste, pickWeighted } from "./taste.js?v=7c722572ea";
-import { createCovers, clothOf } from "./covers.js?v=7c722572ea";
-import { LISTS } from "./taste.js?v=7c722572ea";
-import { createReader } from "./reader.js?v=7c722572ea";
-import { sound } from "./sound.js?v=7c722572ea";
-import { createTimer, clock } from "./timer.js?v=7c722572ea";
-import { diary, acquire } from "./rooms.js?v=7c722572ea";
-import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=7c722572ea";
-import * as shelfArr from "./arrange.js?v=7c722572ea";
-import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=7c722572ea";
-import { createViews } from "./views.js?v=7c722572ea";
-import { morph } from "./flip.js?v=7c722572ea";
-import { face } from "./shelf.js?v=7c722572ea";
-import { startCursor } from "./cursor.js?v=7c722572ea";
-import { createTriage } from "./triage.js?v=7c722572ea";
+import { createLibrary, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=e06328079b";
+import { openLibrary, startOwnLibrary } from "./source.js?v=e06328079b";
+import { createPrefs } from "./prefs.js?v=e06328079b";
+import { SITE, siteLibrary } from "./site.js?v=e06328079b";
+import { createCatalogue, browserCache } from "./catalogue.js?v=e06328079b";
+import { createGaps } from "./gaps.js?v=e06328079b";
+import { createImporter } from "./importer.js?v=e06328079b";
+import { stacksInWorker } from "./stacks.js?v=e06328079b";
+import { entry as nameEntry } from "./name.js?v=e06328079b";
+import { makeTaste, pickWeighted } from "./taste.js?v=e06328079b";
+import { createCovers, clothOf } from "./covers.js?v=e06328079b";
+import { LISTS } from "./taste.js?v=e06328079b";
+import { createReader } from "./reader.js?v=e06328079b";
+import { sound } from "./sound.js?v=e06328079b";
+import { createTimer, clock } from "./timer.js?v=e06328079b";
+import { diary, acquire } from "./rooms.js?v=e06328079b";
+import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=e06328079b";
+import * as shelfArr from "./arrange.js?v=e06328079b";
+import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=e06328079b";
+import { createViews } from "./views.js?v=e06328079b";
+import { morph, snapshot } from "./flip.js?v=e06328079b";
+import { face } from "./shelf.js?v=e06328079b";
+import { startCursor } from "./cursor.js?v=e06328079b";
+import { createTriage } from "./triage.js?v=e06328079b";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -43,7 +43,7 @@ const library = createLibrary(books, store);
 // Import: one sheet to bring a whole library in (Goodreads, StoryGraph, LibraryThing, Libib or a spreadsheet); afterwards, show everything that arrived
 const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDone: r => { sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added) setTimeout(() => toast(`Added ${r.added} books. Fill in the gaps can look up their missing details.`, true), 2600); } });
 // the catalogue keeps finished lookups in this browser; a Google Books key, if you set one, lets it ask Google too
-const stacks = createStacks({ load: () => fetch("data/stacks.json?v=7c722572ea").then(r => (r.ok ? r.json() : { authors: [], series: [], books: [] })) });
+const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=e06328079b", location.href).href });
 const catalogue = createCatalogue({ cache: browserCache(), stacks, googleKey: prefs.get("google") || null });
 const gaps = createGaps({ library, catalogue, onChange: () => { if (sheetKind === "gaps") openSheet("gaps"); } });
 const covers = createCovers(meta, wiki);
@@ -434,7 +434,7 @@ let sheetKind = null;
 function openSheet(kind) {
   if (kind === "import" && isSample) return startOwn(); // never import into the sample
   sheetKind = kind;
-  const ctx = { library, covers, tasteFor: taste, ui: sheetUI, toast, rerender: () => openSheet(kind), onOpen: openBook, onShelved, prefs };
+  const ctx = { library, covers, tasteFor: taste, ui: sheetUI, toast, rerender: () => openSheet(kind), onOpen: openBook, onShelved, prefs, stacks };
   if (kind === "name") sheetBody.innerHTML = nameEntry();
   else if (kind === "import") importer.render(sheetBody);
   else if (kind === "gaps") gaps.render(sheetBody); else (kind === "diary" ? diary : acquire)(sheetBody, ctx);
@@ -683,12 +683,13 @@ new ResizeObserver(sizeTop).observe($(".bar")); new ResizeObserver(sizeTop).obse
 
 // ---------- render ----------
 function render() {
+  const before = snapshot(stage); // where the books are now, before anything on the page changes (flip.js)
   covers.look({ colours: st.cb, pictures: !SITE.public && st.cv === "pics" });
   document.body.dataset.room = roomOf(); roomSwitch();
   result = shelfArr.arrange(run(library.all(), st, { covers, tasteFor: taste }), st, shelves());
   document.title = `${phraseOf("s", st.s).replace(/^./, c => c.toUpperCase())} · Lucubra`;
   sentence(result); presets(); tools(); fbar(); fpanel(); rail(); yearPanel(); syncQ();
-  morph(stage, () => views.render(stage, result, st, ui));
+  morph(stage, () => views.render(stage, result, st, ui), before);
   if (!result.total) {
     const opts = ["c", ...OPTIONAL].filter(f => st[f]);
     stage.innerHTML = `<div class="nothing"><p>No books match all of that.</p>${opts.length ? `<div class="row wrap">${opts.map(f => `<button type="button" class="pre" data-drop="${f}">Drop “${esc(phraseOf(f, st[f]))}”</button>`).join("")}</div>` : `<p class="hint">Pick another set of books in the sentence above.</p>`}</div>`;
@@ -696,7 +697,24 @@ function render() {
   keyStrip(); bulkBar(); dock(); keepUI();
 }
 let raf = 0;
-library.subscribe(() => { tasteFor = makeTaste(library.all()); cancelAnimationFrame(raf); raf = requestAnimationFrame(render); if (sheetKind === "diary") openSheet("diary"); });
+library.subscribe(e => {
+  if (e?.type === "save-failed" || e?.type === "saved") return saveTrouble(e.type === "save-failed");
+  tasteFor = makeTaste(library.all()); cancelAnimationFrame(raf); raf = requestAnimationFrame(render); if (sheetKind === "diary") openSheet("diary");
+});
+// changes are saved a moment after you make them; closing the page or switching away saves what is still waiting
+addEventListener("pagehide", () => library.flush());
+document.addEventListener("visibilitychange", () => { if (document.hidden) library.flush(); });
+// a save that didn't work (this browser's storage is full, say) is said plainly, with a way to keep the changes
+function saveTrouble(on) {
+  let b = $("#save-trouble");
+  if (!on) return b?.remove();
+  if (b) return;
+  b = Object.assign(document.createElement("p"), { id: "save-trouble", className: "banner" });
+  b.setAttribute("role", "alert");
+  b.innerHTML = `Your last changes couldn't be saved in this browser. Download a copy before you close this page. <button type="button" class="pub-btn">Download my library</button>`;
+  b.querySelector("button").onclick = downloadLibrary;
+  $("#banner").after(b);
+}
 
 // ---------- command palette ----------
 const pal = $("#palette"), pin = $("#pal-in"), plist = $("#pal-list");

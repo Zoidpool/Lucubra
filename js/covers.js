@@ -1,5 +1,5 @@
 // Covers: how a book looks.
-import { createCodes } from "./codes.js?v=7c722572ea";
+import { createCodes } from "./codes.js?v=e06328079b";
 // Interface: createCovers(meta, wiki) -> { look({ colours, pictures }), colours, pictures, dims(book), cloth(book), paint(book), codes, front(book), spine(book), pagesOf(book), yearOf(book) }
 //  - look({ colours, pictures }): how the page draws books now: the colour mode (any name; unknown = "shelf") and
 //    whether to show cover pictures.
