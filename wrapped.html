@@ -4,16 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Your year in books</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=5a0a7aac92">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lucubra">
+<meta property="og:title" content="Your year in books, by Lucubra">
+<meta property="og:description" content="Turn the books you finished this year into story cards you can save and share. Free, no account, and everything stays in your browser.">
+<meta property="og:url" content="https://zoidpool.github.io/Lucubra/wrapped.html">
+<meta property="og:image" content="https://zoidpool.github.io/Lucubra/preview.png?v=f155b2a558">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A shelf of cloth-bound books under the name Lucubra">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="fonts/fonts.css?v=f9e98714a1">
 <style>
 :root{--wood:#2e1a0f;--wood2:#4d2e1a;--brass:#c9a052;--paper:#f2e8d2}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#080b0a;color:#f2e8d2;overflow:hidden;-webkit-tap-highlight-color:transparent}
-body{display:grid;place-items:center;font-family:"Instrument Sans",system-ui,sans-serif}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;font-family:"Instrument Sans",system-ui,sans-serif}
 
 /* the player */
 .stage{position:relative;display:flex;align-items:center;gap:22px}
-.card{position:relative;width:min(100vw,50.6svh);aspect-ratio:9/16;container-type:size;overflow:hidden;border-radius:clamp(0px,(100vw - 500px)*99,18px);box-shadow:0 30px 90px rgba(0,0,0,.6);user-select:none}
+.card{position:relative;--px:1px;width:min(100vw,(100svh - 92px) * .5625);aspect-ratio:9/16;container-type:size;overflow:hidden;border-radius:clamp(0px,(100vw - 500px)*99,18px);box-shadow:0 30px 90px rgba(0,0,0,.6);user-select:none}
 .face{position:absolute;inset:0;padding:12cqw 8cqw 9cqw;display:flex;flex-direction:column}
 .face>div{flex:1;min-height:0;display:flex;flex-direction:column}
 .bars{position:absolute;top:2.6cqw;left:4cqw;right:4cqw;display:flex;gap:1.2cqw;z-index:5}
@@ -27,9 +37,18 @@ body{display:grid;place-items:center;font-family:"Instrument Sans",system-ui,san
 .round{width:52px;height:52px;border-radius:50%;border:1px solid rgba(236,211,147,.35);background:rgba(255,255,255,.04);color:#ecd393;font-size:22px;cursor:pointer;display:grid;place-items:center}
 .round:hover{background:rgba(236,211,147,.12)}.round:focus-visible{outline:3px solid #ecd393;outline-offset:3px}
 .round[disabled]{opacity:.25;cursor:default}
-.below{position:fixed;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:12px;font-size:13px;color:#9fb3a2}
-.below a,.below button{color:#ecd393;background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-@media (max-width:700px){.round{display:none}.below{display:none}.card{width:100vw;height:100svh;aspect-ratio:auto;border-radius:0}}
+.below{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px 18px;font-size:15px;color:#9fb3a2}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid rgba(236,211,147,.35);border-radius:999px;background:rgba(255,255,255,.04);color:#ecd393;font:500 15px "Instrument Sans",system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.pill:hover{background:rgba(236,211,147,.12)}.pill:focus-visible{outline:3px solid #ecd393;outline-offset:3px}
+.pill.gold{background:#c9a052;border-color:#c9a052;color:#2a1f15}.pill.gold:hover{background:#ecd393}
+.pill[disabled]{opacity:.55;cursor:progress}.pill[hidden]{display:none}
+#count{min-width:52px}
+#said{position:absolute;bottom:calc(100% + 4px);left:50%;translate:-50% 0;width:max-content;max-width:92vw;padding:9px 18px;border-radius:999px;background:#12201a;border:1px solid rgba(236,211,147,.35);color:#f2e8d2;text-align:center;z-index:9}#said:empty{display:none}
+@media (max-width:700px){.round,#count,#pause{display:none}.stage{align-self:end}.below{gap:7px;padding:10px 8px 14px}.pill{padding:0 14px;font-size:14px}.card{width:min(100vw,(100svh - 72px) * .5625)}}
+/* a card being made into a picture (js/picture.js): out of sight at full size, at rest, its hairlines as thick as they look on a phone */
+.shot{position:fixed;left:-9999px;top:0;width:1080px;height:1920px;--px:2.5px;border-radius:0;box-shadow:none}
+.shot::after,.shot *,.shot *::before,.shot *::after{animation:none!important}
+.shot .face>div>*{opacity:1;transform:none}.shot .c-riso .w-yr{opacity:.9}
 .sub{margin-top:auto;font-size:4.6cqw;line-height:1.35;max-width:30ch}
 
 /* one reveal per card: the card's main object rises in, then the words */
@@ -75,14 +94,15 @@ body{display:grid;place-items:center;font-family:"Instrument Sans",system-ui,san
 /* spines and covers, lettered cloth */
 .w-sp{position:relative;display:block;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.08) 18%,rgba(0,0,0,.1) 60%,rgba(0,0,0,.32)),var(--c);border-radius:.6cqw .6cqw .3cqw .3cqw;box-shadow:inset 0 1.6cqw 0 -1cqw rgba(236,211,147,.55),inset 0 -1.6cqw 0 -1cqw rgba(236,211,147,.55)}
 .w-sp span{position:absolute;inset:6% 0;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:flex-start;font:calc(1.5cqw + var(--w,1) * .55cqw)/1 "IM Fell English SC",serif;color:#ecd393;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.w-cv{aspect-ratio:2/3;background:linear-gradient(90deg,rgba(0,0,0,.3) 0 5%,rgba(255,255,255,.07) 7%,transparent 30%),var(--c);border-radius:.5cqw 1.2cqw 1.2cqw .5cqw;padding:2.2cqw 2cqw;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1.5cqw 3cqw rgba(0,0,0,.25);color:#ecd393;border:1px solid rgba(236,211,147,.25);outline:.5cqw solid transparent}
+.w-cv{aspect-ratio:2/3;background:linear-gradient(90deg,rgba(0,0,0,.3) 0 5%,rgba(255,255,255,.07) 7%,transparent 30%),var(--c);border-radius:.5cqw 1.2cqw 1.2cqw .5cqw;padding:2.2cqw 2cqw;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1.5cqw 3cqw rgba(0,0,0,.25);color:#ecd393;border:var(--px) solid rgba(236,211,147,.25);outline:.5cqw solid transparent}
 .w-cv b{font:3.2cqw/1.08 "IM Fell English SC",serif}.w-cv small{font:italic 2.2cqw/1.1 "IM Fell English",serif;opacity:.85}
 
 /* 1 · library: the shelf */
 .r-library{background:radial-gradient(120% 70% at 50% 0%,#1b2f26,#12201a 60%,#0c1712)}
 .c-open .kick{font:italic 5cqw "IM Fell English",serif;color:#c9a052}
 .c-open h1{margin-top:3cqw;font:400 15.5cqw/.92 "IM Fell English SC",serif;color:#f2e8d2;letter-spacing:-.01em}
-.shelf{margin-top:auto;height:52cqw;display:flex;align-items:flex-end;gap:.9cqw;padding:0 3cqw;border-bottom:4cqw solid #4d2e1a;box-shadow:0 2cqw 0 #2e1a0f,0 5cqw 6cqw rgba(0,0,0,.5)}
+.shelf{margin-top:auto;height:52cqw;display:flex;align-items:flex-end;gap:calc(var(--g,.9) * 1cqw);padding:0 3cqw;border-bottom:4cqw solid #4d2e1a;box-shadow:0 2cqw 0 #2e1a0f,0 5cqw 6cqw rgba(0,0,0,.5)}
+.shelf.w-thin span{display:none} /* too narrow to letter */
 .shelf .w-sp{height:var(--h);flex:var(--w) 1 0;min-width:0}
 .c-open .sub{margin-top:6cqw;color:#9fb3a2;font-family:"IM Fell English",serif;font-style:italic;font-size:5.2cqw}
 
@@ -90,6 +110,7 @@ body{display:grid;place-items:center;font-family:"Instrument Sans",system-ui,san
 .r-stack{background:#d6d0c2;color:#1c1b19}
 .c-pile h2{display:flex;align-items:baseline;gap:3cqw;font-family:"Big Shoulders Display",sans-serif}
 .c-pile .big{font-weight:900;font-size:58cqw;line-height:.78;letter-spacing:-.03em}
+.c-pile .big.w-3{font-size:44cqw}
 .c-pile .unit{font-weight:800;font-size:12cqw}
 .c-pile .w-pg{margin-top:3cqw;font:600 7cqw "Big Shoulders Display",sans-serif}.c-pile .w-pg b{font-weight:900;font-size:10cqw}
 .w-pile{margin:auto 0 0 auto;width:88%;display:flex;flex-direction:column;align-items:center}
@@ -99,25 +120,27 @@ body{display:grid;place-items:center;font-family:"Instrument Sans",system-ui,san
 
 /* 3 · sky: month by month */
 .r-sky{background:radial-gradient(100% 60% at 80% 10%,#1a2a5e,#0b1433 70%);color:#f3eedc}
-.r-sky::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent),radial-gradient(1px 1px at 72% 8%,#fff6 50%,transparent),radial-gradient(1.5px 1.5px at 86% 42%,#fff7 50%,transparent),radial-gradient(1px 1px at 34% 66%,#fff5 50%,transparent),radial-gradient(1px 1px at 58% 88%,#fff6 50%,transparent),radial-gradient(1px 1px at 92% 74%,#fff5 50%,transparent)}
+.r-sky::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--px) var(--px) at 12% 18%,#fff8 50%,transparent),radial-gradient(var(--px) var(--px) at 72% 8%,#fff6 50%,transparent),radial-gradient(calc(var(--px)*1.5) calc(var(--px)*1.5) at 86% 42%,#fff7 50%,transparent),radial-gradient(var(--px) var(--px) at 34% 66%,#fff5 50%,transparent),radial-gradient(var(--px) var(--px) at 58% 88%,#fff6 50%,transparent),radial-gradient(var(--px) var(--px) at 92% 74%,#fff5 50%,transparent)}
 .c-time{position:relative} /* the constellation is drawn over this box, in its coordinates */
 .c-time h2{font:italic 500 10cqw/1 "Bodoni Moda",serif;color:#d9b86a}
 .rail{list-style:none;margin-top:6cqw;display:grid;gap:.4cqw;position:relative;z-index:1}
-.rail li{display:grid;grid-template-columns:12cqw 1fr;align-items:center;min-height:7.6cqw;border-top:1px solid rgba(217,184,106,.16)}
+.rail li{display:grid;grid-template-columns:12cqw 1fr;align-items:center;min-height:7.6cqw;border-top:var(--px) solid rgba(217,184,106,.16)}
 .rail .w-mo{font:500 3.6cqw "Bodoni Moda",serif;color:#9aa3c7;letter-spacing:.06em}
 .rail li.empty .w-mo{opacity:.45}
 .rail .bk{display:flex;flex-wrap:wrap;gap:.6cqw 3cqw}
 .rail em{font:italic 4.4cqw/1.15 "Bodoni Moda",serif;color:#f3eedc}
+.rail small{flex:none;font:500 3.8cqw/1.3 "Bodoni Moda",serif;color:#d9b86a}
+.rail.tight .bk{flex-wrap:nowrap;align-items:baseline;min-width:0}.rail.tight em{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rail em.w-star{color:#ecd393}.rail em.w-star::before{content:"✦";margin-right:1.6cqw;color:#ecd393;font-style:normal}
 .const{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.const polyline{fill:none;stroke:#d9b86a;stroke-width:1.6;stroke-dasharray:3 4;opacity:.7}
+.const polyline{fill:none;stroke:#d9b86a;stroke-width:calc(var(--px)*1.6);stroke-dasharray:calc(var(--px)*3) calc(var(--px)*4);opacity:.7}
 .c-time .sub{color:#d9b86a;font:italic 5cqw/1.3 "Bodoni Moda",serif}
 
 /* 4 · catalogue: the index card */
-.r-catalogue{background:repeating-linear-gradient(90deg,#2b1a0e 0 3px,#30200f 3px 7px),#2b1a0e;color:#eadbb4}
+.r-catalogue{background:repeating-linear-gradient(90deg,#2b1a0e 0 calc(var(--px)*3),#30200f calc(var(--px)*3) calc(var(--px)*7)),#2b1a0e;color:#eadbb4}
 .c-card h2{font:700 6cqw "Courier Prime",monospace;color:#e2bf74}
-.icard{position:relative;margin:auto 0;padding:14.4cqw 6cqw 14.4cqw;background:linear-gradient(#eadbb4 0 14.4cqw,transparent 0),repeating-linear-gradient(#eadbb4 0 calc(7.2cqw - 1px),#b7c6d9 calc(7.2cqw - 1px) 7.2cqw),#eadbb4;color:#2a1f15;border-radius:1cqw;box-shadow:0 3cqw 6cqw rgba(0,0,0,.45);font-family:"Courier Prime",monospace;transform:rotate(-1.6deg)}
-.icard::before{content:"";position:absolute;left:12cqw;top:0;bottom:0;border-left:2px solid rgba(168,35,28,.5)}
+.icard{position:relative;margin:auto 0;padding:14.4cqw 6cqw 14.4cqw;background:linear-gradient(#eadbb4 0 14.4cqw,transparent 0),repeating-linear-gradient(#eadbb4 0 calc(7.2cqw - var(--px)),#b7c6d9 calc(7.2cqw - var(--px)) 7.2cqw),#eadbb4;color:#2a1f15;border-radius:1cqw;box-shadow:0 3cqw 6cqw rgba(0,0,0,.45);font-family:"Courier Prime",monospace;transform:rotate(-1.6deg)}
+.icard::before{content:"";position:absolute;left:12cqw;top:0;bottom:0;border-left:calc(var(--px)*2) solid rgba(168,35,28,.5)}
 .icard .who{position:absolute;top:5cqw;left:14cqw;font:700 6.4cqw/7.2cqw "Courier Prime",monospace}
 .icard .ln,.icard li{font-size:4.1cqw;line-height:7.2cqw;padding-left:8cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icard ol{list-style:none;margin-top:0}.icard li span{color:#7a6a55}
@@ -127,18 +150,21 @@ body{display:grid;place-items:center;font-family:"Instrument Sans",system-ui,san
 /* 5 · paper: covers and genres */
 .r-paper{background:#efe5cc;color:#2a1f15}
 .c-covers h2{font:700 9cqw/1.02 "Alegreya Sans",sans-serif;letter-spacing:-.01em;max-width:14ch}
-.grid{margin-top:7cqw;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3cqw}.grid .w-cv{overflow:hidden}
-.bar{margin-top:auto;display:flex;height:3.4cqw;border-radius:2cqw;overflow:hidden;gap:2px}
+.grid{margin-top:7cqw;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:calc(12cqw/var(--n,4))}.grid .w-cv{overflow:hidden;padding:calc(8.8cqw/var(--n,4)) calc(8cqw/var(--n,4))}
+.grid .w-cv b{font-size:calc(12.8cqw/var(--n,4))}.grid .w-cv small{font-size:calc(8.8cqw/var(--n,4))}
+.grid .w-rest{display:grid;place-items:center;border:var(--px) dashed #2a1f1566;border-radius:.5cqw 1.2cqw 1.2cqw .5cqw;font:700 5.4cqw "Alegreya Sans",sans-serif}
+.bar{margin-top:auto;display:flex;height:3.4cqw;border-radius:2cqw;overflow:hidden;gap:calc(var(--px)*2)}
 .bar i{background:var(--c)}
 .key{list-style:none;margin-top:3cqw;display:flex;flex-wrap:wrap;gap:1.5cqw 5cqw;font:500 3.8cqw "Alegreya Sans",sans-serif}
 .key li::before{content:"";display:inline-block;width:2.6cqw;height:2.6cqw;border-radius:50%;background:var(--c);margin-right:1.6cqw;vertical-align:-.2cqw}
+.key .w-others::before{background:linear-gradient(90deg,#6b6255 50%,#a99c84 0)}
 .key b{font-weight:700;margin-left:.6cqw}
 
 /* 6 · dark: your stars, as an index */
 .r-dark{background:#1c1b19;color:#f3efe6}
 .c-stars h2{font:900 15cqw/.9 "Big Shoulders Display",sans-serif}
-.idx{list-style:none;margin-top:7cqw;border-top:1px solid #f3efe633}
-.idx li{display:flex;justify-content:space-between;align-items:center;gap:3cqw;padding:2.6cqw 0;border-bottom:1px solid #f3efe633}
+.idx{list-style:none;margin-top:7cqw;border-top:var(--px) solid #f3efe633}
+.idx li{display:flex;justify-content:space-between;align-items:center;gap:3cqw;padding:2.6cqw 0;border-bottom:var(--px) solid #f3efe633}
 .idx .t{font:600 4.6cqw/1.15 "Instrument Sans",sans-serif}.idx small{display:block;font-weight:400;font-size:3.4cqw;color:#a7a196;margin-top:.6cqw}
 .sts{display:flex;gap:.6cqw;flex:none}
 .st{width:4cqw;height:4cqw;background:linear-gradient(90deg,#f3c548 calc(var(--f) * 100%),#4a4740 0);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
@@ -157,13 +183,13 @@ body{display:grid;place-items:center;font-family:"Instrument Sans",system-ui,san
 
 /* 8 · riso: the share card. Two inks, overprinted, on grainy stock */
 .r-riso{background:#f4ede0;color:#0078bf}
-.r-riso::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.r-riso::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background-size:calc(var(--px)*160);mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .c-riso .w-yr{position:absolute;right:5cqw;top:6cqw;font:900 40cqw/.8 "Big Shoulders Display",sans-serif;color:#ff48b0;mix-blend-mode:multiply;opacity:.9;letter-spacing:-.04em}
 .c-riso h2{position:relative;margin-top:22cqw;font:900 15cqw/.86 "Big Shoulders Display",sans-serif;color:#0078bf;mix-blend-mode:multiply}
 .c-riso dl{position:relative;margin-top:8cqw;display:grid;grid-template-columns:1fr 1fr;gap:5cqw 4cqw}
 .c-riso dt{font:600 3.4cqw "Jost",sans-serif;color:#ff48b0;mix-blend-mode:multiply}
 .c-riso dd{font:800 7.4cqw/1 "Big Shoulders Display",sans-serif;color:#0078bf;mix-blend-mode:multiply;margin-top:1cqw;overflow-wrap:anywhere}
-.strip{margin-top:auto;height:20cqw;display:flex;align-items:flex-end;gap:1.4cqw}
+.strip{margin-top:auto;height:20cqw;display:flex;align-items:flex-end;gap:calc(var(--g,1.4) * 1cqw)}
 .strip i{flex:1;height:var(--h);background:#ff48b0;mix-blend-mode:multiply;transform:translateX(.9cqw)}
 .strip i:nth-child(odd){background:#0078bf;transform:none}
 
@@ -181,7 +207,7 @@ body{display:grid;place-items:center;font-family:"Instrument Sans",system-ui,san
 
 /* the closing card, when there's a name to sign with: its dictionary entry, on a page of a dictionary */
 .r-dictionary{background:#f6f1e4;color:#1d1a15}
-.r-dictionary::before{content:"";position:absolute;inset:6cqw 8cqw auto;height:0;border-top:1px solid #1d1a1533}
+.r-dictionary::before{content:"";position:absolute;inset:6cqw 8cqw auto;height:0;border-top:var(--px) solid #1d1a1533}
 .c-brand{justify-content:center}
 .dict{font-family:"EB Garamond",Georgia,serif}
 .dict-hw{font:600 16cqw/1 "EB Garamond",serif;letter-spacing:.005em}
@@ -216,11 +242,20 @@ body.vid.safe .face.measure{height:auto}body.vid.safe .face.measure>div{flex:non
   </section>
   <button type="button" class="round" id="fwd" aria-label="Next card">›</button>
 </main>
-<p class="below"><span id="count"></span><button type="button" id="pause">Pause</button><a href="./">Back to the library</a></p>
+<nav class="below" aria-label="This story">
+  <button type="button" class="pill gold" id="save">Save picture</button>
+  <button type="button" class="pill" id="share" hidden>Share</button>
+  <button type="button" class="pill" id="all">Save all</button>
+  <button type="button" class="pill" id="pause">Pause</button>
+  <a class="pill" href="./">Library</a>
+  <span id="count"></span>
+  <span id="said" role="status"></span>
+</nav>
 <script type="module">
-import { openLibrary } from "./js/source.js?v=5a0a7aac92";
-import { yearIn, cards } from "./js/wrapped.js?v=5a0a7aac92";
-import { siteLibrary } from "./js/site.js?v=5a0a7aac92";
+import { openLibrary } from "./js/source.js?v=f9e98714a1";
+import { yearIn, cards } from "./js/wrapped.js?v=f9e98714a1";
+import { siteLibrary } from "./js/site.js?v=f9e98714a1";
+import { pictureOf, zipOf, save } from "./js/picture.js?v=f9e98714a1";
 
 // the same library the main page shows: source.js decides where it comes from (on the public site, ?sample shows the sample)
 const { askSample, options } = siteLibrary();
@@ -243,7 +278,7 @@ function show(i) {
   face.innerHTML = c.html;
   face.firstElementChild?.classList.add("face-in");
   fit?.();
-  for (const l of face.querySelectorAll("[data-st]")) [...l.children].forEach((c, k, all) => { c.style.setProperty("--i", k); c.style.setProperty("--r", all.length - 1 - k); });
+  order(face);
   bars.classList.toggle("dark", DARK.has(c.room));
   [...bars.children].forEach((b, k) => { b.classList.toggle("done", k < at); b.firstChild.style.width = k < at ? "100%" : "0"; });
   card.setAttribute("aria-label", `${c.label || "Card"}, ${at + 1} of ${deck.length}`);
@@ -251,10 +286,11 @@ function show(i) {
   $("back").disabled = at === 0; $("fwd").disabled = at === deck.length - 1;
   void card.offsetWidth; card.classList.add("on");
   t0 = performance.now(); held = 0;
-  requestAnimationFrame(() => requestAnimationFrame(joinStars));
+  requestAnimationFrame(() => requestAnimationFrame(() => joinStars()));
 }
+function order(face) { for (const l of face.querySelectorAll("[data-st]")) [...l.children].forEach((c, k, all) => { c.style.setProperty("--i", k); c.style.setProperty("--r", all.length - 1 - k); }); }
 // the constellation: a line through the stars of a series read in order, drawn where they actually landed
-function joinStars() {
+function joinStars(face = $("face")) {
   const svg = face.querySelector(".const"); if (!svg) return;
   // measured from the layout (offsets), not the screen, so rows still sliding in or the card's drift can't move the line
   const box = face.querySelector(".c-time");
@@ -280,13 +316,56 @@ document.querySelector(".tap.next").onclick = () => go(1);
 $("back").onclick = () => go(-1); $("fwd").onclick = () => go(1);
 $("pause").onclick = () => setPaused(!paused);
 addEventListener("keydown", e => {
+  if (e.key === " " && e.target.closest?.(".pill")) return; // Space presses the button you're on
   if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1);
   else if (e.key === " ") { e.preventDefault(); setPaused(!paused); }
 });
 // hold to pause, as in stories
 card.addEventListener("pointerdown", () => { card._hold = setTimeout(() => { card._held = true; setPaused(true); }, 250); });
 card.addEventListener("pointerup", () => { clearTimeout(card._hold); if (card._held) { card._held = false; setPaused(false); } });
-addEventListener("resize", joinStars);
+addEventListener("resize", () => joinStars());
+
+// ---------- saving the cards as pictures: 1080 x 1920 PNGs, the size stories use, made here in the browser ----------
+const css = document.querySelector("style").textContent, made = new Map(); // card number -> its picture, once asked for
+function picture(i) {
+  if (!made.has(i)) made.set(i, (async () => {
+    const shot = document.createElement("section");
+    shot.className = "card shot r-" + deck[i].room; shot.setAttribute("aria-hidden", "true"); shot.inert = true;
+    shot.innerHTML = `<div class="face">${deck[i].html}</div>`; order(shot); document.body.append(shot);
+    try {
+      void shot.offsetWidth; await document.fonts.ready; joinStars(shot);
+      const slug = (deck[i].label || "card").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      return new File([await pictureOf(shot, { css, width: 1080, height: 1920 })], `${year}-in-books-${i + 1}-${slug}.png`, { type: "image/png" });
+    } finally { shot.remove(); }
+  })().catch(e => { made.delete(i); throw e; }));
+  return made.get(i);
+}
+let saidT = 0;
+const say = (text, ms = 5000) => { $("said").textContent = text; clearTimeout(saidT); if (ms) saidT = setTimeout(() => ($("said").textContent = ""), ms); };
+// one job at a time: the story waits, the button says what is happening, and a browser that can't do it says so
+async function job(button, working, work) {
+  const label = button.textContent, was = paused, pills = [$("save"), $("share"), $("all")];
+  setPaused(true); pills.forEach(p => (p.disabled = true)); button.textContent = working;
+  try { await work(); }
+  catch (e) { console.warn("picture:", e); say("This browser couldn't make the picture. A screenshot works too."); }
+  finally { pills.forEach(p => (p.disabled = false)); button.textContent = label; setPaused(was); button.focus({ preventScroll: true }); }
+}
+$("save").onclick = () => job($("save"), "Saving…", async () => { const f = await picture(at); save(f, f.name); say("Saved to your downloads"); });
+$("all").onclick = () => job($("all"), "Saving…", async () => {
+  const files = [];
+  for (let i = 0; i < deck.length; i++) { say(`Card ${i + 1} of ${deck.length}`, 0); const f = await picture(i); files.push({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) }); }
+  save(new Blob([zipOf(files)], { type: "application/zip" }), `${year}-in-books.zip`); say(`All ${deck.length} cards are in one zip in your downloads`);
+});
+// phones (and some computers) can hand the picture straight to Instagram, WhatsApp or the photo library
+if (navigator.canShare?.({ files: [new File([""], "a.png", { type: "image/png" })] })) {
+  $("share").hidden = false;
+  $("share").onclick = () => job($("share"), "Wait…", async () => {
+    const f = await picture(at);
+    try { await navigator.share({ files: [f] }); }
+    catch (e) { if (e.name === "NotAllowedError") say("The picture is ready. Press Share once more."); else if (e.name !== "AbortError") throw e; }
+  });
+}
+window.yearPicture = picture; // for the checks and tools
 document.title = `Your ${year} in books`;
 await document.fonts.ready;
 if (video) {

@@ -14,15 +14,16 @@ Press **Bring your own library** and choose an export file:
 - **Libib:** Settings, then Export your library
 - **Anywhere else:** a spreadsheet saved as CSV with a Title and an Author column
 
-The file is read in your browser and never uploaded. Your library is kept in this browser only (its local storage); clearing the site's data removes it. Use **Download** in the app to keep a copy.
+The file is read in your browser and never uploaded. Your library is kept in this browser only (its local storage); clearing the site's data removes it. Use **Download** in the app to keep a copy, and choose that file under **Bring my library** to restore it.
 
 ## What's here
 
 - `index.html`: the library
-- `wrapped.html`: the year in books
+- `wrapped.html`: the year in books, as story cards you can save as pictures
 - `js/`: the app (plain JavaScript modules, no build step)
 - `data/stacks.json`: a list of well-known books, authors and series, from Open Library and Wikidata (both CC0), used to suggest books and fill in details
 - `data/sample.json`: the sample library
+- `preview.png`: the picture shown when a link to the site is shared
 - `fonts/`: the typefaces (SIL Open Font License, see `fonts/OFL.txt`)
 
 See [PRIVACY.md](PRIVACY.md) for what, if anything, leaves your browser.

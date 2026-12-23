@@ -1,28 +1,28 @@
 // App: loads the data, keeps the query in the address, and wires the sentence, the views and the tools together.
-import { createLibrary, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=5a0a7aac92";
-import { openLibrary, startOwnLibrary } from "./source.js?v=5a0a7aac92";
-import { createPrefs } from "./prefs.js?v=5a0a7aac92";
-import { SITE, siteLibrary } from "./site.js?v=5a0a7aac92";
-import { createCatalogue, browserCache } from "./catalogue.js?v=5a0a7aac92";
-import { createGaps } from "./gaps.js?v=5a0a7aac92";
-import { createImporter } from "./importer.js?v=5a0a7aac92";
-import { stacksInWorker } from "./stacks.js?v=5a0a7aac92";
-import { entry as nameEntry } from "./name.js?v=5a0a7aac92";
-import { makeTaste, pickWeighted } from "./taste.js?v=5a0a7aac92";
-import { createCovers, clothOf } from "./covers.js?v=5a0a7aac92";
-import { LISTS } from "./taste.js?v=5a0a7aac92";
-import { createReader } from "./reader.js?v=5a0a7aac92";
-import { sound } from "./sound.js?v=5a0a7aac92";
-import { createTimer, clock } from "./timer.js?v=5a0a7aac92";
-import { diary, acquire } from "./rooms.js?v=5a0a7aac92";
-import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=5a0a7aac92";
-import * as shelfArr from "./arrange.js?v=5a0a7aac92";
-import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=5a0a7aac92";
-import { createViews } from "./views.js?v=5a0a7aac92";
-import { morph, snapshot } from "./flip.js?v=5a0a7aac92";
-import { face } from "./shelf.js?v=5a0a7aac92";
-import { startCursor } from "./cursor.js?v=5a0a7aac92";
-import { createTriage } from "./triage.js?v=5a0a7aac92";
+import { createLibrary, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=f9e98714a1";
+import { openLibrary, startOwnLibrary } from "./source.js?v=f9e98714a1";
+import { createPrefs } from "./prefs.js?v=f9e98714a1";
+import { SITE, siteLibrary } from "./site.js?v=f9e98714a1";
+import { createCatalogue, browserCache } from "./catalogue.js?v=f9e98714a1";
+import { createGaps } from "./gaps.js?v=f9e98714a1";
+import { createImporter } from "./importer.js?v=f9e98714a1";
+import { stacksInWorker } from "./stacks.js?v=f9e98714a1";
+import { entry as nameEntry } from "./name.js?v=f9e98714a1";
+import { makeTaste, pickWeighted } from "./taste.js?v=f9e98714a1";
+import { createCovers, clothOf } from "./covers.js?v=f9e98714a1";
+import { LISTS } from "./taste.js?v=f9e98714a1";
+import { createReader } from "./reader.js?v=f9e98714a1";
+import { sound } from "./sound.js?v=f9e98714a1";
+import { createTimer, clock } from "./timer.js?v=f9e98714a1";
+import { diary, acquire } from "./rooms.js?v=f9e98714a1";
+import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=f9e98714a1";
+import * as shelfArr from "./arrange.js?v=f9e98714a1";
+import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=f9e98714a1";
+import { createViews } from "./views.js?v=f9e98714a1";
+import { morph, snapshot } from "./flip.js?v=f9e98714a1";
+import { face } from "./shelf.js?v=f9e98714a1";
+import { startCursor } from "./cursor.js?v=f9e98714a1";
+import { createTriage } from "./triage.js?v=f9e98714a1";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -44,7 +44,7 @@ const library = createLibrary(books, store);
 // or to put a downloaded copy back (backup.js)
 const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDownload: () => downloadLibrary(), remember: src.remember, onDone: r => { sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added && !r.restored) setTimeout(() => toast(`Added ${r.added} books. Fill in the gaps can look up their missing details.`, true), 2600); } });
 // the catalogue keeps finished lookups in this browser; a Google Books key, if you set one, lets it ask Google too
-const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=5a0a7aac92", location.href).href });
+const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=f9e98714a1", location.href).href });
 const catalogue = createCatalogue({ cache: browserCache(), stacks, googleKey: prefs.get("google") || null });
 const gaps = createGaps({ library, catalogue, onChange: () => { if (sheetKind === "gaps") openSheet("gaps"); } });
 const covers = createCovers(meta, wiki);
@@ -646,6 +646,7 @@ $("#rail").addEventListener("keydown", e => { if (e.key === "Escape" && naming2)
 const Y = new Date().getFullYear(); // this year (the year panel)
 let yv = Y, skip = 0;
 const thumb = b => `<button type="button" class="th" data-open="${esc(b.id)}" style="${covers.paint(b)}" aria-label="Open ${esc(b.title)}">${covers.front(b)}</button>`;
+const yearPage = y => `wrapped.html?${askSample ? "sample&" : ""}year=${y}`, yearLink = y => `${isSample ? `${esc(SITE.owner)}'s` : "Your"} ${y} in books <small>Cards to save and share</small>`;
 function yearPanel() {
   const all = library.all();
   const years = [...new Set([Y, ...finishYears(all)])].sort((a, b) => a - b);
@@ -656,12 +657,16 @@ function yearPanel() {
     const here = m ? yr.months[m - 1].books : yr.unsure;
     return `<div class="ymo${yv === Y && m === new Date().getMonth() + 1 ? " now" : ""}" title="${m ? MONTHS[m - 1] : "Month not set"}: ${here.length}"><b>${m ? MONTHS[m - 1][0] : "?"}</b>${here.map(b => `<button type="button" class="yslab" data-open="${esc(b.id)}" style="${covers.paint(b)};--h:${Math.max(6, Math.min(22, Math.round((covers.pagesOf(b) || 300) / 55)))}px" title="${esc(String(b.title).split(":")[0])}" aria-label="${esc(b.title)}, finished ${esc(fmtFinished(finishedOn(b)))}"></button>`).join("")}</div>`;
   }).join("");
+  // where there's no room for this panel (phones), the link to the year cards sits under the sentence: this year's, or your latest
+  const go = $("#yrgo"), last = finishYears(all).pop();
+  go.hidden = !last; if (last) { go.href = yearPage(last); go.innerHTML = yearLink(last); }
   const und = all.filter(b => b.status === "read" && !finishedOn(b)), nx = und.length ? und[skip % und.length] : null;
   const reading = all.filter(b => b.status === "reading");
   const next = all.filter(b => b.status === "to-read").sort((a, b) => (b.priority ? 1 : 0) - (a.priority ? 1 : 0) || (covers.pagesOf(a) || 1e5) - (covers.pagesOf(b) || 1e5));
   $("#yside").innerHTML = `<div class="yrh"><button type="button" data-yv="${years[at - 1] ?? ""}" ${at > 0 ? "" : "disabled"} aria-label="Year before">‹</button><h2>${yv}</h2><button type="button" data-yv="${years[at + 1] ?? ""}" ${at < years.length - 1 ? "" : "disabled"} aria-label="Year after">›</button></div>
     <p class="yrsum">${done.length ? `<b>${done.length} book${done.length > 1 ? "s" : ""}</b> finished, ${pages.toLocaleString("en-GB")} pages by ${authors} author${authors > 1 ? "s" : ""}. Each block is a book, thicker for longer ones.` : `Nothing finished in ${yv} has a date yet. Give your reads a year and they stack up here, month by month.`}</p>
     <div class="ymonths" aria-label="Books finished in ${yv}, by month">${cols}</div>
+    ${done.length ? `<a class="yrgo" href="${yearPage(yv)}">${yearLink(yv)}</a>` : ""}
     ${nx ? `<div class="blk hot"><h3>Date your reads<small>${und.length} without a year</small></h3><div class="ybt">${thumb(nx)}<div><b>${esc(String(nx.title).split(":")[0])}</b><span>${esc(nx.author)}</span></div></div>
       <div class="qchips" role="group" aria-label="Finished in">${[0, 1, 2, 3].map(k => `<button type="button" data-qy="${Y - k}" data-for="${esc(nx.id)}">${Y - k}</button>`).join("")}<button type="button" data-earlier="${esc(nx.id)}">Earlier…</button><button type="button" class="lnk" data-skip>Skip</button></div></div>` : ""}
     ${reading.length ? `<div class="blk"><h3>Reading now<small>tap the cover to log a page</small></h3>${reading.map(b => { const P = covers.pagesOf(b), c = b.currentPage || 0; return `<div class="ybt"><button type="button" class="th" data-log="${esc(b.id)}" style="${covers.paint(b)}" aria-label="Log a page in ${esc(b.title)}">${covers.front(b)}</button><div><b>${esc(String(b.title).split(":")[0])}</b><span>${esc(b.author)}</span>${P ? `<div class="prog2"><i style="width:${Math.min(100, Math.round(c / P * 100))}%"></i></div><small style="color:var(--sage)">Page ${c} of ${P}</small>` : ""}</div></div>`; }).join("")}</div>` : ""}
