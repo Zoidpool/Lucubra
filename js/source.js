@@ -1,6 +1,6 @@
 // Where your library comes from, and where its changes go: one decision, shared by every page.
 // Interface: openLibrary({ fetch, storage, claude, base, sample, onReadOnly })   (base: null = there are no data files to look for)
-//   -> { origin, books, store, snapshot(books) }
+//   -> { origin, books, store, snapshot(books), remember(records, { over }) }
 //   origin, the first that applies:
 //     "artifact"  opened as a Claude artifact: data/library.json and data/catalogue.json are the truth, and saving publishes them
 //                 (if the artifact can't be written, changes stay in this tab and onReadOnly() is called once);
@@ -11,11 +11,13 @@
 //     "empty"     nothing at all.
 //   books: library entries joined with their catalogue records (records.js), ready for createLibrary.
 //   store.save(books): what createLibrary calls; it splits against the newest catalogue records, never the ones first loaded.
-//   snapshot(books): your library as one file ({ kind: "library", saved, entries, records }), for Download.
+//   snapshot(books): your library as one file ({ kind: "library", saved, entries, records }), for Download (backup.js reads it back).
+//   remember(records): catalogue records that came with a restored copy, so a fact you corrected keeps the record's own value
+//     underneath; a record already known stays, unless over is true.
 // startOwnLibrary(storage): before a visitor brings their own library, give this browser an empty one if it has none
 //   (one that is there is never replaced). From then on openLibrary finds "browser" and saves there.
 // Every dependency is passed in (fetch, storage, claude), so tests/source.test.mjs runs it with fakes.
-import { join, split } from "./records.js?v=e06328079b";
+import { join, split } from "./records.js?v=5a0a7aac92";
 
 export const BROWSER_KEY = "library-v1";
 const lines = a => "[\n" + a.map(x => JSON.stringify(x)).join(",\n") + "\n]\n";
@@ -62,5 +64,10 @@ export async function openLibrary({ fetch = globalThis.fetch, storage = globalTh
   const store = { async save(books) { if (!write) { pending = books; return; } return write(books); } };
 
   const snapshot = books => { const f = split(books, latest); return { kind: "library", saved: new Date().toISOString(), entries: f.entries, records: f.records }; };
-  return { origin, books: join(entries, records), store, snapshot };
+  const remember = (more, { over = false } = {}) => {
+    const m = new Map((over ? latest : more).map(r => [r.key, r]));
+    for (const r of over ? more : latest) m.set(r.key, r);
+    latest = [...m.values()];
+  };
+  return { origin, books: join(entries, records), store, snapshot, remember };
 }

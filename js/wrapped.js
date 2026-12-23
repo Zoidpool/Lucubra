@@ -4,9 +4,9 @@
 //              with a brand (the app's name) it ends on a card saying where it was made, for posting.
 // Big figures carry data-count="<number>", so a video can count them up.
 // Covers are lettered cloth only, so a card can be shared anywhere.
-import { clothOf } from "./covers.js?v=e06328079b";
-import { finishedOn, finishedIn, MONTHS } from "./library.js?v=e06328079b";
-import { entry as nameEntry } from "./name.js?v=e06328079b";
+import { clothOf } from "./covers.js?v=5a0a7aac92";
+import { finishedOn, finishedIn, MONTHS } from "./library.js?v=5a0a7aac92";
+import { entry as nameEntry } from "./name.js?v=5a0a7aac92";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const short = t => String(t ?? "").split(/\s*[:(]\s*|\s+-\s+/)[0];

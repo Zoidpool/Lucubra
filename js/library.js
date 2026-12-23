@@ -5,11 +5,13 @@
 //    once a later one does.
 //  - act(action, id, payload) is the only way to change data. act("import", null, { books }) adds many at once (exports.js reads them). It validates, records one undo step,
 //    notifies subscribers and asks the store to save. Returns { ok, message }.
+//    act("restore", null, { books, mode }) puts back a downloaded copy (backup.js) as it was, ids and history included:
+//    mode "add" brings only the books you don't have, "replace" makes the library exactly that copy; { dry: true } only counts.
 //  - store is an adapter with save(books) -> Promise. The real ones come from openLibrary in source.js (the artifact's
 //    files, or this browser's storage); memoryStore below is for tests.
 //  - facts you change with "edit" are marked as yours (book.from[field] = "you"); "fill" sets facts found by the catalogue.
 
-import { FACTS } from "./records.js?v=e06328079b";
+import { FACTS } from "./records.js?v=5a0a7aac92";
 
 export const STATUS = { read: "Read", reading: "Reading", "to-read": "Up next", recommended: "Wishlist", dismissed: "Set aside" };
 // the copies you own of a book (book.copies, a list; empty or missing = you don't own it): physical or digital
@@ -80,6 +82,9 @@ export function pace(b) {
   const per = p / d, left = (b.pages || 0) - z.page;
   return { perDay: per, daysLeft: left > 0 ? Math.ceil(left / per) : 0 };
 }
+
+// the same book under two spellings: its title without the subtitle, and the author's surname
+const sameBook = b => norm(String(b.title).split(/[:(]/)[0]).replace(/[^a-z0-9]+/g, " ").trim() + "|" + norm(String(b.author).split(/\s+/).pop()).replace(/[^a-z]/g, "");
 
 export function createLibrary(initial, store) {
   let books = initial.map(b => ({ lists: [], ...b }));
@@ -237,8 +242,7 @@ export function createLibrary(initial, store) {
       return { ok: true, id: b.id, message: `Shelved “${short(t)}”` };
     }
     if (action === "import") { // many new books (exports.js), one change, one undo; books you already have are left as they are
-      const key = b => norm(String(b.title).split(/[:(]/)[0]).replace(/[^a-z0-9]+/g, " ").trim() + "|" + norm(String(b.author).split(/\s+/).pop()).replace(/[^a-z]/g, "");
-      const byKey = new Map(books.map(b => [key(b), b])), byIsbn = new Map(books.flatMap(b => (b.isbns || []).map(i => [i, b])));
+      const key = sameBook, byKey = new Map(books.map(b => [key(b), b])), byIsbn = new Map(books.flatMap(b => (b.isbns || []).map(i => [i, b])));
       const fresh = [], gaps = []; // gaps: [your book, what the file knows] for books you have, when payload.fill
       for (const n of payload.books || []) {
         if (!n?.title?.trim() || !n?.author?.trim()) continue;
@@ -271,6 +275,31 @@ export function createLibrary(initial, store) {
       emit({ type: "import", ids: [...ids, ...filled.map(([b]) => b.id)] }); scheduleSave();
       const said = [fresh.length ? `Added ${fresh.length} book${fresh.length === 1 ? "" : "s"}` : "", filled.length ? `filled in ${filled.length} you already had` : ""].filter(Boolean).join(" and ");
       return { ok: true, added: fresh.length, filled: filled.length, already, ids, message: said.charAt(0).toUpperCase() + said.slice(1) };
+    }
+    if (action === "restore") { // a downloaded copy of a library (backup.js), one change, one undo
+      const { books: from = [], mode = "add", dry = false } = payload;
+      // two books are one if they share an id, a catalogue record, an ISBN, or a title and author
+      const marks = b => ["id " + b.id, "ref " + b.ref, "key " + sameBook(b), ...(b.isbns || []).map(i => "isbn " + i)].filter(m => !m.endsWith(" undefined"));
+      const known = list => { const s = new Set(list.flatMap(marks)); return b => marks(b).some(m => s.has(m)); };
+      const here = known(books), there = known(from);
+      const fresh = from.filter(b => !here(b)), gone = books.filter(b => !there(b));
+      const same = JSON.stringify(books) === JSON.stringify(from.map(b => ({ lists: [], ...b })));
+      const count = { added: fresh.length, already: from.length - fresh.length, gone: gone.length, same };
+      if (dry) return { ok: !same, ...count, books: fresh, lost: gone };
+      const coming = mode === "replace" ? from : fresh;
+      if (!coming.length || same) return { ok: false, ...count, message: same ? "Your library already matches that copy." : "You already have every book in that copy." };
+      undoStack.push(JSON.stringify(books));
+      if (undoStack.length > 40) undoStack.shift();
+      if (mode === "replace") books = [];
+      const taken = new Set(books.map(b => b.id)), ids = [];
+      for (const n of coming) {
+        const b = { lists: [], ...structuredClone(n) };
+        if (typeof b.id !== "string" || !b.id || taken.has(b.id)) b.id = slug(b.title, b.author); // two books never share an id
+        taken.add(b.id); ids.push(b.id); books.push(b);
+      }
+      emit({ type: "restore", ids }); scheduleSave();
+      const n = `${ids.length} book${ids.length === 1 ? "" : "s"}`;
+      return { ok: true, ...count, ids, message: mode === "replace" && count.already + count.gone ? `Your library is back to that copy: ${n}` : `Restored ${n}` };
     }
     if (Array.isArray(id)) { // one change, one undo, for many books
       const fn = ACTIONS[action], bs = id.map(get).filter(Boolean);

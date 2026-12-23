@@ -6,40 +6,41 @@
 <meta name="description" content="Lucubra: your books on shelves you can walk along. Import from Goodreads, StoryGraph or a CSV; everything stays in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312201a'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-size='22' text-anchor='middle' fill='%23ecd393'%3EL%3C/text%3E%3C/svg%3E">
 <title>Lucubra</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=e06328079b">
+<link rel="stylesheet" href="fonts/fonts.css?v=5a0a7aac92">
 <!-- fetch every script at once, not one import after another (tests/preload.test.mjs keeps the list complete), and the library
      data with them unless this browser has a library of its own. The public build swaps in the sample (tools/build_site.py). -->
-<link rel="modulepreload" href="js/arrange.js?v=e06328079b">
-<link rel="modulepreload" href="js/catalogue.js?v=e06328079b">
-<link rel="modulepreload" href="js/codes.js?v=e06328079b">
-<link rel="modulepreload" href="js/covers.js?v=e06328079b">
-<link rel="modulepreload" href="js/cursor.js?v=e06328079b">
-<link rel="modulepreload" href="js/defer.js?v=e06328079b">
-<link rel="modulepreload" href="js/exports.js?v=e06328079b">
-<link rel="modulepreload" href="js/flip.js?v=e06328079b">
-<link rel="modulepreload" href="js/gaps.js?v=e06328079b">
-<link rel="modulepreload" href="js/importer.js?v=e06328079b">
-<link rel="modulepreload" href="js/library.js?v=e06328079b">
-<link rel="modulepreload" href="js/name.js?v=e06328079b">
-<link rel="modulepreload" href="js/prefs.js?v=e06328079b">
-<link rel="modulepreload" href="js/query.js?v=e06328079b">
-<link rel="modulepreload" href="js/reader.js?v=e06328079b">
-<link rel="modulepreload" href="js/records.js?v=e06328079b">
-<link rel="modulepreload" href="js/rooms.js?v=e06328079b">
-<link rel="modulepreload" href="js/roomviews.js?v=e06328079b">
-<link rel="modulepreload" href="js/shelf.js?v=e06328079b">
-<link rel="modulepreload" href="js/site.js?v=e06328079b">
-<link rel="modulepreload" href="js/sound.js?v=e06328079b">
-<link rel="modulepreload" href="js/source.js?v=e06328079b">
-<link rel="modulepreload" href="js/stacks.js?v=e06328079b">
-<link rel="modulepreload" href="js/stars.js?v=e06328079b">
-<link rel="modulepreload" href="js/starters.js?v=e06328079b">
-<link rel="modulepreload" href="js/state.js?v=e06328079b">
-<link rel="modulepreload" href="js/taste.js?v=e06328079b">
-<link rel="modulepreload" href="js/timer.js?v=e06328079b">
-<link rel="modulepreload" href="js/triage.js?v=e06328079b">
-<link rel="modulepreload" href="js/views.js?v=e06328079b">
-<script>try{if(!localStorage.getItem("library-v1")||/[?&]sample\b/.test(location.search))for(const u of ["data/sample.json?v=e06328079b"])document.head.append(Object.assign(document.createElement("link"),{rel:"preload",as:"fetch",crossOrigin:"anonymous",href:u}))}catch{}</script>
+<link rel="modulepreload" href="js/arrange.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/backup.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/catalogue.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/codes.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/covers.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/cursor.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/defer.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/exports.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/flip.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/gaps.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/importer.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/library.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/name.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/prefs.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/query.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/reader.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/records.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/rooms.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/roomviews.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/shelf.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/site.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/sound.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/source.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/stacks.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/stars.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/starters.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/state.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/taste.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/timer.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/triage.js?v=5a0a7aac92">
+<link rel="modulepreload" href="js/views.js?v=5a0a7aac92">
+<script>try{if(!localStorage.getItem("library-v1")||/[?&]sample\b/.test(location.search))for(const u of ["data/sample.json?v=5a0a7aac92"])document.head.append(Object.assign(document.createElement("link"),{rel:"preload",as:"fetch",crossOrigin:"anonymous",href:u}))}catch{}</script>
 <style>
 :root{
   --wall:#12201a; --wall2:#1b2f26; --wood:#2e1a0f; --wood2:#4d2e1a; --wood3:#6b4226;
@@ -1237,7 +1238,10 @@ body:has(.qin:hover) .cursor{opacity:0}
 .im-list,.im-gaps{margin:8px 0;font:15px/1.5 var(--book);color:var(--paper)}.im-list summary{cursor:pointer;color:var(--brass2);font:15px var(--ui)}
 .im-list ul,.im-gaps{list-style:none;padding:0;max-height:180px;overflow:auto}.im-list small,.im-gaps small{color:var(--sage);margin-left:6px}
 .im-fill{display:flex;gap:8px;align-items:center;margin-top:14px;font:16px var(--ui);color:var(--paper);cursor:pointer}
-.im-sum .row{margin-top:14px;display:flex;gap:14px;align-items:center}
+.im-down{display:block;margin-top:14px}
+.im-mode{display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer;font:17px/1.35 var(--ui);color:var(--paper)}.im-mode input{margin-top:5px;accent-color:var(--brass2)}
+.im-mode b{font-weight:600}.im-mode small{display:block;margin-top:2px;font:15px/1.45 var(--book);color:var(--sage)}
+.im-sum .row{margin-top:14px;flex-wrap:wrap;display:flex;gap:14px;align-items:center}
 .im-start{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.im-start h3{font:400 24px var(--fell);color:var(--paper)}
 .im-start .hint{margin-top:6px}.im-start .row{margin-top:14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .st-lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px}
@@ -1287,6 +1291,6 @@ body:has(.qin:hover) .cursor{opacity:0}
   <ul id="pal-list" role="listbox"></ul>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js?v=e06328079b"></script>
+<script type="module" src="js/app.js?v=5a0a7aac92"></script>
 </body>
 </html>
