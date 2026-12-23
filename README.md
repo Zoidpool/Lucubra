@@ -16,6 +16,10 @@ Press **Bring your own library** and choose an export file:
 
 The file is read in your browser and never uploaded. Your library is kept in this browser only (its own storage); clearing the site's data removes it. Use **Download** in the app to keep a copy, and choose that file under **Bring my library** to restore it.
 
+## Feedback
+
+Something broken, missing or confusing? [Tell me here](https://github.com/Zoidpool/Lucubra/issues/new?template=feedback.yml). It's public, and you need a free GitHub account.
+
 ## What's here
 
 - `index.html`: the library

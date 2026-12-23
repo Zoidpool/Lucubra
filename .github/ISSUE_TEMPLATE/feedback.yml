@@ -1,0 +1,22 @@
+name: Feedback
+description: Something broken, missing or confusing in Lucubra
+title: "Feedback: "
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for trying Lucubra. This page is public, so please leave out anything private.
+  - type: textarea
+    id: what
+    attributes:
+      label: What's broken, missing or confusing?
+      description: If something went wrong, say what you did just before. A screenshot helps; you can paste one in here.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: What were you using?
+      description: Only if something went wrong.
+      placeholder: For example, Safari on an iPhone
+    validations:
+      required: false

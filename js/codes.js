@@ -14,7 +14,7 @@
 // }
 // Colours are OKLCH so each set of keys is evenly spaced in hue or lightness; a light colour gets dark lettering.
 
-import { ERAS, LENS, eraKey, lenKey } from "./query.js?v=5e53f0be07";
+import { ERAS, LENS, eraKey, lenKey } from "./query.js?v=d33bae7f88";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };

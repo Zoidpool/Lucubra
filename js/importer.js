@@ -6,10 +6,10 @@
 //   lastCopy() is the day a copy was last downloaded; onDownload() saves a copy of the library as it is now; remember(records, { over }) is source.js's.
 //   render draws the sheet into el; the file is read in this browser (exports.js) and never sent anywhere.
 //   Importing is one library.act("import"), so one Undo takes it all back. onDone(result) runs after an import.
-import { readExport } from "./exports.js?v=5e53f0be07";
-import { readBackup } from "./backup.js?v=5e53f0be07";
-import { STATUS, fmtFinished, dayDiff, today } from "./library.js?v=5e53f0be07";
-import { STARTERS, starterBooks } from "./starters.js?v=5e53f0be07";
+import { readExport } from "./exports.js?v=d33bae7f88";
+import { readBackup } from "./backup.js?v=d33bae7f88";
+import { STATUS, fmtFinished, dayDiff, today } from "./library.js?v=d33bae7f88";
+import { STARTERS, starterBooks } from "./starters.js?v=d33bae7f88";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const n0 = n => n.toLocaleString("en-GB");
