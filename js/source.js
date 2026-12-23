@@ -1,6 +1,8 @@
 // Where your library comes from, and where its changes go: one decision, shared by every page.
-// Interface: openLibrary({ fetch, storage, claude, base, sample, onReadOnly })   (base: null = there are no data files to look for)
-//   -> { origin, books, store, snapshot(books), remember(records, { over }) }
+// Interface: openLibrary({ fetch, storage, box, claude, base, sample, onReadOnly })   (base: null = there are no data files to look for)
+//   storage and box are the two places this browser keeps the library (keep.js); storage: null = neither is looked at.
+//   -> { origin, books, store, snapshot(books), remember(records, { over }), behind, onElsewhere(fn) }
+//   behind: a newer copy of the library couldn't be opened just now, so nothing is saved; onElsewhere(fn): another tab has saved.
 //   origin, the first that applies:
 //     "artifact"  opened as a Claude artifact: data/library.json and data/catalogue.json are the truth, and saving publishes them
 //                 (if the artifact can't be written, changes stay in this tab and onReadOnly() is called once);
@@ -17,20 +19,18 @@
 // startOwnLibrary(storage): before a visitor brings their own library, give this browser an empty one if it has none
 //   (one that is there is never replaced). From then on openLibrary finds "browser" and saves there.
 // Every dependency is passed in (fetch, storage, claude), so tests/source.test.mjs runs it with fakes.
-import { join, split } from "./records.js?v=f9e98714a1";
+import { join, split } from "./records.js?v=5e53f0be07";
+import { createKeep, startKeep, idbBox, KEY } from "./keep.js?v=5e53f0be07";
 
-export const BROWSER_KEY = "library-v1";
+export const BROWSER_KEY = KEY;
 const lines = a => "[\n" + a.map(x => JSON.stringify(x)).join(",\n") + "\n]\n";
 const getJSON = (fetch, url) => fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
-const readSaved = storage => { try { const s = JSON.parse(storage?.getItem(BROWSER_KEY)); return s && Array.isArray(s.entries) ? s : null; } catch { return null; } };
 const READ_ONLY = ["not_writer", "not_granted", "capability_disabled", "not_declared"];
 
-export function startOwnLibrary(storage = globalThis.localStorage) {
-  if (!readSaved(storage)) storage?.setItem(BROWSER_KEY, JSON.stringify({ entries: [], records: [] }));
-}
+export const startOwnLibrary = startKeep;
 
-export async function openLibrary({ fetch = globalThis.fetch, storage = globalThis.localStorage, claude = globalThis.window?.claude, base = "data/", sample = null, onReadOnly = null } = {}) {
-  const inArtifact = !!claude?.use, saved = inArtifact ? null : readSaved(storage);
+export async function openLibrary({ fetch = globalThis.fetch, storage = globalThis.localStorage, box = storage ? idbBox() : null, claude = globalThis.window?.claude, base = "data/", sample = null, onReadOnly = null } = {}) {
+  const inArtifact = !!claude?.use, keep = createKeep({ local: storage, box }), saved = inArtifact || !(storage || box) ? null : await keep.load();
   let origin, entries = [], records = [];
   if (saved) [origin, entries, records] = ["browser", saved.entries, saved.records || []];
   else {
@@ -43,7 +43,7 @@ export async function openLibrary({ fetch = globalThis.fetch, storage = globalTh
   // the catalogue records as last saved: every save and download splits against these
   let latest = records;
   const cut = books => { const f = split(books, latest); latest = f.records; return f; };
-  const toBrowser = async books => { const f = cut(books); storage?.setItem(BROWSER_KEY, JSON.stringify(f)); };
+  const toBrowser = async books => { await keep.save(cut(books)); };
   let readOnly = false;
   const toArtifact = api => async books => {
     const f = cut(books);
@@ -69,5 +69,5 @@ export async function openLibrary({ fetch = globalThis.fetch, storage = globalTh
     for (const r of over ? more : latest) m.set(r.key, r);
     latest = [...m.values()];
   };
-  return { origin, books: join(entries, records), store, snapshot, remember };
+  return { origin, books: join(entries, records), store, snapshot, remember, behind: !!saved?.behind, onElsewhere: keep.onElsewhere };
 }

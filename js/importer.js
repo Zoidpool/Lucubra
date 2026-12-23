@@ -3,19 +3,19 @@
 // wishlist, a shelf per list, so a new library isn't empty.
 // The same button takes a library downloaded from Lucubra (backup.js) and puts it back.
 // Interface: createImporter({ library, toast, onDone, onDownload, remember }) -> { render(el) }
-//   onDownload() saves a copy of the library as it is now; remember(records, { over }) is source.js's.
+//   lastCopy() is the day a copy was last downloaded; onDownload() saves a copy of the library as it is now; remember(records, { over }) is source.js's.
 //   render draws the sheet into el; the file is read in this browser (exports.js) and never sent anywhere.
 //   Importing is one library.act("import"), so one Undo takes it all back. onDone(result) runs after an import.
-import { readExport } from "./exports.js?v=f9e98714a1";
-import { readBackup } from "./backup.js?v=f9e98714a1";
-import { STATUS, fmtFinished } from "./library.js?v=f9e98714a1";
-import { STARTERS, starterBooks } from "./starters.js?v=f9e98714a1";
+import { readExport } from "./exports.js?v=5e53f0be07";
+import { readBackup } from "./backup.js?v=5e53f0be07";
+import { STATUS, fmtFinished, dayDiff, today } from "./library.js?v=5e53f0be07";
+import { STARTERS, starterBooks } from "./starters.js?v=5e53f0be07";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const n0 = n => n.toLocaleString("en-GB");
 const books = n => `${n0(n)} book${n === 1 ? "" : "s"}`;
 
-export function createImporter({ library, toast, onDone, onDownload = null, remember = null }) {
+export function createImporter({ library, toast, onDone, onDownload = null, remember = null, lastCopy = null }) {
   let read = null, name = "", fill = true; // what the chosen file held, its name, and whether to fill in what your copies miss
   let copy = null, mode = "add"; // a downloaded library, and how to put it back: "add" what's missing, or "replace" everything
   const picked = new Set(); // the starter lists chosen
@@ -37,7 +37,7 @@ export function createImporter({ library, toast, onDone, onDownload = null, reme
           <li><b>Anywhere else:</b> any spreadsheet saved as CSV with a Title and an Author column. Status, rating, date finished, pages and ISBN are read if they're there.</li>
         </ul></details></div>
       <label class="btn ink im-pick">${read || copy ? "Choose a different file" : "Choose the file"}<input type="file" accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json" hidden data-im-file></label>
-      ${library.all().length && onDownload && !copy ? `<button type="button" class="lnk im-down" data-im-down>Download a copy of my library</button>` : ""}
+      ${library.all().length && onDownload && !copy ? `<p class="im-down"><button type="button" class="lnk" data-im-down>Download a copy of my library</button> <span class="hint">${copied()}</span></p>` : ""}
       ${copy ? restoring() : ""}
       ${read ? `<div class="im-sum">
         <p class="im-file">${esc(name)}${read.site ? ` <small>· read as ${esc(read.site)}</small>` : ""}</p>
@@ -67,7 +67,7 @@ export function createImporter({ library, toast, onDone, onDownload = null, reme
       name = f.name; copy = readBackup(text); read = copy ? null : readExport(text);
       mode = "add"; render(el);
     };
-    el.querySelectorAll("[data-im-down]").forEach(b => (b.onclick = () => onDownload()));
+    el.querySelectorAll("[data-im-down]").forEach(b => (b.onclick = () => { onDownload(); render(el); }));
     el.querySelectorAll("[data-im-mode]").forEach(r => (r.onchange = () => { mode = r.value; render(el); el.querySelector(`[data-im-mode][value="${mode}"]`)?.focus(); }));
     const back = el.querySelector("[data-im-back]");
     if (back) back.onclick = () => {
@@ -86,6 +86,12 @@ export function createImporter({ library, toast, onDone, onDownload = null, reme
       if (r.ok) { read = null; onDone?.(r); }
     };
   }
+  // the library lives in this browser only, so the sheet says how old your last copy is
+  function copied() {
+    const day = lastCopy?.(), n = day ? dayDiff(day, today()) : null;
+    return "It's kept in this browser only. " + (day ? `Your last copy is from ${n <= 0 ? "today" : n === 1 ? "yesterday" : fmtFinished(day)}.` : "You haven't downloaded a copy yet.");
+  }
+
   // a downloaded copy: into an empty library it goes straight back; otherwise you choose between adding what's missing and going back
   function restoring() {
     const top = `<div class="im-sum"><p class="im-file">${esc(name)}${copy.saved ? ` <small>· downloaded ${esc(new Date(copy.saved).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }))}</small>` : ""}</p>`;

@@ -11,6 +11,7 @@ const NAMES = {
   views:  { area: "local",   key: "ath-views", own: true },          // your saved views (app.js)
   goal:   { area: "local",   key: "ath-goal", own: true },           // the yearly reading goal (rooms.js, the diary)
   timer:  { area: "local",   key: "ath-candle", own: true },         // the reading session running now (timer.js)
+  copied: { area: "local",   key: "ath-copied", own: true },         // the day you last downloaded a copy of your library (app.js)
   mute:   { area: "local",   key: "ath-mute" },                      // paper sounds off (sound.js)
   google: { area: "local",   key: "google-books-key", raw: true },   // your own Google Books key, if you added one (app.js)
   ui:     { area: "session", key: "ath-ui2" },                       // view settings for this tab: size, open groups (app.js)

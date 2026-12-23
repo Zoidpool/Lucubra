@@ -1,28 +1,28 @@
 // App: loads the data, keeps the query in the address, and wires the sentence, the views and the tools together.
-import { createLibrary, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=f9e98714a1";
-import { openLibrary, startOwnLibrary } from "./source.js?v=f9e98714a1";
-import { createPrefs } from "./prefs.js?v=f9e98714a1";
-import { SITE, siteLibrary } from "./site.js?v=f9e98714a1";
-import { createCatalogue, browserCache } from "./catalogue.js?v=f9e98714a1";
-import { createGaps } from "./gaps.js?v=f9e98714a1";
-import { createImporter } from "./importer.js?v=f9e98714a1";
-import { stacksInWorker } from "./stacks.js?v=f9e98714a1";
-import { entry as nameEntry } from "./name.js?v=f9e98714a1";
-import { makeTaste, pickWeighted } from "./taste.js?v=f9e98714a1";
-import { createCovers, clothOf } from "./covers.js?v=f9e98714a1";
-import { LISTS } from "./taste.js?v=f9e98714a1";
-import { createReader } from "./reader.js?v=f9e98714a1";
-import { sound } from "./sound.js?v=f9e98714a1";
-import { createTimer, clock } from "./timer.js?v=f9e98714a1";
-import { diary, acquire } from "./rooms.js?v=f9e98714a1";
-import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=f9e98714a1";
-import * as shelfArr from "./arrange.js?v=f9e98714a1";
-import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=f9e98714a1";
-import { createViews } from "./views.js?v=f9e98714a1";
-import { morph, snapshot } from "./flip.js?v=f9e98714a1";
-import { face } from "./shelf.js?v=f9e98714a1";
-import { startCursor } from "./cursor.js?v=f9e98714a1";
-import { createTriage } from "./triage.js?v=f9e98714a1";
+import { createLibrary, today, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=5e53f0be07";
+import { openLibrary, startOwnLibrary } from "./source.js?v=5e53f0be07";
+import { createPrefs } from "./prefs.js?v=5e53f0be07";
+import { SITE, siteLibrary } from "./site.js?v=5e53f0be07";
+import { createCatalogue, browserCache } from "./catalogue.js?v=5e53f0be07";
+import { createGaps } from "./gaps.js?v=5e53f0be07";
+import { createImporter } from "./importer.js?v=5e53f0be07";
+import { stacksInWorker } from "./stacks.js?v=5e53f0be07";
+import { entry as nameEntry } from "./name.js?v=5e53f0be07";
+import { makeTaste, pickWeighted } from "./taste.js?v=5e53f0be07";
+import { createCovers, clothOf } from "./covers.js?v=5e53f0be07";
+import { LISTS } from "./taste.js?v=5e53f0be07";
+import { createReader } from "./reader.js?v=5e53f0be07";
+import { sound } from "./sound.js?v=5e53f0be07";
+import { createTimer, clock } from "./timer.js?v=5e53f0be07";
+import { diary, acquire } from "./rooms.js?v=5e53f0be07";
+import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=5e53f0be07";
+import * as shelfArr from "./arrange.js?v=5e53f0be07";
+import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=5e53f0be07";
+import { createViews } from "./views.js?v=5e53f0be07";
+import { morph, snapshot } from "./flip.js?v=5e53f0be07";
+import { face } from "./shelf.js?v=5e53f0be07";
+import { startCursor } from "./cursor.js?v=5e53f0be07";
+import { createTriage } from "./triage.js?v=5e53f0be07";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -42,9 +42,9 @@ sound.keep(prefs);
 const library = createLibrary(books, store);
 // Import: one sheet to bring a whole library in (Goodreads, StoryGraph, LibraryThing, Libib or a spreadsheet); afterwards, show everything that arrived
 // or to put a downloaded copy back (backup.js)
-const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDownload: () => downloadLibrary(), remember: src.remember, onDone: r => { sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added && !r.restored) setTimeout(() => toast(`Added ${r.added} books. Fill in the gaps can look up their missing details.`, true), 2600); } });
+const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDownload: () => downloadLibrary(), lastCopy: () => prefs.get("copied"), remember: src.remember, onDone: r => { sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added && !r.restored) setTimeout(() => toast(`Added ${r.added} books. Fill in the gaps can look up their missing details.`, true), 2600); } });
 // the catalogue keeps finished lookups in this browser; a Google Books key, if you set one, lets it ask Google too
-const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=f9e98714a1", location.href).href });
+const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=5e53f0be07", location.href).href });
 const catalogue = createCatalogue({ cache: browserCache(), stacks, googleKey: prefs.get("google") || null });
 const gaps = createGaps({ library, catalogue, onChange: () => { if (sheetKind === "gaps") openSheet("gaps"); } });
 const covers = createCovers(meta, wiki);
@@ -460,6 +460,7 @@ function downloadLibrary() {
   const blob = new Blob([JSON.stringify(src.snapshot(library.all()), null, 1)], { type: "application/json" });
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `my-library-${new Date().toISOString().slice(0, 10)}.json` });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  prefs.set("copied", today());
   toast(`Downloaded ${library.all().length} books`, false);
 }
 
@@ -704,21 +705,39 @@ function render() {
 }
 let raf = 0;
 library.subscribe(e => {
-  if (e?.type === "save-failed" || e?.type === "saved") return saveTrouble(e.type === "save-failed");
+  if (e?.type === "save-failed" || e?.type === "saved") return saveTrouble(e.type === "save-failed", e.why);
+  if (["add", "import", "restore"].includes(e?.type)) protect();
   tasteFor = makeTaste(library.all()); cancelAnimationFrame(raf); raf = requestAnimationFrame(render); if (sheetKind === "diary") openSheet("diary");
 });
 // changes are saved a moment after you make them; closing the page or switching away saves what is still waiting
 addEventListener("pagehide", () => library.flush());
-document.addEventListener("visibilitychange", () => { if (document.hidden) library.flush(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) library.flush(); else if (stale) refresh(); });
+// Another tab saved: this one now shows an older library, and keep.js won't let it save over the newer one. It opens the
+// newer one by itself, unless you're in the middle of something here; then it says so.
+let stale = false;
+const refresh = () => (document.querySelector("dialog[open]") || document.activeElement?.matches("input,textarea,select") ? saveTrouble(true, "elsewhere") : location.reload());
+if (!isSample) src.onElsewhere(() => { stale = true; if (!document.hidden) refresh(); });
+if (src.behind) saveTrouble(true, "unreachable");
+// once there is something of yours to lose, ask the browser not to clear it when space runs low (some ask you first)
+let asked = isSample;
+async function protect() {
+  if (asked) return; asked = true;
+  try { if (!(await navigator.storage.persisted())) await navigator.storage.persist(); } catch { /* this browser has no such promise to give */ }
+}
 // a save that didn't work (this browser's storage is full, say) is said plainly, with a way to keep the changes
-function saveTrouble(on) {
+function saveTrouble(on, why = "") {
   let b = $("#save-trouble");
   if (!on) return b?.remove();
-  if (b) return;
+  if (b?.dataset.why === why) return;
+  b?.remove();
   b = Object.assign(document.createElement("p"), { id: "save-trouble", className: "banner" });
-  b.setAttribute("role", "alert");
-  b.innerHTML = `Your last changes couldn't be saved in this browser. Download a copy before you close this page. <button type="button" class="pub-btn">Download my library</button>`;
-  b.querySelector("button").onclick = downloadLibrary;
+  b.setAttribute("role", "alert"); b.dataset.why = why;
+  const [text, label, press] = {
+    elsewhere: ["You changed your library in another tab, so changes made here can't be saved. Reload to carry on from the newer one.", "Reload", () => location.reload()],
+    unreachable: ["Your newest library couldn't be opened just now, so nothing is saved on this page. Close other Lucubra tabs, then reload.", "Reload", () => location.reload()],
+  }[why] || ["Your last changes couldn't be saved in this browser. Download a copy before you close this page.", "Download my library", downloadLibrary];
+  b.innerHTML = `${text} <button type="button" class="pub-btn">${label}</button>`;
+  b.querySelector("button").onclick = press;
   $("#banner").after(b);
 }
 

@@ -1,7 +1,7 @@
 // Library: the one module that owns the books.
 // Interface: createLibrary(books, store) -> { all, get, act, undo, canUndo, subscribe, stats, flush }
 //  - flush() saves at once whatever is still waiting to be saved; the page calls it when it is closed or put in the background.
-//  - subscribers also hear { type: "save-failed" } when a save didn't work (the change is only in this tab) and { type: "saved" }
+//  - subscribers also hear { type: "save-failed", why } (why: keep.js's error code) when a save didn't work (the change is only in this tab) and { type: "saved" }
 //    once a later one does.
 //  - act(action, id, payload) is the only way to change data. act("import", null, { books }) adds many at once (exports.js reads them). It validates, records one undo step,
 //    notifies subscribers and asks the store to save. Returns { ok, message }.
@@ -11,7 +11,7 @@
 //    files, or this browser's storage); memoryStore below is for tests.
 //  - facts you change with "edit" are marked as yours (book.from[field] = "you"); "fill" sets facts found by the catalogue.
 
-import { FACTS } from "./records.js?v=f9e98714a1";
+import { FACTS } from "./records.js?v=5e53f0be07";
 
 export const STATUS = { read: "Read", reading: "Reading", "to-read": "Up next", recommended: "Wishlist", dismissed: "Set aside" };
 // the copies you own of a book (book.copies, a list; empty or missing = you don't own it): physical or digital
@@ -97,7 +97,7 @@ export function createLibrary(initial, store) {
   const save = async () => {
     clearTimeout(saveTimer); saveTimer = null;
     try { await store.save(books); if (failing) { failing = false; emit({ type: "saved" }); } }
-    catch { failing = true; emit({ type: "save-failed" }); }
+    catch (e) { failing = true; emit({ type: "save-failed", why: e?.code }); }
   };
   const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 1800); };
   const flush = () => (saveTimer ? save() : Promise.resolve());

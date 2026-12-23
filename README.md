@@ -14,7 +14,7 @@ Press **Bring your own library** and choose an export file:
 - **Libib:** Settings, then Export your library
 - **Anywhere else:** a spreadsheet saved as CSV with a Title and an Author column
 
-The file is read in your browser and never uploaded. Your library is kept in this browser only (its local storage); clearing the site's data removes it. Use **Download** in the app to keep a copy, and choose that file under **Bring my library** to restore it.
+The file is read in your browser and never uploaded. Your library is kept in this browser only (its own storage); clearing the site's data removes it. Use **Download** in the app to keep a copy, and choose that file under **Bring my library** to restore it.
 
 ## What's here
 
