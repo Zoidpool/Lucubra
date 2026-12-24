@@ -3,14 +3,14 @@
 //   result comes from query.run(); ui holds per-view settings (cover size, selection, expanded groups).
 //   highlight(ids) dims every other book on the stage (the key uses it); null clears it.
 //   Hovering or focusing a book on the shelf or the timeline shows a card with what its spine can't fit.
-import { createShelf } from "./shelf.js?v=97832f4c56";
-import { STATUS, finishedOn, fmtFinished, ownedLine } from "./library.js?v=97832f4c56";
-import { createRoomViews } from "./roomviews.js?v=97832f4c56";
-import { clothOf } from "./covers.js?v=97832f4c56";
-import { sortOf } from "./query.js?v=97832f4c56";
-import { estimate } from "./defer.js?v=97832f4c56";
-import { layoutOf } from "./state.js?v=97832f4c56";
-import { view as starView, input as starInput } from "./stars.js?v=97832f4c56";
+import { createShelf } from "./shelf.js?v=9f7ebb6a38";
+import { STATUS, finishedOn, fmtFinished, ownedLine } from "./library.js?v=9f7ebb6a38";
+import { createRoomViews } from "./roomviews.js?v=9f7ebb6a38";
+import { clothOf } from "./covers.js?v=9f7ebb6a38";
+import { sortOf } from "./query.js?v=9f7ebb6a38";
+import { estimate } from "./defer.js?v=9f7ebb6a38";
+import { layoutOf } from "./state.js?v=9f7ebb6a38";
+import { view as starView, input as starInput } from "./stars.js?v=9f7ebb6a38";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
