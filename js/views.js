@@ -3,14 +3,14 @@
 //   result comes from query.run(); ui holds per-view settings (cover size, selection, expanded groups).
 //   highlight(ids) dims every other book on the stage (the key uses it); null clears it.
 //   Hovering or focusing a book on the shelf or the timeline shows a card with what its spine can't fit.
-import { createShelf } from "./shelf.js?v=d33bae7f88";
-import { STATUS, finishedOn, fmtFinished, ownedLine } from "./library.js?v=d33bae7f88";
-import { createRoomViews } from "./roomviews.js?v=d33bae7f88";
-import { clothOf } from "./covers.js?v=d33bae7f88";
-import { sortOf } from "./query.js?v=d33bae7f88";
-import { estimate } from "./defer.js?v=d33bae7f88";
-import { layoutOf } from "./state.js?v=d33bae7f88";
-import { view as starView, input as starInput } from "./stars.js?v=d33bae7f88";
+import { createShelf } from "./shelf.js?v=30a4033497";
+import { STATUS, finishedOn, fmtFinished, ownedLine } from "./library.js?v=30a4033497";
+import { createRoomViews } from "./roomviews.js?v=30a4033497";
+import { clothOf } from "./covers.js?v=30a4033497";
+import { sortOf } from "./query.js?v=30a4033497";
+import { estimate } from "./defer.js?v=30a4033497";
+import { layoutOf } from "./state.js?v=30a4033497";
+import { view as starView, input as starInput } from "./stars.js?v=30a4033497";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
@@ -61,7 +61,7 @@ export function createViews({ covers, onOpen }) {
       foldable: !!g.foldable, folded: !!g.tucked,
       tail: stacks ? "" : g.books.length > CAP && !ui.open.includes(g.label || "_") ? `<button type="button" class="more inrow" data-more="${esc(g.label || "_")}">+${g.books.length - CAP} more</button>` : "" }; });
     if (one && !labelled) groups[0].label = "";
-    const merge = { title: one ? "Every book" : `${r.groups.length} ${NOUN[st.g] || "groups"}, one bookcase`, sub: `${r.total} book${r.total === 1 ? "" : "s"}` };
+    const merge = { title: one ? "Every book" : r.groups.length === 1 ? "One bookcase" : `${r.groups.length} ${NOUN[st.g] || "groups"}, one bookcase`, sub: `${r.total} book${r.total === 1 ? "" : "s"}` };
     shelf.render(groups, { arrange: stacks ? "stacks" : labelled ? "labelled" : "upright", merge, width: Math.max(260, (el.clientWidth || 1000) - 96) });
     el.textContent = "";
     el.appendChild(caseEl);

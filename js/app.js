@@ -1,28 +1,28 @@
 // App: loads the data, keeps the query in the address, and wires the sentence, the views and the tools together.
-import { createLibrary, today, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=d33bae7f88";
-import { openLibrary, startOwnLibrary } from "./source.js?v=d33bae7f88";
-import { createPrefs } from "./prefs.js?v=d33bae7f88";
-import { SITE, siteLibrary } from "./site.js?v=d33bae7f88";
-import { createCatalogue, browserCache } from "./catalogue.js?v=d33bae7f88";
-import { createGaps } from "./gaps.js?v=d33bae7f88";
-import { createImporter } from "./importer.js?v=d33bae7f88";
-import { stacksInWorker } from "./stacks.js?v=d33bae7f88";
-import { entry as nameEntry } from "./name.js?v=d33bae7f88";
-import { makeTaste, pickWeighted } from "./taste.js?v=d33bae7f88";
-import { createCovers, clothOf } from "./covers.js?v=d33bae7f88";
-import { LISTS } from "./taste.js?v=d33bae7f88";
-import { createReader } from "./reader.js?v=d33bae7f88";
-import { sound } from "./sound.js?v=d33bae7f88";
-import { createTimer, clock } from "./timer.js?v=d33bae7f88";
-import { diary, acquire } from "./rooms.js?v=d33bae7f88";
-import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=d33bae7f88";
-import * as shelfArr from "./arrange.js?v=d33bae7f88";
-import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=d33bae7f88";
-import { createViews } from "./views.js?v=d33bae7f88";
-import { morph, snapshot } from "./flip.js?v=d33bae7f88";
-import { face } from "./shelf.js?v=d33bae7f88";
-import { startCursor } from "./cursor.js?v=d33bae7f88";
-import { createTriage } from "./triage.js?v=d33bae7f88";
+import { createLibrary, today, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=30a4033497";
+import { openLibrary, startOwnLibrary } from "./source.js?v=30a4033497";
+import { createPrefs } from "./prefs.js?v=30a4033497";
+import { SITE, siteLibrary } from "./site.js?v=30a4033497";
+import { createCatalogue, browserCache } from "./catalogue.js?v=30a4033497";
+import { createGaps } from "./gaps.js?v=30a4033497";
+import { createImporter } from "./importer.js?v=30a4033497";
+import { stacksInWorker } from "./stacks.js?v=30a4033497";
+import { entry as nameEntry } from "./name.js?v=30a4033497";
+import { makeTaste, pickWeighted } from "./taste.js?v=30a4033497";
+import { createCovers, clothOf } from "./covers.js?v=30a4033497";
+import { LISTS } from "./taste.js?v=30a4033497";
+import { createReader } from "./reader.js?v=30a4033497";
+import { sound } from "./sound.js?v=30a4033497";
+import { createTimer, clock } from "./timer.js?v=30a4033497";
+import { diary, acquire } from "./rooms.js?v=30a4033497";
+import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=30a4033497";
+import * as shelfArr from "./arrange.js?v=30a4033497";
+import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=30a4033497";
+import { createViews } from "./views.js?v=30a4033497";
+import { morph, snapshot } from "./flip.js?v=30a4033497";
+import { face } from "./shelf.js?v=30a4033497";
+import { startCursor } from "./cursor.js?v=30a4033497";
+import { createTriage } from "./triage.js?v=30a4033497";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -44,7 +44,7 @@ const library = createLibrary(books, store);
 // or to put a downloaded copy back (backup.js)
 const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDownload: () => downloadLibrary(), lastCopy: () => prefs.get("copied"), remember: src.remember, onDone: r => { sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added && !r.restored) setTimeout(() => toast(`Added ${r.added} books. Fill in the gaps can look up their missing details.`, true), 2600); } });
 // the catalogue keeps finished lookups in this browser; a Google Books key, if you set one, lets it ask Google too
-const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=d33bae7f88", location.href).href });
+const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=30a4033497", location.href).href });
 const catalogue = createCatalogue({ cache: browserCache(), stacks, googleKey: prefs.get("google") || null });
 const gaps = createGaps({ library, catalogue, onChange: () => { if (sheetKind === "gaps") openSheet("gaps"); } });
 const covers = createCovers(meta, wiki);
@@ -57,6 +57,8 @@ const taste = b => tasteFor(b);
 // every shelf in the library (the shelf arrangement's rules need them: js/arrange.js)
 const shelves = () => shelfArr.shelvesOf(library.all());
 let st = shelfArr.tidy(fromHash(location.hash), shelves());
+// a library with nothing read yet opens on every book: "books I've read" would be an empty page
+if (!location.hash && books.length && !books.some(b => b.status === "read")) { st = next(st, { s: "all" }, shelves()).st; history.replaceState(null, "", "#" + toHash(st)); }
 if (location.hash && "#" + toHash(st) !== location.hash) history.replaceState(null, "", "#" + toHash(st)); // the address shows what counts
 const ui = { size: 168, selecting: false, picked: [], open: [], marks: false, ...(prefs.get("ui") || {}) };
 const keepUI = () => prefs.set("ui", ui);
@@ -95,8 +97,8 @@ function startOwn() {
 }
 if (isSample) {
   const b = $("#banner");
-  b.innerHTML = `This is ${esc(SITE.owner)}'s library, to look around in. Changes here aren't saved.
-    <button type="button" class="pub-btn" data-pub-own>${askSample ? "Back to my library" : "Bring your own library"}</button>${SITE.public ? ` <a class="fb" href="${SITE.feedback}" target="_blank" rel="noopener">Feedback on GitHub</a>` : ""}`;
+  b.innerHTML = `${SITE.public && !askSample ? "<b>Lucubra: your books, on shelves you can walk along.</b> " : ""}This is ${esc(SITE.owner)}'s library; changes aren't saved.
+    <span class="bgo"><button type="button" class="pub-btn" data-pub-own>${askSample ? "Back to my library" : "Bring your own library"}</button>${SITE.public ? ` <a class="fb" href="${SITE.feedback}" target="_blank" rel="noopener">Feedback on GitHub</a>` : ""}</span>`;
   b.hidden = false;
   b.querySelector("[data-pub-own]").onclick = () => (askSample ? (location.href = location.pathname) : startOwn());
 }
@@ -140,7 +142,7 @@ function sentence(r) {
   for (const f of OPTIONAL) if (st[f]) parts.push(tok(f, phraseOf(f, st[f]), true));
   const more = OPTIONAL.some(f => !st[f]);
   $("#query").innerHTML = `<span class="lead">Show me</span> ${parts.join(" ")}${more ? ` <button type="button" class="narrow" data-f="narrow" aria-expanded="false" data-cue="Add">+ narrow it</button>` : ""}<span class="br"></span>
-    ${st.v === "time" ? "" : `${tok("g", (GROUPS[st.g]?.[0] || GROUPS.none[0]) + (topList().length ? `, ${and(topList())} first` : ""))},`} ${tok("o", sortOf(st).phrase)}, ${tok("cb", covers.codes.MODES[st.cb || "shelf"].phrase)}.
+    <span class="how">${st.v === "time" ? "" : `${tok("g", (GROUPS[st.g]?.[0] || GROUPS.none[0]) + (topList().length ? `, ${and(topList())} first` : ""))},`} ${tok("o", sortOf(st).phrase)}, ${tok("cb", covers.codes.MODES[st.cb || "shelf"].phrase)}.</span>
     <span class="count"><b id="n">${lastCount}</b> book${r.total === 1 ? "" : "s"}</span>`;
   const n = $("#n"), from = lastCount, to = r.total, t0 = performance.now();
   lastCount = to;
@@ -231,7 +233,7 @@ pop.addEventListener("submit", e => {
   if (e.target.matches("[data-logform]")) { const id = e.target.dataset.logform, r = library.act("log", id, { page: +pop.querySelector("#qlog").value || 0 }); toast(r.message, r.ok); closePop(); }
 });
 pop.addEventListener("keydown", e => {
-  if (e.key === "Escape") { const f = popFor; closePop(); document.querySelector(`[data-f="${f}"]`)?.focus(); }
+  if (e.key === "Escape") { const f = popFor; closePop(); [...document.querySelectorAll(`[data-f="${f}"]`)].find(b => b.offsetParent)?.focus(); }
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     const os = [...pop.querySelectorAll(".opt:not([hidden])")], i = os.indexOf(document.activeElement);
     os[Math.max(0, Math.min(os.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))]?.focus(); e.preventDefault();
@@ -536,7 +538,9 @@ function fbar() {
     + (any ? `<button type="button" class="fp ghost" data-fclr>Clear all</button>` : "")
     + `<span class="fsp"></span>`
     + `<span class="fpw sort">${pill("o", cap1(so.phrase), false, "Sort").replace(/^<span class="fpw">|<\/span>$/g, "")}<button type="button" class="fdir" data-fdir aria-label="Reverse the order (now ${esc(so.phrase)})" title="Reverse the order"><i aria-hidden="true" class="${so.rev ? "up" : ""}"></i></button></span>`
-    + (st.v === "time" ? "" : pill("g", cap1((GROUPS[st.g]?.[0] || GROUPS.none[0]).replace(/^grouped /, "")), false, "Group"));
+    + (st.v === "time" ? "" : pill("g", cap1((GROUPS[st.g]?.[0] || GROUPS.none[0]).replace(/^grouped /, "")), false, "Group"))
+    // phones only: the sentence, which has the colours, is cut short there
+    + pill("cb", cap1(covers.codes.MODES[st.cb || "shelf"].label), false, "Colour").replace('class="fpw', 'class="fpw ph');
 }
 $("#fbar").addEventListener("click", e => {
   if (e.target.closest("[data-fclr]")) { closePop(); return setState(Object.fromEntries([...ALLF.filter(f => f !== "s"), "q"].map(f => [f, ""]))); }
@@ -654,7 +658,7 @@ $("#rail").addEventListener("keydown", e => { if (e.key === "Escape" && naming2)
 const Y = new Date().getFullYear(); // this year (the year panel)
 let yv = Y, skip = 0;
 const thumb = b => `<button type="button" class="th" data-open="${esc(b.id)}" style="${covers.paint(b)}" aria-label="Open ${esc(b.title)}">${covers.front(b)}</button>`;
-const yearPage = y => `wrapped.html?${askSample ? "sample&" : ""}year=${y}`, yearLink = y => `${isSample ? `${esc(SITE.owner)}'s` : "Your"} ${y} in books <small>Cards to save and share</small>`;
+const yearPage = y => `wrapped.html?${askSample ? "sample&" : ""}year=${y}`, yearLink = y => `<span><span class="yown">${isSample ? `${esc(SITE.owner)}'s` : "Your"} </span>${y} in books</span> <small>Cards to save and share</small>`;
 function yearPanel() {
   const all = library.all();
   const years = [...new Set([Y, ...finishYears(all)])].sort((a, b) => a - b);
@@ -665,9 +669,9 @@ function yearPanel() {
     const here = m ? yr.months[m - 1].books : yr.unsure;
     return `<div class="ymo${yv === Y && m === new Date().getMonth() + 1 ? " now" : ""}" title="${m ? MONTHS[m - 1] : "Month not set"}: ${here.length}"><b>${m ? MONTHS[m - 1][0] : "?"}</b>${here.map(b => `<button type="button" class="yslab" data-open="${esc(b.id)}" style="${covers.paint(b)};--h:${Math.max(6, Math.min(22, Math.round((covers.pagesOf(b) || 300) / 55)))}px" title="${esc(String(b.title).split(":")[0])}" aria-label="${esc(b.title)}, finished ${esc(fmtFinished(finishedOn(b)))}"></button>`).join("")}</div>`;
   }).join("");
-  // where there's no room for this panel (phones), the link to the year cards sits under the sentence: this year's, or your latest
-  const go = $("#yrgo"), last = finishYears(all).pop();
-  go.hidden = !last; if (last) { go.href = yearPage(last); go.innerHTML = yearLink(last); }
+  // where there's no room for this panel the link to the year cards sits under the sentence (phones: first in the row below it): this year's, or your latest
+  const last = finishYears(all).pop();
+  for (const go of [$("#yrgo"), $("#yrgo2")]) { go.hidden = !last; if (last) { go.href = yearPage(last); go.innerHTML = yearLink(last); } }
   const und = all.filter(b => b.status === "read" && !finishedOn(b)), nx = und.length ? und[skip % und.length] : null;
   const reading = all.filter(b => b.status === "reading");
   const next = all.filter(b => b.status === "to-read").sort((a, b) => (b.priority ? 1 : 0) - (a.priority ? 1 : 0) || (covers.pagesOf(a) || 1e5) - (covers.pagesOf(b) || 1e5));
@@ -695,6 +699,23 @@ let topSizes = "";
 const sizeTop = () => { const b = $(".bar").offsetHeight, f = $("#fbar").offsetHeight; if (topSizes === b + "," + f) return; topSizes = b + "," + f; document.documentElement.style.setProperty("--bh", b + "px"); document.documentElement.style.setProperty("--hh", b + f + "px"); };
 new ResizeObserver(sizeTop).observe($(".bar")); new ResizeObserver(sizeTop).observe($("#fbar"));
 
+// ---------- an empty library: three ways to start ----------
+function startPage() {
+  const way = (k, title, text, go) => `<button type="button" class="st-way" data-start="${k}"><b>${title}</b><span>${text}</span><i>${go}</i></button>`;
+  return `<div class="start"><h1>Your shelves are ready</h1>
+    <p>There's nothing on them yet. Pick a way to begin. Your books stay in this browser, with no account.</p>
+    <div class="st-ways">${way("import", "Bring your books", "From Goodreads, StoryGraph, LibraryThing, Libib or a spreadsheet. A copy you downloaded from Lucubra works too.", "Bring them in")}
+      ${way("lists", "Start with a list", "Classics, fantasy, mysteries and more: a dozen well-loved books of a kind, put on your wishlist.", "See the lists")}
+      ${way("acquire", "Add one book", "The one you're reading now, or the last one you loved.", "Add a book")}</div>
+    ${SITE.public ? `<p>Just looking? <a href="?sample">Walk around ${esc(SITE.owner)}'s shelves</a>.</p>` : ""}</div>`;
+}
+stage.addEventListener("click", e => {
+  const t = e.target.closest("[data-start],[data-everything]"); if (!t) return;
+  if ("everything" in t.dataset) return setState({ s: "all" });
+  openSheet(t.dataset.start === "acquire" ? "acquire" : "import");
+  if (t.dataset.start === "lists") sheetBody.querySelector(".im-start")?.scrollIntoView({ block: "start" });
+});
+
 // ---------- render ----------
 function render() {
   const before = snapshot(stage); // where the books are now, before anything on the page changes (flip.js)
@@ -704,9 +725,12 @@ function render() {
   document.title = `${phraseOf("s", st.s).replace(/^./, c => c.toUpperCase())} · Lucubra`;
   sentence(result); presets(); tools(); fbar(); fpanel(); rail(); yearPanel(); syncQ();
   morph(stage, () => views.render(stage, result, st, ui), before);
-  if (!result.total) {
+  const fresh = !library.all().length && !isSample && !src.behind; // behind: there is a library, it just couldn't be opened
+  document.body.classList.toggle("fresh", fresh);
+  if (fresh) stage.innerHTML = startPage();
+  else if (!result.total) {
     const opts = ["c", ...OPTIONAL].filter(f => st[f]);
-    stage.innerHTML = `<div class="nothing"><p>No books match all of that.</p>${opts.length ? `<div class="row wrap">${opts.map(f => `<button type="button" class="pre" data-drop="${f}">Drop “${esc(phraseOf(f, st[f]))}”</button>`).join("")}</div>` : `<p class="hint">Pick another set of books in the sentence above.</p>`}</div>`;
+    stage.innerHTML = `<div class="nothing"><p>${opts.length || st.q ? "No books match all of that." : st.s === "read" ? "You haven't marked a book as read yet." : "No books here yet."}</p>${opts.length ? `<div class="row wrap">${opts.map(f => `<button type="button" class="pre" data-drop="${f}">Drop “${esc(phraseOf(f, st[f]))}”</button>`).join("")}</div>` : st.s && st.s !== "all" && !st.q ? `<div class="row"><button type="button" class="btn ink" data-everything>Show every book (${library.all().length})</button></div>` : `<p class="hint">Pick another set of books in the sentence above.</p>`}</div>`;
   }
   keyStrip(); bulkBar(); dock(); keepUI();
 }
@@ -758,6 +782,9 @@ const COMMANDS = [
   ["Bring my library (Goodreads, StoryGraph, LibraryThing, Libib, CSV)", () => openSheet("import")],
   ...(SITE.public && !isSample ? [[`Look at ${SITE.owner}'s library (the sample)`, () => (location.href = location.pathname + "?sample")]] : []),
   ["Open the diary", () => openSheet("diary")],
+  ["Fill in the gaps", () => openSheet("gaps")],
+  ["Download my library", downloadLibrary],
+  [isSample ? `${SITE.owner}'s year in books` : "Your year in books", () => { location.href = "wrapped.html" + (askSample ? "?sample" : ""); }],
   ...Object.entries(VIEWS).map(([k, l]) => [`Lay them out as ${l.toLowerCase()}`, () => setState({ v: k })]),
   ...PRESETS.map(([n], i) => [`Show ${n.charAt(0).toLowerCase() + n.slice(1)}`, () => usePreset(i)]),
   ...Object.entries(ROOMS).map(([k, R]) => [`Go to the ${R.name.toLowerCase().replace(/^the /, "")} room`, () => setState({ th: k === "library" ? "" : k, v: "shelf" })]),
@@ -767,10 +794,7 @@ const COMMANDS = [
   ["Stand the books up", () => setState({ v: "shelf", ar: "" })],
   ["Sort into a spectrum", () => setState({ o: "colour" })],
   ["Undo the last change", () => { if (library.undo()) toast("Undone.", false); }],
-  ["Download my library", downloadLibrary],
   ["Restore a library I downloaded", () => openSheet("import")],
-  [isSample ? `${SITE.owner}'s year in books` : "Your year in books", () => { location.href = "wrapped.html" + (askSample ? "?sample" : ""); }],
-  ["Fill in the gaps", () => openSheet("gaps")],
   ...(SITE.public ? [["Send feedback or report a problem (opens GitHub)", () => window.open(SITE.feedback, "_blank", "noopener")]] : []),
   ...(sound.available ? [["Turn sound on or off", () => toggleSound()]] : []),
 ];
