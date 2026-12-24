@@ -9,7 +9,7 @@
 //            siteLibrary() -> { askSample, options }   what a page passes to openLibrary (source.js): on the public site,
 //                         ?sample opens the sample without touching the visitor's own library (askSample), and there
 //                         are no data files to look for; locally, the defaults
-export const SITE = { public: true, sample: "data/sample.json?v=afd9f0e5f4", owner: "Zoidpool", feedback: "https://github.com/Zoidpool/Lucubra/issues/new?template=feedback.yml" };
+export const SITE = { public: true, sample: "data/sample.json?v=97832f4c56", owner: "Zoidpool", feedback: "https://github.com/Zoidpool/Lucubra/issues/new?template=feedback.yml" };
 export function siteLibrary(search = globalThis.location?.search || "") {
   const askSample = SITE.public && new URLSearchParams(search).has("sample");
   return { askSample, options: SITE.public

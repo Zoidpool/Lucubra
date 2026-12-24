@@ -14,8 +14,8 @@
 //   ROOMS, roomOf(st) -> key, layoutOf(st) -> "shelf" | "covers" | "index" | "time" | "stack" | "sky" | "drawers"
 //        the rooms (a whole look) and how the books are laid out in the current one (each room's first layout is its own)
 // Pure: no page, no storage.
-import { fromHash, toHash, sortFor } from "./query.js?v=afd9f0e5f4";
-import { tidy } from "./arrange.js?v=afd9f0e5f4";
+import { fromHash, toHash, sortFor } from "./query.js?v=97832f4c56";
+import { tidy } from "./arrange.js?v=97832f4c56";
 
 export function next(st, patch, shelves, { fresh = false } = {}) {
   const p = { ...patch };

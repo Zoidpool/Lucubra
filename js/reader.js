@@ -5,11 +5,11 @@
 //    the reading log, marginalia and a commonplace book, kin and colophon. Page turns animate a leaf.
 //  - Everything that changes data goes through library.act(); the reader repaints on every library change.
 //  - anchorFor(id) returns the shelf element to fly back to on close (or null).
-import { STATUS, COPIES, pace, finishedOn, today, fmtFinished, finishDate, MONTHS } from "./library.js?v=afd9f0e5f4";
-import { LISTS } from "./taste.js?v=afd9f0e5f4";
-import { CATS } from "./covers.js?v=afd9f0e5f4";
-import { clock } from "./timer.js?v=afd9f0e5f4";
-import { input as starInput } from "./stars.js?v=afd9f0e5f4";
+import { STATUS, COPIES, pace, finishedOn, today, fmtFinished, finishDate, MONTHS } from "./library.js?v=97832f4c56";
+import { LISTS } from "./taste.js?v=97832f4c56";
+import { CATS } from "./covers.js?v=97832f4c56";
+import { clock } from "./timer.js?v=97832f4c56";
+import { input as starInput } from "./stars.js?v=97832f4c56";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
@@ -188,12 +188,14 @@ export function createReader({ library, covers, tasteFor, sound, timer, toast, a
   }
 
   async function turn(dir, to) {
+    if (!dlg.open || !dlg.classList.contains("opened")) return; // a key pressed while the book flies in or out turns nothing
     const one = narrow();
     let ns = spread, nside = side;
     if (to != null) { ns = to; nside = 0; dir = to > spread ? 1 : -1; if (to === spread) return; }
     else if (one) { nside += dir; if (nside > 1) { ns++; nside = 0; } if (nside < 0) { ns--; nside = 1; } }
     else ns += dir;
     if (ns < 0 || ns >= SPREADS.length) return;
+    const was = id, still = () => dlg.open && dlg.classList.contains("opened") && id === was;
     sound.play("page");
     const leaves = stage.querySelector(".leaves");
     if (!calm() && leaves) {
@@ -203,10 +205,11 @@ export function createReader({ library, covers, tasteFor, sound, timer, toast, a
       leaf.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
       stage.appendChild(leaf);
       await wait(280);
+      if (!still()) return leaf.remove(); // closed meanwhile: a closed book isn't remembered as the open one
       spread = ns; side = nside; finishing = false; confirmDel = false; paint();
       await wait(340); leaf.remove();
     } else { spread = ns; side = nside; finishing = false; paint(); }
-    prefs.set("open", { id, spread });
+    if (still()) prefs.set("open", { id, spread });
   }
 
   // ---------- the flight ----------
