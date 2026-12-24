@@ -16,8 +16,8 @@
 //   fromHash(str) -> state, toHash(state) -> str     state is a plain object: { s, c, a, era, len, st, react, fv, nt, l, ser, fin, q, g, o, od, v, ax, cb, ar, cv }
 //   run(books, state, { covers, tasteFor }) -> { items, groups: [{ label, books }], counts: { facet: { c: { value: n }, opts } }, total, taste }
 // Everything is pure: same books, state and helpers, same answer. Nothing is kept between calls.
-import { finishedOn, fmtFinished, STATUS, COPIES } from "./library.js?v=30a4033497";
-import { LISTS } from "./taste.js?v=30a4033497";
+import { finishedOn, fmtFinished, STATUS, COPIES, MONTHS } from "./library.js?v=afd9f0e5f4";
+import { LISTS } from "./taste.js?v=afd9f0e5f4";
 
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const Y = new Date().getFullYear();
@@ -45,7 +45,14 @@ export const lenKey = p => !p ? "" : LENS.find(e => e.test(p))?.k || "";
 // of(book): the values a book has, for facets with a value per shelf, author, year or list: run() then counts them in one pass
 // over the books instead of one pass per value (400 authors x 900 books was half the time of every click, 23 Dec 2026).
 // bar: shown in the filter bar even when unset. section: where the panel puts it. multi: several values may be picked.
+// name(v): the option for a value no book has now (from an address or a saved view). pick(xs, v): how a click changes the values,
+// where that is more than adding or removing one. part(v): a value inside another one (a month in its year). find: the search box's words.
 const opt = (v, phrase, label) => [v, phrase, label];
+// Finished: "2026", "2026-10", "2026-00" (that year, month not set) or "none" (read, with no date yet)
+const finDay = b => finishedOn(b) || "", finMonth = d => `${d.slice(0, 4)}-${+d.slice(5, 7) ? d.slice(5, 7) : "00"}`;
+const finWhen = v => v.length === 4 ? v : v.endsWith("-00") ? `${v.slice(0, 4)}, month not set` : `${MONTHS[+v.slice(5, 7) - 1]} ${v.slice(0, 4)}`;
+const finOpt = v => v === "none" ? opt(v, "with no finish date yet", "No finish date yet") : !/^\d{4}(-(0\d|1[0-2]))?$/.test(v) ? opt(v, v, v)
+  : opt(v, +v === Y ? "finished this year" : `finished in ${finWhen(v)}`, `Finished in ${finWhen(v)}`);
 export const FACETS = {
   s: {
     label: "Which books", def: "read", bar: true, section: "books",
@@ -55,18 +62,25 @@ export const FACETS = {
     test: (b, v) => v === "all" ? b.status !== "dismissed" : v === "pile" ? b.status === "to-read" || b.status === "recommended" : v === "fav" ? !!b.favorite
       : v === "unrated" ? b.status === "read" && !b.rating : v === "down" ? b.status === "to-read" && !!b.putDown : b.status === v,
   },
-  c: { label: "Shelf", any: "on every shelf", bar: true, section: "books", multi: true, search: true,
+  c: { label: "Shelf", any: "on every shelf", anyLabel: "Every shelf", bar: true, section: "books", multi: true, search: true,
     of: b => [b.category || "Other"], options: bs => uniq(bs.map(b => b.category || "Other")).map(c => opt(c, `on the ${c} shelf`, c)), test: (b, v) => (b.category || "Other") === v,
     many: vs => `on the ${or(vs)} shelves` },
-  a: { label: "Author", any: "by anyone", bar: true, section: "books", multi: true, search: true,
+  a: { label: "Author", any: "by anyone", anyLabel: "Any author", find: "Find an author", bar: true, section: "books", multi: true, search: true,
     of: b => [b.author], options: bs => uniq(bs.map(b => b.author).filter(Boolean)).map(a => opt(a, `by ${a}`, a)), test: (b, v) => b.author === v, many: vs => `by ${or(vs)}` },
   st: { label: "Stars", any: "with any rating", bar: true, section: "reading",
     options: () => [opt("5", "rated five stars", "Five stars"), opt("4.5", "rated 4.5 or more", "4.5 stars or more"), opt("4", "rated four or more", "Four stars or more"),
       opt("3.5", "rated 3.5 or more", "3.5 stars or more"), opt("3", "rated three or less", "Three or less"), opt("0", "not yet rated", "No stars yet")],
     test: (b, v) => v === "0" ? !b.rating : v === "3" ? b.rating > 0 && b.rating <= 3 : (b.rating || 0) >= +v },
-  fin: { label: "Finished", any: "finished any time", bar: true, section: "reading", multi: true,
-    of: b => [(finishedOn(b) || "").slice(0, 4)], options: bs => uniq(bs.map(b => (finishedOn(b) || "").slice(0, 4)).filter(Boolean)).sort().reverse().map(y => opt(y, +y === Y ? "finished this year" : `finished in ${y}`, `Finished in ${y}`)),
-    test: (b, v) => (finishedOn(b) || "").startsWith(v), many: vs => `finished in ${or(vs)}` },
+  fin: { label: "Finished", any: "finished any time", bar: true, section: "reading", multi: true, find: "Find a year", name: finOpt, part: v => /^\d{4}-/.test(v),
+    of: b => { const d = finDay(b); return d ? [d.slice(0, 4), finMonth(d)] : b.status === "read" ? ["none"] : []; },
+    // the years first (newest first), then "no date yet", then the months
+    options: bs => { const ys = new Set(), ms = new Set(); let none = false;
+      for (const b of bs) { const d = finDay(b); if (d) { ys.add(d.slice(0, 4)); ms.add(finMonth(d)); } else if (b.status === "read") none = true; }
+      return [...[...ys].sort().reverse(), ...(none ? ["none"] : []), ...[...ms].sort().reverse()].map(finOpt); },
+    test: (b, v) => { const d = finDay(b); return v === "none" ? !d && b.status === "read" : !!d && (v.length === 4 ? d.startsWith(v) : finMonth(d) === v); },
+    // a month narrows its year, the year takes its months back in
+    pick: (xs, v) => xs.includes(v) ? xs.filter(x => x !== v) : v === "none" ? [...xs, v] : [...xs.filter(x => v.length === 4 ? !x.startsWith(v + "-") : x !== v.slice(0, 4)), v],
+    many: vs => { const ds = vs.filter(v => v !== "none"); return or([...(ds.length ? [`finished in ${or(ds.map(finWhen))}`] : []), ...(vs.includes("none") ? ["with no finish date yet"] : [])]); } },
   react: { label: "How it landed", any: "however it landed", section: "reading", multi: true,
     options: () => [opt("loved", "that I loved", "Loved it"), opt("fine", "that were fine", "It was fine"), opt("not-for-me", "that weren't for me", "Not for me")],
     test: (b, v) => b.reaction === v },
@@ -97,9 +111,9 @@ export const SECTIONS = [["The books", "books"], ["My reading", "reading"], ["Th
 export const vals = (k, v) => v == null || v === "" ? [] : MULTI.has(k) ? String(v).split("|") : [String(v)];
 export const matches = (k, b, v, ctx) => { const xs = vals(k, v); return !xs.length || xs.some(x => FACETS[k].test(b, x, ctx)); };
 // toggle one value in a multi facet (or set it, in a single-value one)
-export const toggle = (k, cur, v) => { if (!MULTI.has(k) || v === "") return cur === v ? "" : v; const xs = vals(k, cur); const i = xs.indexOf(v); i < 0 ? xs.push(v) : xs.splice(i, 1); return xs.join("|"); };
+export const toggle = (k, cur, v) => { if (!MULTI.has(k) || v === "") return cur === v ? "" : v; const xs = vals(k, cur); if (FACETS[k].pick) return FACETS[k].pick(xs, v).join("|"); const i = xs.indexOf(v); i < 0 ? xs.push(v) : xs.splice(i, 1); return xs.join("|"); };
 
-const find = (k, v, books) => (FACETS[k].options(books || []).find(o => o[0] === v)) || opt(v, v, v);
+const find = (k, v, books) => (FACETS[k].options(books || []).find(o => o[0] === v)) || FACETS[k].name?.(v) || opt(v, v, v);
 export function phrase(k, v, books) {
   if (k === "q") return `containing “${v}”`;
   const xs = vals(k, v), os = xs.map(x => find(k, x, books));

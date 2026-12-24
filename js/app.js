@@ -1,28 +1,28 @@
 // App: loads the data, keeps the query in the address, and wires the sentence, the views and the tools together.
-import { createLibrary, today, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=30a4033497";
-import { openLibrary, startOwnLibrary } from "./source.js?v=30a4033497";
-import { createPrefs } from "./prefs.js?v=30a4033497";
-import { SITE, siteLibrary } from "./site.js?v=30a4033497";
-import { createCatalogue, browserCache } from "./catalogue.js?v=30a4033497";
-import { createGaps } from "./gaps.js?v=30a4033497";
-import { createImporter } from "./importer.js?v=30a4033497";
-import { stacksInWorker } from "./stacks.js?v=30a4033497";
-import { entry as nameEntry } from "./name.js?v=30a4033497";
-import { makeTaste, pickWeighted } from "./taste.js?v=30a4033497";
-import { createCovers, clothOf } from "./covers.js?v=30a4033497";
-import { LISTS } from "./taste.js?v=30a4033497";
-import { createReader } from "./reader.js?v=30a4033497";
-import { sound } from "./sound.js?v=30a4033497";
-import { createTimer, clock } from "./timer.js?v=30a4033497";
-import { diary, acquire } from "./rooms.js?v=30a4033497";
-import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=30a4033497";
-import * as shelfArr from "./arrange.js?v=30a4033497";
-import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=30a4033497";
-import { createViews } from "./views.js?v=30a4033497";
-import { morph, snapshot } from "./flip.js?v=30a4033497";
-import { face } from "./shelf.js?v=30a4033497";
-import { startCursor } from "./cursor.js?v=30a4033497";
-import { createTriage } from "./triage.js?v=30a4033497";
+import { createLibrary, today, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=afd9f0e5f4";
+import { openLibrary, startOwnLibrary } from "./source.js?v=afd9f0e5f4";
+import { createPrefs } from "./prefs.js?v=afd9f0e5f4";
+import { SITE, siteLibrary } from "./site.js?v=afd9f0e5f4";
+import { createCatalogue, browserCache } from "./catalogue.js?v=afd9f0e5f4";
+import { createGaps } from "./gaps.js?v=afd9f0e5f4";
+import { createImporter } from "./importer.js?v=afd9f0e5f4";
+import { stacksInWorker } from "./stacks.js?v=afd9f0e5f4";
+import { entry as nameEntry } from "./name.js?v=afd9f0e5f4";
+import { makeTaste, pickWeighted } from "./taste.js?v=afd9f0e5f4";
+import { createCovers, clothOf } from "./covers.js?v=afd9f0e5f4";
+import { LISTS } from "./taste.js?v=afd9f0e5f4";
+import { createReader } from "./reader.js?v=afd9f0e5f4";
+import { sound } from "./sound.js?v=afd9f0e5f4";
+import { createTimer, clock } from "./timer.js?v=afd9f0e5f4";
+import { diary, acquire } from "./rooms.js?v=afd9f0e5f4";
+import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=afd9f0e5f4";
+import * as shelfArr from "./arrange.js?v=afd9f0e5f4";
+import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=afd9f0e5f4";
+import { createViews } from "./views.js?v=afd9f0e5f4";
+import { morph, snapshot } from "./flip.js?v=afd9f0e5f4";
+import { face } from "./shelf.js?v=afd9f0e5f4";
+import { startCursor } from "./cursor.js?v=afd9f0e5f4";
+import { createTriage } from "./triage.js?v=afd9f0e5f4";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -44,7 +44,7 @@ const library = createLibrary(books, store);
 // or to put a downloaded copy back (backup.js)
 const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDownload: () => downloadLibrary(), lastCopy: () => prefs.get("copied"), remember: src.remember, onDone: r => { sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added && !r.restored) setTimeout(() => toast(`Added ${r.added} books. Fill in the gaps can look up their missing details.`, true), 2600); } });
 // the catalogue keeps finished lookups in this browser; a Google Books key, if you set one, lets it ask Google too
-const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=30a4033497", location.href).href });
+const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=afd9f0e5f4", location.href).href });
 const catalogue = createCatalogue({ cache: browserCache(), stacks, googleKey: prefs.get("google") || null });
 const gaps = createGaps({ library, catalogue, onChange: () => { if (sheetKind === "gaps") openSheet("gaps"); } });
 const covers = createCovers(meta, wiki);
@@ -152,7 +152,7 @@ function sentence(r) {
 // ---------- the popover menus ----------
 const pop = $("#pop");
 let popFor = null, result = null;
-function closePop() { pop.hidden = true; popFor = null; document.querySelectorAll("[aria-expanded=true]").forEach(b => b.setAttribute("aria-expanded", "false")); }
+function closePop() { pop.hidden = true; popFor = null; finYear = null; document.querySelectorAll("[aria-expanded=true]").forEach(b => b.setAttribute("aria-expanded", "false")); }
 function place(anchor) {
   const r = anchor.getBoundingClientRect();
   pop.hidden = false;
@@ -162,8 +162,24 @@ function place(anchor) {
   pop.style.top = (below ? r.bottom + 10 : r.top - h - 10) + scrollY + "px";
   anchor.setAttribute("aria-expanded", "true");
 }
-function openPop(f, anchor) {
-  closePop(); popFor = f;
+// Finished: a grid of the years that have books, then the months of one of them (the year last picked, or the year panel's)
+let finYear = null;
+function finMenu() {
+  const { c, opts } = result.counts.fin, on = vals("fin", st.fin), n = v => c[v] || 0;
+  const years = [...new Set([...opts.map(([v]) => v), ...on].filter(v => v !== "none").map(v => v.slice(0, 4)))].sort().reverse();
+  const y = [finYear, on.filter(v => v !== "none").pop()?.slice(0, 4), String(yv), years[0]].find(v => years.includes(v));
+  const cell = (v, text, state) => `<button type="button" data-pick="${v}" aria-pressed="${state}"${n(v) || state !== false ? "" : " disabled"}>${text}<small>${n(v) || ""}</small></button>`;
+  const yearState = v => on.includes(v) ? true : on.some(x => x.startsWith(v + "-")) ? "mixed" : false;
+  const row = (v, text) => `<button type="button" class="opt" data-pick="${v}" aria-pressed="${v ? on.includes(v) : !on.length}"><span>${text}</span><small>${n(v)}</small></button>`;
+  return `<div class="finm">${row("", "Any time")}
+    ${y ? `<p class="ph">Pick one or more years</p><div class="fp-grid" role="group" aria-label="Year">${years.map(v => cell(v, v, yearState(v))).join("")}</div>
+      <p class="ph">Or just some months of ${y}</p><div class="fp-grid" role="group" aria-label="Months of ${y}">${MONTHS_SHORT.map((m, i) => { const v = `${y}-${String(i + 1).padStart(2, "0")}`; return cell(v, m, on.includes(v)); }).join("")}</div>
+      ${n(y + "-00") || on.includes(y + "-00") ? row(y + "-00", `${y}, month not set`) : ""}` : `<p class="hint">None of these books has a finish date.</p><button type="button" class="btn ink" data-finread>Look in the books I've read</button>`}
+    ${n("none") || on.includes("none") ? row("none", "No finish date yet") : ""}</div>`;
+}
+const HOSTS = ["#fbar", "#yside", "#query"]; // where a filter's menu can be opened from
+function openPop(f, anchor, year = null) {
+  closePop(); popFor = f; finYear = year;
   let html = "";
   if (f === "narrow") {
     html = `<p class="ph">Narrow it by</p>${OPTIONAL.filter(k => !st[k]).map(k => `<button type="button" class="opt" data-narrow="${k}"><span>${esc(FACETS[k].label)}</span></button>`).join("")}`;
@@ -180,11 +196,13 @@ function openPop(f, anchor) {
       <p class="ph">Sort by</p><div class="opts">${SORT_KEYS.map(k => `<button type="button" class="opt" data-pick="${k}" aria-pressed="${so.key === k}"><span>${esc(cap1(SORTS[k][so.key === k && so.rev ? 2 : 0]))}</span></button>`).join("")}</div>`;
   } else if (f === "g") {
     html = `<div class="opts">${Object.entries(GROUPS).map(([k, [l]]) => `<button type="button" class="opt" data-pick="${k}" aria-pressed="${st.g === k}"><span>${esc(l)}</span></button>`).join("")}</div>`;
+  } else if (f === "fin") {
+    html = finMenu();
   } else {
-    const F = FACETS[f], { c, opts } = result.counts[f], on = vals(f, st[f]), multi = MULTI.has(f);
-    html = `${opts.length > 9 ? `<input class="ps" placeholder="Find a ${esc(F.label.toLowerCase())}" aria-label="Filter the choices" autocomplete="off">` : ""}${multi ? `<p class="ph">Pick one or more</p>` : ""}<div class="opts${multi ? " multi" : ""}">
-      ${f === "s" ? "" : `<button type="button" class="opt" data-pick="" aria-pressed="${!st[f]}"><span>${esc(F.any || "any")}</span><small>${c[""]}</small></button>`}
-      ${opts.map(([v, l]) => `<button type="button" class="opt" data-pick="${esc(v)}" aria-pressed="${on.includes(v)}" data-k="${esc(norm(l))}"><span>${esc(l)}</span><small>${c[v]}</small></button>`).join("")}</div>`;
+    const F = FACETS[f], { c, opts } = result.counts[f], on = vals(f, st[f]), multi = MULTI.has(f), name = o => F.anyLabel ? o[2] : o[1];
+    html = `${opts.length > 9 ? `<input class="ps" placeholder="${esc(findWords(f))}" aria-label="Filter the choices" autocomplete="off">` : ""}${multi ? `<p class="ph">Pick one or more</p>` : ""}<div class="opts${multi ? " multi" : ""}">
+      ${f === "s" ? "" : `<button type="button" class="opt" data-pick="" aria-pressed="${!st[f]}"><span>${esc(F.anyLabel || F.any || "any")}</span><small>${c[""]}</small></button>`}
+      ${opts.map(o => `<button type="button" class="opt" data-pick="${esc(o[0])}" aria-pressed="${on.includes(o[0])}" data-k="${esc(norm(name(o)))}"><span>${f === "c" ? `<i class="clo" style="--c:${clothOf(o[0])}" aria-hidden="true"></i>` : ""}${esc(name(o))}</span><small>${c[o[0]]}</small></button>`).join("")}</div>`;
   }
   pop.innerHTML = html;
   place(anchor);
@@ -208,16 +226,18 @@ pop.addEventListener("click", e => {
   if (od) { const a = document.querySelector('#fbar [data-f="o"][aria-expanded=true]') ? "#fbar" : "#query"; setState({ od: od.dataset.od }); return openPop("o", document.querySelector(`${a} [data-f="o"]`)); }
   const la = e.target.closest("[data-logact]");
   if (la) { const r = library.act(la.dataset.logact, la.dataset.id); closePop(); return toast(r.message, r.ok); }
+  if (e.target.closest("[data-finread]")) { const h = HOSTS.find(h => document.querySelector(`${h} [data-f="fin"][aria-expanded=true]`)) || "#fbar"; setState({ s: "read", fin: "" }); return openPop("fin", document.querySelector(`${h} [data-f="fin"]`) || $('#fbar [data-f="fin"]') || $("#fbar .fp")); }
   const t = e.target.closest("[data-pick],[data-narrow],[data-logopen],[data-step2]");
   if (!t) return;
   if (t.dataset.narrow) return openPop(t.dataset.narrow, $("#query .narrow"));
   if (t.dataset.pick != null) {
     const f = popFor;
     if (MULTI.has(f) && t.dataset.pick !== "") { // several can be ticked: keep the menu open where it was
-      const q = pop.querySelector(".ps")?.value || "", top = pop.scrollTop, inBar = !!document.querySelector(`#fbar [data-f="${f}"][aria-expanded=true]`);
-      setState({ [f]: toggle(f, st[f], t.dataset.pick) });
-      const a = document.querySelector(`${inBar ? "#fbar" : "#query"} [data-f="${f}"]`); if (!a) return closePop();
-      openPop(f, a); pop.scrollTop = top;
+      const q = pop.querySelector(".ps")?.value || "", top = pop.scrollTop, host = HOSTS.find(h => document.querySelector(`${h} [data-f="${f}"][aria-expanded=true]`)) || "#query";
+      if (f === "fin" && t.dataset.pick !== "none") finYear = t.dataset.pick.slice(0, 4);
+      const yr = finYear; setState({ [f]: toggle(f, st[f], t.dataset.pick) });
+      const a = document.querySelector(`${host} [data-f="${f}"]`) || document.querySelector(`#fbar [data-f="${f}"]`); if (!a) return closePop();
+      openPop(f, a, yr); pop.scrollTop = top;
       const ps = pop.querySelector(".ps"); if (ps && q) { ps.value = q; ps.dispatchEvent(new Event("input", { bubbles: true })); }
       pop.querySelector(`[data-pick="${CSS.escape(t.dataset.pick)}"]`)?.focus();
       return;
@@ -233,15 +253,24 @@ pop.addEventListener("submit", e => {
   if (e.target.matches("[data-logform]")) { const id = e.target.dataset.logform, r = library.act("log", id, { page: +pop.querySelector("#qlog").value || 0 }); toast(r.message, r.ok); closePop(); }
 });
 pop.addEventListener("keydown", e => {
-  if (e.key === "Escape") { const f = popFor; closePop(); [...document.querySelectorAll(`[data-f="${f}"]`)].find(b => b.offsetParent)?.focus(); }
+  if (e.key === "Escape") { const from = [...document.querySelectorAll(`[data-f="${popFor}"]`)].filter(b => b.offsetParent), back = from.find(b => b.getAttribute("aria-expanded") === "true" && !b.closest("#fbar")) || from[0]; closePop(); back?.focus(); }
+  if (e.key.startsWith("Arrow") && pop.querySelector(".fp-grid") && !e.target.matches("input")) return gridKeys(e);
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     const os = [...pop.querySelectorAll(".opt:not([hidden])")], i = os.indexOf(document.activeElement);
     os[Math.max(0, Math.min(os.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))]?.focus(); e.preventDefault();
   }
   if (e.key === "Enter" && e.target.matches(".ps")) { pop.querySelector(".opt:not([hidden])")?.click(); e.preventDefault(); }
 });
+// left and right go to the next button, up and down to the nearest one in the row above or below
+function gridKeys(e) {
+  const bs = [...pop.querySelectorAll("button:not([disabled])")], at = document.activeElement, i = bs.indexOf(at); if (i < 0) return;
+  e.preventDefault();
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") return bs[i + (e.key === "ArrowRight" ? 1 : -1)]?.focus();
+  const mid = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = mid(at), down = e.key === "ArrowDown" ? 1 : -1;
+  bs.map(b => [b, ...mid(b)]).filter(([, , by]) => (by - y) * down > 8).sort((a, b) => Math.abs(a[2] - y) * 4 + Math.abs(a[1] - x) - Math.abs(b[2] - y) * 4 - Math.abs(b[1] - x))[0]?.[0].focus();
+}
 addEventListener("pointerdown", e => {
-  if (!pop.hidden && !pop.contains(e.target) && !e.target.closest(".tok,.narrow,.dk,.fp,[data-log],[data-fin],[data-bulkfin]")) closePop();
+  if (!pop.hidden && !pop.contains(e.target) && !e.target.closest(".tok,.narrow,.dk,.fp,.yrpick,[data-log],[data-fin],[data-bulkfin]")) closePop();
   if (!fpanelEl.hidden && !fpanelEl.contains(e.target) && !e.target.closest("#fbar,#pop,dialog,.toast")) closePanel();
 });
 $("#query").addEventListener("click", e => {
@@ -254,7 +283,7 @@ $("#query").addEventListener("click", e => {
 // ---------- when you finished a book (one, or several chosen) ----------
 let finIds = [], fin = null; // fin: { y, m, from }: the year and month picked so far, and the first year on the grid
 function openFinish(ids, anchor) {
-  closePop(); finIds = ids; popFor = "fin";
+  closePop(); finIds = ids; popFor = "finish";
   const bs = ids.map(id => library.get(id)).filter(Boolean), one = bs.length === 1 ? bs[0] : null;
   const cur = one ? (one.finishedDate || finishedOn(one) || "") : "", Yn = new Date().getFullYear();
   const y = /^\d{4}/.test(cur) ? +cur.slice(0, 4) : null;
@@ -507,7 +536,7 @@ stage.addEventListener("click", e => {
   const more = e.target.closest("[data-more]");
   if (more) { ui.open.push(more.dataset.more); keepUI(); return render(); }
   const fin = e.target.closest("[data-fin]");
-  if (fin) { const id = fin.closest("[data-book]").dataset.book; return popFor === "fin" && finIds[0] === id ? closePop() : openFinish([id], fin); }
+  if (fin) { const id = fin.closest("[data-book]").dataset.book; return popFor === "finish" && finIds[0] === id ? closePop() : openFinish([id], fin); }
   const so = e.target.closest("[data-sort]");
   if (so) { const k = so.dataset.sort, cur = sortOf(st); return setState(cur.key === k ? { o: k, od: cur.rev ? "" : "r" } : { o: k, od: "" }); }
   if (e.target.closest("[data-noopen],.case")) return;
@@ -527,6 +556,7 @@ stage.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.match
 const FMORE = Object.keys(FACETS).filter(k => !FACETS[k].bar && !FACETS[k].text);
 const pillText = (f, v) => label(f, v, library.all());
 const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
+const findWords = f => FACETS[f].find || `Find a ${FACETS[f].label.toLowerCase()}`;
 const ALLF = [...BAR, ...FMORE];
 function fbar() {
   const any = ALLF.some(f => f !== "s" && st[f]) || st.q, so = sortOf(st);
@@ -559,11 +589,11 @@ function fpanel() {
   if (fpanelEl.hidden) return;
   const body = fpanelEl.querySelector(".fpb"), top = body ? body.scrollTop : 0, focus = document.activeElement?.closest?.("#fpanel") ? document.activeElement.dataset.pk || document.activeElement.dataset.pq : null;
   const sec = f => {
-    const F = FACETS[f], { c, opts } = result.counts[f], on = vals(f, st[f]), many = opts.length > 12, open = panelUI.open.has(f), q = norm(panelUI.q[f] || "");
+    const F = FACETS[f], { c } = result.counts[f], on = vals(f, st[f]), opts = result.counts[f].opts.filter(([v]) => !F.part?.(v) || on.includes(v)), many = opts.length > 12, open = panelUI.open.has(f), q = norm(panelUI.q[f] || "");
     if (!opts.length && !st[f]) return "";
     const shown = opts.filter(([v, l], i) => on.includes(v) || (q ? norm(l + " " + v).includes(q) : open || i < 12));
     return `<section class="fsec"><h4>${esc(F.label)}${MULTI.has(f) ? `<small>pick any</small>` : ""}${st[f] && f !== "s" ? `<button type="button" class="lnk" data-fx="${f}">Clear</button>` : ""}</h4>
-      ${many ? `<input class="fpq" data-pq="${f}" value="${esc(panelUI.q[f] || "")}" placeholder="Find a ${esc(F.label.toLowerCase())}" aria-label="Find a ${esc(F.label.toLowerCase())}" autocomplete="off">` : ""}
+      ${many ? `<input class="fpq" data-pq="${f}" value="${esc(panelUI.q[f] || "")}" placeholder="${esc(findWords(f))}" aria-label="${esc(findWords(f))}" autocomplete="off">` : ""}
       <div class="fcs">${shown.map(([v, , lb]) => `<button type="button" class="fchip" data-pk="${f}:${esc(v)}" aria-pressed="${on.includes(v)}"${f === "c" ? ` style="--c:${clothOf(v)}"` : ""}>${f === "c" ? `<i aria-hidden="true"></i>` : ""}${esc(lb)}<small>${c[v]}</small></button>`).join("")}
       ${many && !q ? `<button type="button" class="fchip lnk" data-pmore="${f}">${open ? "Show fewer" : `Show all ${opts.length}`}</button>` : ""}</div></section>`;
   };
@@ -659,15 +689,25 @@ const Y = new Date().getFullYear(); // this year (the year panel)
 let yv = Y, skip = 0;
 const thumb = b => `<button type="button" class="th" data-open="${esc(b.id)}" style="${covers.paint(b)}" aria-label="Open ${esc(b.title)}">${covers.front(b)}</button>`;
 const yearPage = y => `wrapped.html?${askSample ? "sample&" : ""}year=${y}`, yearLink = y => `<span><span class="yown">${isSample ? `${esc(SITE.owner)}'s` : "Your"} </span>${y} in books</span> <small>Cards to save and share</small>`;
+// The panel and the Finished filter follow each other: a year or month picked in one shows in the other.
+let finSeen = null; // the filter the panel last followed (after that its arrows are free to look around)
+const yearOn = () => { const xs = vals("fin", st.fin); return xs.length === 1 && xs[0].startsWith(String(yv)) ? xs[0] : ""; }; // only this year, or one month of it, on the shelves
+const showFinished = v => setState({ fin: v, ...(v && !["read", "all"].includes(st.s) ? { s: "read" } : {}) });
 function yearPanel() {
+  if ((st.fin || "") !== finSeen) { finSeen = st.fin || ""; const v = vals("fin", st.fin).filter(x => x !== "none").pop(); if (v) yv = +v.slice(0, 4); }
   const all = library.all();
   const years = [...new Set([Y, ...finishYears(all)])].sort((a, b) => a - b);
   if (!years.includes(yv)) yv = Y;
   const at = years.indexOf(yv), yr = finishedIn(all, yv), done = yr.books;
   const pages = done.reduce((n, b) => n + (covers.pagesOf(b) || 0), 0), authors = new Set(done.map(b => b.author)).size;
-  const cols = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0].map(m => {
-    const here = m ? yr.months[m - 1].books : yr.unsure;
-    return `<div class="ymo${yv === Y && m === new Date().getMonth() + 1 ? " now" : ""}" title="${m ? MONTHS[m - 1] : "Month not set"}: ${here.length}"><b>${m ? MONTHS[m - 1][0] : "?"}</b>${here.map(b => `<button type="button" class="yslab" data-open="${esc(b.id)}" style="${covers.paint(b)};--h:${Math.max(6, Math.min(22, Math.round((covers.pagesOf(b) || 300) / 55)))}px" title="${esc(String(b.title).split(":")[0])}" aria-label="${esc(b.title)}, finished ${esc(fmtFinished(finishedOn(b)))}"></button>`).join("")}</div>`;
+  // the blocks fill the chart whatever you read: the longest book and the busiest month set the scale
+  const long = b => covers.pagesOf(b) || 300, parts = [...yr.months.map(m => m.books), yr.unsure], ROOMY = 128;
+  const scale = Math.min(42 / Math.max(1, ...done.map(long)), ROOMY / Math.max(1, ...parts.map(bs => bs.reduce((n, b) => n + long(b), 0))));
+  const least = Math.max(3, Math.min(12, ROOMY / Math.max(1, ...parts.map(bs => bs.length)) - 2)), on = vals("fin", st.fin), only = yearOn();
+  const goal = yv === Y ? +prefs.get("goal") || 0 : 0;
+  const cols = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, ...(yr.unsure.length ? [0] : [])].map(m => {
+    const here = m ? yr.months[m - 1].books : yr.unsure, v = `${yv}-${String(m).padStart(2, "0")}`, name = m ? `${MONTHS[m - 1]} ${yv}` : `${yv}, month not set`;
+    return `<button type="button" class="ymo${yv === Y && m === new Date().getMonth() + 1 ? " now" : ""}" data-ym="${v}" aria-pressed="${on.includes(v)}"${here.length || on.includes(v) ? "" : " disabled"} aria-label="${name}, ${here.length} book${here.length === 1 ? "" : "s"}" title="${esc([name, ...here.slice(0, 8).map(b => String(b.title).split(":")[0]), ...(here.length > 8 ? [`and ${here.length - 8} more`] : [])].join("\n"))}"><b>${m ? MONTHS[m - 1][0] : "?"}</b>${here.map(b => `<i class="yslab" style="${covers.paint(b)};--h:${Math.max(least, Math.round(long(b) * scale))}px"></i>`).join("")}${here.length ? `<small>${here.length}</small>` : ""}</button>`;
   }).join("");
   // where there's no room for this panel the link to the year cards sits under the sentence (phones: first in the row below it): this year's, or your latest
   const last = finishYears(all).pop();
@@ -675,21 +715,31 @@ function yearPanel() {
   const und = all.filter(b => b.status === "read" && !finishedOn(b)), nx = und.length ? und[skip % und.length] : null;
   const reading = all.filter(b => b.status === "reading");
   const next = all.filter(b => b.status === "to-read").sort((a, b) => (b.priority ? 1 : 0) - (a.priority ? 1 : 0) || (covers.pagesOf(a) || 1e5) - (covers.pagesOf(b) || 1e5));
-  $("#yside").innerHTML = `<div class="yrh"><button type="button" data-yv="${years[at - 1] ?? ""}" ${at > 0 ? "" : "disabled"} aria-label="Year before">‹</button><h2>${yv}</h2><button type="button" data-yv="${years[at + 1] ?? ""}" ${at < years.length - 1 ? "" : "disabled"} aria-label="Year after">›</button></div>
-    <p class="yrsum">${done.length ? `<b>${done.length} book${done.length > 1 ? "s" : ""}</b> finished, ${pages.toLocaleString("en-GB")} pages by ${authors} author${authors > 1 ? "s" : ""}. Each block is a book, thicker for longer ones.` : `Nothing finished in ${yv} has a date yet. Give your reads a year and they stack up here, month by month.`}</p>
-    <div class="ymonths" aria-label="Books finished in ${yv}, by month">${cols}</div>
+  $("#yside").innerHTML = `<div class="yrh"><button type="button" data-yv="${years[at - 1] ?? ""}" ${at > 0 ? "" : "disabled"} aria-label="Year before">‹</button><h2><button type="button" class="yrpick" data-f="fin" aria-haspopup="true" aria-expanded="${popFor === "fin"}" aria-label="${yv}: pick a year or month">${yv}</button></h2><button type="button" data-yv="${years[at + 1] ?? ""}" ${at < years.length - 1 ? "" : "disabled"} aria-label="Year after">›</button></div>
+    <p class="yrsum">${done.length ? `<b>${done.length} book${done.length > 1 ? "s" : ""}</b> finished, ${pages.toLocaleString("en-GB")} pages by ${authors} author${authors > 1 ? "s" : ""}.` : `Nothing finished in ${yv} has a date yet. Give your reads a year and they stack up here, month by month.`}</p>
+    ${goal ? `<div class="ygoal"><span role="img" aria-label="${done.length} of ${goal} books"><i style="width:${Math.min(100, Math.round(done.length / goal * 100))}%"></i></span><small>${done.length >= goal ? `Your goal of ${goal} is reached` : `${goal - done.length} to go to your goal of ${goal}`}</small></div>` : ""}
+    ${done.length ? `<div class="ymonths" role="group" aria-label="Books finished in ${yv}, by month" style="grid-template-columns:repeat(${yr.unsure.length ? 13 : 12},minmax(0,1fr))">${cols}</div>
+    <div class="yact">${only === String(yv) ? "" : `<button type="button" data-ym="${yv}">${only ? `All of ${yv}` : `Show ${done.length === 1 ? "this book" : `these ${done.length} books`}`}</button>`}${only ? `<button type="button" data-ym="">Show every year</button>` : "<small>or pick a month</small>"}</div>` : ""}
     ${done.length ? `<a class="yrgo" href="${yearPage(yv)}">${yearLink(yv)}</a>` : ""}
-    ${nx ? `<div class="blk hot"><h3>Date your reads<small>${und.length} without a year</small></h3><div class="ybt">${thumb(nx)}<div><b>${esc(String(nx.title).split(":")[0])}</b><span>${esc(nx.author)}</span></div></div>
+    ${nx ? `<div class="blk hot"><h3>Date your reads<button type="button" class="lnk" data-ym="none">See all ${und.length}</button></h3><div class="ybt">${thumb(nx)}<div><b>${esc(String(nx.title).split(":")[0])}</b><span>${esc(nx.author)}</span></div></div>
       <div class="qchips" role="group" aria-label="Finished in">${[0, 1, 2, 3].map(k => `<button type="button" data-qy="${Y - k}" data-for="${esc(nx.id)}">${Y - k}</button>`).join("")}<button type="button" data-earlier="${esc(nx.id)}">Earlier…</button><button type="button" class="lnk" data-skip>Skip</button></div></div>` : ""}
     ${reading.length ? `<div class="blk"><h3>Reading now<small>tap the cover to log a page</small></h3>${reading.map(b => { const P = covers.pagesOf(b), c = b.currentPage || 0; return `<div class="ybt"><button type="button" class="th" data-log="${esc(b.id)}" style="${covers.paint(b)}" aria-label="Log a page in ${esc(b.title)}">${covers.front(b)}</button><div><b>${esc(String(b.title).split(":")[0])}</b><span>${esc(b.author)}</span>${P ? `<div class="prog2"><i style="width:${Math.min(100, Math.round(c / P * 100))}%"></i></div><small style="color:var(--sage)">Page ${c} of ${P}</small>` : ""}</div></div>`; }).join("")}</div>` : ""}
     ${next.length ? `<div class="blk"><h3>Up next<small>${next.length}, shortest first</small></h3><div class="minis">${next.slice(0, 12).map(b => `<div class="ybt">${thumb(b)}<span>${esc(String(b.title).split(":")[0])}</span></div>`).join("")}</div></div>` : ""}`;
 }
 $("#yside").addEventListener("click", e => {
-  const t = e.target.closest("[data-yv],[data-skip],[data-qy],[data-earlier],[data-log],[data-open]"); if (!t) return;
-  if (t.dataset.yv != null) { if (t.dataset.yv) { yv = +t.dataset.yv; yearPanel(); } return; }
+  const t = e.target.closest("[data-yv],[data-ym],[data-f],[data-skip],[data-qy],[data-earlier],[data-log],[data-open]"); if (!t) return;
+  // the arrows look around; when this year is what's on the shelves, the shelves come along
+  if (t.dataset.yv != null) {
+    if (!t.dataset.yv) return;
+    const was = yearOn(), way = t.getAttribute("aria-label"); yv = +t.dataset.yv;
+    if (was) showFinished(finishedIn(library.all(), yv).books.length ? String(yv) : ""); else yearPanel();
+    return $(`#yside [aria-label="${way}"]:not([disabled])`)?.focus();
+  }
+  if (t.dataset.ym != null) { const v = t.dataset.ym; showFinished(v === st.fin ? "" : v); return ($(`#yside [data-ym="${v}"]`) || $("#yside .yact button"))?.focus({ preventScroll: true }); }
+  if (t.dataset.f) return popFor === t.dataset.f ? closePop() : openPop(t.dataset.f, t);
   if ("skip" in t.dataset) { skip++; return yearPanel(); }
   if (t.dataset.qy) { const r = library.act("finished", t.dataset.for, { date: t.dataset.qy }); sound.play("thud"); return toast(r.message, r.ok); }
-  if (t.dataset.earlier) return popFor === "fin" ? closePop() : openFinish([t.dataset.earlier], t);
+  if (t.dataset.earlier) return popFor === "finish" ? closePop() : openFinish([t.dataset.earlier], t);
   if (t.dataset.log) return logPop(library.get(t.dataset.log), t);
   if (t.dataset.open) openBook(t.dataset.open, anchorFor(t.dataset.open));
 });
