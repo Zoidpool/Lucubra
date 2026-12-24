@@ -1,28 +1,28 @@
 // App: loads the data, keeps the query in the address, and wires the sentence, the views and the tools together.
-import { createLibrary, today, STATUS, finishedOn, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=9f7ebb6a38";
-import { openLibrary, startOwnLibrary } from "./source.js?v=9f7ebb6a38";
-import { createPrefs } from "./prefs.js?v=9f7ebb6a38";
-import { SITE, siteLibrary } from "./site.js?v=9f7ebb6a38";
-import { createCatalogue, browserCache } from "./catalogue.js?v=9f7ebb6a38";
-import { createGaps } from "./gaps.js?v=9f7ebb6a38";
-import { createImporter } from "./importer.js?v=9f7ebb6a38";
-import { stacksInWorker } from "./stacks.js?v=9f7ebb6a38";
-import { entry as nameEntry } from "./name.js?v=9f7ebb6a38";
-import { makeTaste, pickWeighted } from "./taste.js?v=9f7ebb6a38";
-import { createCovers, clothOf } from "./covers.js?v=9f7ebb6a38";
-import { LISTS } from "./taste.js?v=9f7ebb6a38";
-import { createReader } from "./reader.js?v=9f7ebb6a38";
-import { sound } from "./sound.js?v=9f7ebb6a38";
-import { createTimer, clock } from "./timer.js?v=9f7ebb6a38";
-import { diary, acquire } from "./rooms.js?v=9f7ebb6a38";
-import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=9f7ebb6a38";
-import * as shelfArr from "./arrange.js?v=9f7ebb6a38";
-import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=9f7ebb6a38";
-import { createViews } from "./views.js?v=9f7ebb6a38";
-import { morph, snapshot } from "./flip.js?v=9f7ebb6a38";
-import { face } from "./shelf.js?v=9f7ebb6a38";
-import { startCursor } from "./cursor.js?v=9f7ebb6a38";
-import { createTriage } from "./triage.js?v=9f7ebb6a38";
+import { createLibrary, today, STATUS, ownFinish, hasRead, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=fbed199910";
+import { openLibrary, startOwnLibrary } from "./source.js?v=fbed199910";
+import { createPrefs } from "./prefs.js?v=fbed199910";
+import { SITE, siteLibrary } from "./site.js?v=fbed199910";
+import { createCatalogue, browserCache } from "./catalogue.js?v=fbed199910";
+import { createGaps } from "./gaps.js?v=fbed199910";
+import { createImporter } from "./importer.js?v=fbed199910";
+import { stacksInWorker } from "./stacks.js?v=fbed199910";
+import { entry as nameEntry } from "./name.js?v=fbed199910";
+import { makeTaste, pickWeighted } from "./taste.js?v=fbed199910";
+import { createCovers, clothOf } from "./covers.js?v=fbed199910";
+import { LISTS } from "./taste.js?v=fbed199910";
+import { createReader } from "./reader.js?v=fbed199910";
+import { sound } from "./sound.js?v=fbed199910";
+import { createTimer, clock } from "./timer.js?v=fbed199910";
+import { diary, acquire } from "./rooms.js?v=fbed199910";
+import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=fbed199910";
+import * as shelfArr from "./arrange.js?v=fbed199910";
+import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=fbed199910";
+import { createViews } from "./views.js?v=fbed199910";
+import { morph, snapshot } from "./flip.js?v=fbed199910";
+import { face } from "./shelf.js?v=fbed199910";
+import { startCursor } from "./cursor.js?v=fbed199910";
+import { createTriage } from "./triage.js?v=fbed199910";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -44,7 +44,7 @@ const library = createLibrary(books, store);
 // or to put a downloaded copy back (backup.js)
 const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDownload: () => downloadLibrary(), lastCopy: () => prefs.get("copied"), remember: src.remember, onDone: r => { sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added && !r.restored) setTimeout(() => toast(`Added ${r.added} book${r.added === 1 ? "" : "s"}. Fill in the gaps can look up their missing details.`, true), 2600); } });
 // the catalogue keeps finished lookups in this browser; a Google Books key, if you set one, lets it ask Google too
-const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=9f7ebb6a38", location.href).href });
+const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=fbed199910", location.href).href });
 const catalogue = createCatalogue({ cache: browserCache(), stacks, googleKey: prefs.get("google") || null });
 const gaps = createGaps({ library, catalogue, onChange: () => { if (sheetKind === "gaps") openSheet("gaps"); } });
 const covers = createCovers(meta, wiki);
@@ -58,7 +58,7 @@ const taste = b => tasteFor(b);
 const shelves = () => shelfArr.shelvesOf(library.all());
 let st = shelfArr.tidy(fromHash(location.hash), shelves());
 // a library with nothing read yet opens on every book: "books I've read" would be an empty page
-if (!location.hash && books.length && !books.some(b => b.status === "read")) { st = next(st, { s: "all" }, shelves()).st; history.replaceState(null, "", "#" + toHash(st)); }
+if (!location.hash && books.length && !books.some(hasRead)) { st = next(st, { s: "all" }, shelves()).st; history.replaceState(null, "", "#" + toHash(st)); }
 if (location.hash && "#" + toHash(st) !== location.hash) history.replaceState(null, "", "#" + toHash(st)); // the address shows what counts
 const ui = { size: 168, selecting: false, picked: [], open: [], marks: false, ...(prefs.get("ui") || {}) };
 const keepUI = () => prefs.set("ui", ui);
@@ -80,10 +80,14 @@ const toastEl = $("#toast");
 let toastT = 0;
 function toast(msg, ok = true) {
   if (!msg) return;
+  // an open book or sheet covers the rest of the page, so the message goes inside it, where Undo can be pressed
+  const over = [...document.querySelectorAll("dialog:modal")].pop() || document.body;
+  if (toastEl.parentNode !== over) over.append(toastEl);
   toastEl.innerHTML = `<span>${esc(msg)}</span>${ok && library.canUndo() ? `<button type="button" data-undo>Undo</button>` : ""}`;
   toastEl.className = "toast show" + (ok ? "" : " bad");
   clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("show"), 5200);
 }
+document.addEventListener("close", e => { if (e.target.contains(toastEl)) document.body.append(toastEl); }, true);
 toastEl.addEventListener("click", e => { if (e.target.closest("[data-undo]")) { toastEl.classList.remove("show"); if (library.undo()) setTimeout(() => toast("Undone.", false), 50); } });
 function banner(msg) { const b = $("#banner"); b.textContent = msg; b.hidden = false; }
 
@@ -285,7 +289,7 @@ let finIds = [], fin = null; // fin: { y, m, from }: the year and month picked s
 function openFinish(ids, anchor) {
   closePop(); finIds = ids; popFor = "finish";
   const bs = ids.map(id => library.get(id)).filter(Boolean), one = bs.length === 1 ? bs[0] : null;
-  const cur = one ? (one.finishedDate || finishedOn(one) || "") : "", Yn = new Date().getFullYear();
+  const cur = one ? (ownFinish(one) || "") : "", Yn = new Date().getFullYear();
   const y = /^\d{4}/.test(cur) ? +cur.slice(0, 4) : null;
   // pages of twelve years end on this year; open on the page holding the saved year
   fin = { y, m: cur.slice(5, 7) || "", from: Yn - 11 - 12 * Math.floor(Math.max(0, Yn - (y ?? Yn)) / 12), cur, one, clear: bs.some(b => b.finishedDate) };
@@ -703,7 +707,7 @@ function yearPanel() {
   const all = library.all();
   const years = [...new Set([Y, ...finishYears(all)])].sort((a, b) => a - b);
   if (!years.includes(yv)) yv = Y;
-  const at = years.indexOf(yv), yr = finishedIn(all, yv), done = yr.books;
+  const at = years.indexOf(yv), yr = finishedIn(all, yv), done = yr.books, titles = new Set(done.map(b => b.id)).size; // a book read twice this year is two reads, one title
   const pages = done.reduce((n, b) => n + (covers.pagesOf(b) || 0), 0), authors = new Set(done.map(b => b.author)).size;
   // the blocks fill the chart whatever you read: the longest book and the busiest month set the scale
   const long = b => covers.pagesOf(b) || 300, parts = [...yr.months.map(m => m.books), yr.unsure], ROOMY = 128;
@@ -714,14 +718,14 @@ function yearPanel() {
     const here = m ? yr.months[m - 1].books : yr.unsure, v = `${yv}-${String(m).padStart(2, "0")}`, name = m ? `${MONTHS[m - 1]} ${yv}` : `${yv}, month not set`;
     return `<button type="button" class="ymo${yv === Y && m === new Date().getMonth() + 1 ? " now" : ""}" data-ym="${v}" aria-pressed="${on.includes(v)}"${here.length || on.includes(v) ? "" : " disabled"} aria-label="${name}, ${here.length} book${here.length === 1 ? "" : "s"}" title="${esc([name, ...here.slice(0, 8).map(b => String(b.title).split(":")[0]), ...(here.length > 8 ? [`and ${here.length - 8} more`] : [])].join("\n"))}"><b>${m ? MONTHS[m - 1][0] : "?"}</b>${here.map(b => `<i class="yslab" style="${covers.paint(b)};--h:${Math.max(least, Math.round(long(b) * scale))}px"></i>`).join("")}${here.length ? `<small>${here.length}</small>` : ""}</button>`;
   }).join("");
-  const und = all.filter(b => b.status === "read" && !finishedOn(b)), nx = und.length ? und[skip % und.length] : null;
+  const und = all.filter(b => b.status === "read" && !ownFinish(b)), nx = und.length ? und[skip % und.length] : null;
   const reading = all.filter(b => b.status === "reading");
   const next = all.filter(b => b.status === "to-read").sort((a, b) => (b.priority ? 1 : 0) - (a.priority ? 1 : 0) || (covers.pagesOf(a) || 1e5) - (covers.pagesOf(b) || 1e5));
   $("#yside").innerHTML = `<button type="button" class="yx" data-yclose aria-label="Close">×</button><div class="yrh"><button type="button" data-yv="${years[at - 1] ?? ""}" ${at > 0 ? "" : "disabled"} aria-label="Year before">‹</button><h2><button type="button" class="yrpick" data-f="fin" aria-haspopup="true" aria-expanded="${popFor === "fin"}" aria-label="${yv}: pick a year or month">${yv}</button></h2><button type="button" data-yv="${years[at + 1] ?? ""}" ${at < years.length - 1 ? "" : "disabled"} aria-label="Year after">›</button></div>
     <p class="yrsum">${done.length ? `<b>${done.length} book${done.length > 1 ? "s" : ""}</b> finished${pages ? `, ${pages.toLocaleString("en-GB")} pages` : ""} by ${authors} author${authors > 1 ? "s" : ""}.` : `Nothing finished in ${yv} has a date yet. Give your reads a year and they stack up here, month by month.`}</p>
     ${goal ? `<div class="ygoal"><span role="img" aria-label="${done.length} of ${goal} books"><i style="width:${Math.min(100, Math.round(done.length / goal * 100))}%"></i></span><small>${done.length >= goal ? `Your goal of ${goal} is reached` : `${goal - done.length} to go to your goal of ${goal}`}</small></div>` : ""}
     ${done.length ? `<div class="ymonths" role="group" aria-label="Books finished in ${yv}, by month" style="grid-template-columns:repeat(${yr.unsure.length ? 13 : 12},minmax(0,1fr))">${cols}</div>
-    <div class="yact">${only === String(yv) ? "" : `<button type="button" data-ym="${yv}">${only ? `All of ${yv}` : `Show ${done.length === 1 ? "this book" : `these ${done.length} books`}`}</button>`}${only ? `<button type="button" data-ym="">Show every year</button>` : "<small>or pick a month</small>"}</div>` : ""}
+    <div class="yact">${only === String(yv) ? "" : `<button type="button" data-ym="${yv}">${only ? `All of ${yv}` : `Show ${titles === 1 ? "this book" : `these ${titles} books`}`}</button>`}${only ? `<button type="button" data-ym="">Show every year</button>` : "<small>or pick a month</small>"}</div>` : ""}
     ${done.length ? `<a class="yrgo" href="${yearPage(yv)}">${yearLink(yv)}</a>` : ""}
     ${nx ? `<div class="blk hot"><h3>Date your reads<button type="button" class="lnk" data-ym="none">See all ${und.length}</button></h3><div class="ybt">${thumb(nx)}<div><b>${esc(String(nx.title).split(":")[0])}</b><span>${esc(nx.author)}</span></div></div>
       <div class="qchips" role="group" aria-label="Finished in">${[0, 1, 2, 3].map(k => `<button type="button" data-qy="${Y - k}" data-for="${esc(nx.id)}">${Y - k}</button>`).join("")}<button type="button" data-earlier="${esc(nx.id)}">Earlier…</button><button type="button" class="lnk" data-skip>Skip</button></div></div>` : ""}

@@ -16,8 +16,8 @@
 //   fromHash(str) -> state, toHash(state) -> str     state is a plain object: { s, c, a, era, len, st, react, fv, nt, l, ser, fin, q, g, o, od, v, ax, cb, ar, cv }
 //   run(books, state, { covers, tasteFor }) -> { items, groups: [{ label, books }], counts: { facet: { c: { value: n }, opts } }, total, taste }
 // Everything is pure: same books, state and helpers, same answer. Nothing is kept between calls.
-import { finishedOn, fmtFinished, STATUS, COPIES, MONTHS } from "./library.js?v=9f7ebb6a38";
-import { LISTS } from "./taste.js?v=9f7ebb6a38";
+import { finishedOn, ownFinish, finishDates, hasRead, fmtFinished, STATUS, COPIES, MONTHS } from "./library.js?v=fbed199910";
+import { LISTS } from "./taste.js?v=fbed199910";
 
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const Y = new Date().getFullYear();
@@ -49,7 +49,8 @@ export const lenKey = p => !p ? "" : LENS.find(e => e.test(p))?.k || "";
 // where that is more than adding or removing one. part(v): a value inside another one (a month in its year). find: the search box's words.
 const opt = (v, phrase, label) => [v, phrase, label];
 // Finished: "2026", "2026-10", "2026-00" (that year, month not set) or "none" (read, with no date yet)
-const finDay = b => finishedOn(b) || "", finMonth = d => `${d.slice(0, 4)}-${+d.slice(5, 7) ? d.slice(5, 7) : "00"}`;
+const undated = b => b.status === "read" && !ownFinish(b), finMonth = d => `${d.slice(0, 4)}-${+d.slice(5, 7) ? d.slice(5, 7) : "00"}`;
+const finIs = (d, v) => v.length === 4 ? d.startsWith(v) : finMonth(d) === v;
 const finWhen = v => v.length === 4 ? v : v.endsWith("-00") ? `${v.slice(0, 4)}, month not set` : `${MONTHS[+v.slice(5, 7) - 1]} ${v.slice(0, 4)}`;
 const finOpt = v => v === "none" ? opt(v, "with no finish date yet", "No finish date yet") : !/^\d{4}(-(0\d|1[0-2]))?$/.test(v) ? opt(v, v, v)
   : opt(v, +v === Y ? "finished this year" : `finished in ${finWhen(v)}`, `Finished in ${finWhen(v)}`);
@@ -60,7 +61,7 @@ export const FACETS = {
       opt("to-read", "my up-next pile", STATUS["to-read"]), opt("down", "books I've put down for now", "Put down for now"), opt("recommended", "my wishlist", STATUS.recommended), opt("pile", "anything I could read next", "Up next and wishlist"),
       opt("fav", "my favourites", "Favourites"), opt("unrated", "reads waiting for stars", "Waiting for stars"), opt("dismissed", "books I set aside", STATUS.dismissed)],
     test: (b, v) => v === "all" ? b.status !== "dismissed" : v === "pile" ? b.status === "to-read" || b.status === "recommended" : v === "fav" ? !!b.favorite
-      : v === "unrated" ? b.status === "read" && !b.rating : v === "down" ? b.status === "to-read" && !!b.putDown : b.status === v,
+      : v === "unrated" ? b.status === "read" && !b.rating : v === "down" ? b.status === "to-read" && !!b.putDown : v === "read" ? hasRead(b) : b.status === v, // a book you're reading again is still one you've read
   },
   c: { label: "Shelf", any: "on every shelf", anyLabel: "Every shelf", bar: true, section: "books", multi: true, search: true,
     of: b => [b.category || "Other"], options: bs => uniq(bs.map(b => b.category || "Other")).map(c => opt(c, `on the ${c} shelf`, c)), test: (b, v) => (b.category || "Other") === v,
@@ -72,12 +73,13 @@ export const FACETS = {
       opt("3.5", "rated 3.5 or more", "3.5 stars or more"), opt("3", "rated three or less", "Three or less"), opt("0", "not yet rated", "No stars yet")],
     test: (b, v) => v === "0" ? !b.rating : v === "3" ? b.rating > 0 && b.rating <= 3 : (b.rating || 0) >= +v },
   fin: { label: "Finished", any: "finished any time", bar: true, section: "reading", multi: true, find: "Find a year", name: finOpt, part: v => /^\d{4}-/.test(v),
-    of: b => { const d = finDay(b); return d ? [d.slice(0, 4), finMonth(d)] : b.status === "read" ? ["none"] : []; },
+    // a book read more than once is found in every year and month you finished it
+    of: b => { const ds = finishDates(b), own = ds.length < 2 ? ds.flatMap(d => [d.slice(0, 4), finMonth(d)]) : [...new Set(ds.flatMap(d => [d.slice(0, 4), finMonth(d)]))]; if (undated(b)) own.push("none"); return own; },
     // the years first (newest first), then "no date yet", then the months
     options: bs => { const ys = new Set(), ms = new Set(); let none = false;
-      for (const b of bs) { const d = finDay(b); if (d) { ys.add(d.slice(0, 4)); ms.add(finMonth(d)); } else if (b.status === "read") none = true; }
+      for (const b of bs) { for (const d of finishDates(b)) { ys.add(d.slice(0, 4)); ms.add(finMonth(d)); } if (undated(b)) none = true; }
       return [...[...ys].sort().reverse(), ...(none ? ["none"] : []), ...[...ms].sort().reverse()].map(finOpt); },
-    test: (b, v) => { const d = finDay(b); return v === "none" ? !d && b.status === "read" : !!d && (v.length === 4 ? d.startsWith(v) : finMonth(d) === v); },
+    test: (b, v) => v === "none" ? undated(b) : finishDates(b).some(d => finIs(d, v)),
     // a month narrows its year, the year takes its months back in
     pick: (xs, v) => xs.includes(v) ? xs.filter(x => x !== v) : v === "none" ? [...xs, v] : [...xs.filter(x => v.length === 4 ? !x.startsWith(v + "-") : x !== v.slice(0, 4)), v],
     many: vs => { const ds = vs.filter(v => v !== "none"); return or([...(ds.length ? [`finished in ${or(ds.map(finWhen))}`] : []), ...(vs.includes("none") ? ["with no finish date yet"] : [])]); } },
@@ -138,7 +140,7 @@ export const GROUPS = {
   series: ["grouped by series", b => b.series || "Standalones"],
   decade: ["grouped by when they were written", (b, x) => { const y = x.year(b); return y == null ? "Undated" : y < 1500 ? "Before 1500" : y < 1800 ? "1500 to 1799" : y < 1900 ? "The 1800s" : `The ${Math.floor(y / 10) * 10}s`; }],
   stars: ["grouped by stars", b => b.rating ? `${+(+b.rating).toFixed(2)} star${b.rating > 1 ? "s" : ""}` : "No stars yet"],
-  finished: ["grouped by when I finished them", b => fmtFinished(finishedOn(b), "month") || "No finish date yet"],
+  finished: ["grouped by when I finished them", (b, x) => fmtFinished(x.fin(b), "month") || "No finish date yet"],
   size: ["grouped by size", (b, x) => SIZE.find(([, , t]) => t(x.pages(b)))[0]],
   none: ["in one long run", () => ""],
 };
@@ -152,7 +154,7 @@ const STO = ["reading", "to-read", "read", "recommended", "dismissed"];
 // [phrase, compare(a, b, ctx), phrase when reversed (od=r), has(book, ctx)]: books without the value stay at the end either way
 export const SORTS = {
   smart: ["best match for me first", (a, b, x) => x.taste(b).score - x.taste(a).score || byTitle(a, b), "weakest match first"],
-  finished: ["newest finished first", (a, b) => by(finishedOn, true)(a, b) || byTitle(a, b), "oldest finished first", b => !!finishedOn(b)],
+  finished: ["newest finished first", (a, b, x) => by(x.fin, true)(a, b) || byTitle(a, b), "oldest finished first", (b, x) => !!x.fin(b)],
   rating: ["highest rated first", (a, b) => (b.rating || 0) - (a.rating || 0) || byTitle(a, b), "lowest rated first", b => !!b.rating],
   old: ["oldest written first", (a, b, x) => x.year(a) - x.year(b) || byTitle(a, b), "newest written first", (b, x) => x.year(b) != null],
   long: ["longest first", (a, b, x) => x.pages(b) - x.pages(a) || byTitle(a, b), "shortest first", (b, x) => !!x.pages(b)],
@@ -192,19 +194,21 @@ export function toHash(st) {
 }
 
 // What tests, groups and sorts need to know beyond a book's own fields. Taste is computed once per book per context.
-export function context(books, { covers, tasteFor, colours } = {}) {
-  const seen = new Map();
+// fin: the finish date a book stands under: its latest, or the latest that fits the years and months asked for.
+export function context(books, { covers, tasteFor, colours, fin } = {}) {
+  const seen = new Map(), asked = vals("fin", fin).filter(v => v !== "none");
   return {
+    fin: b => (asked.length && b.reads && finishDates(b).filter(d => asked.some(v => finIs(d, v))).sort().pop()) || finishedOn(b),
     year: b => covers ? covers.yearOf(b) : b.year ?? null,
     pages: b => covers ? covers.pagesOf(b) : b.pages || null,
     rank: b => covers?.codes ? covers.codes.rank(b, colours) : 0,
     taste: b => { if (!tasteFor) return { score: 0 }; if (!seen.has(b.id)) seen.set(b.id, tasteFor(b)); return seen.get(b.id); },
-    started: new Set(books.filter(b => b.series && (b.status === "read" || b.status === "reading")).map(b => b.series)),
+    started: new Set(books.filter(b => b.series && (hasRead(b) || b.status === "reading")).map(b => b.series)),
   };
 }
 
 export function run(books, st, helpers = {}) {
-  const ctx = context(books, { ...helpers, colours: st.cb });
+  const ctx = context(books, { ...helpers, colours: st.cb, fin: st.fin });
   const active = Object.keys(FACETS).filter(k => st[k] != null && st[k] !== "");
   // facet counts: each facet counted against all the *other* filters, so you can see what a change would give.
   // One pass sorts the books out: `hits` pass every filter; base[k] also has those that only filter k turns away.
@@ -230,11 +234,11 @@ export function run(books, st, helpers = {}) {
   const gk = (GROUPS[st.g] || GROUPS.none)[1], m = new Map();
   for (const b of items) { const k = gk(b, ctx); if (!m.has(k)) m.set(k, []); m.get(k).push(b); }
   const groups = [...m].map(([label, bs]) => ({ label, books: bs }));
-  if (st.g === "finished") groups.sort((a, b) => (finishedOn(b.books[0]) || "").localeCompare(finishedOn(a.books[0]) || ""));
+  if (st.g === "finished") groups.sort((a, b) => (ctx.fin(b.books[0]) || "").localeCompare(ctx.fin(a.books[0]) || ""));
   else if (st.g === "decade") groups.sort((a, b) => (ctx.year(a.books[0]) ?? 1e4) - (ctx.year(b.books[0]) ?? 1e4));
   else if (st.g === "size") groups.sort((a, b) => SIZE.find(x => x[0] === a.label)[1] - SIZE.find(x => x[0] === b.label)[1]);
   else if (st.g === "stars") groups.sort((a, b) => (parseFloat(b.label) || 0) - (parseFloat(a.label) || 0));
   else if (st.g === "series") groups.sort((a, b) => (a.label === "Standalones") - (b.label === "Standalones") || b.books.length - a.books.length);
   else if (st.g !== "none") groups.sort((a, b) => b.books.length - a.books.length || a.label.localeCompare(b.label));
-  return { items, groups, counts, total: items.length, taste: ctx.taste };
+  return { items, groups, counts, total: items.length, taste: ctx.taste, fin: ctx.fin };
 }

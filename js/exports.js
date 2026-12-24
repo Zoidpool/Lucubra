@@ -1,7 +1,7 @@
 // Import reader: reads a library export from any site into books the library can take (library.act("import")).
 // Interface: readExport(text) -> { site, books, problems }
 //   site: "Goodreads" | "StoryGraph" | "LibraryThing" | "Libib" | "a spreadsheet" (any file with a title and an author column)
-//   books: plain books (title, author, status, rating, finishedDate, startedDate, series, seriesIndex, isbns, pages, year,
+//   books: plain books (title, author, status, rating, finishedDate, startedDate, reads (earlier reads, library.js), series, seriesIndex, isbns, pages, year,
 //          publisher, category, thoughts, note, goodreadsId, from), ready for library.act("import", null, { books }).
 //   problems: [{ row, why }] rows (the header is row 1) that couldn't be read (no title or author), so the page can say so.
 // Also: dateOf(text) -> "yyyy-mm-dd" | "yyyy-mm" | "yyyy" | null   a date as the sites write it, made tidy
@@ -42,6 +42,7 @@ export function parseCSV(text) {
 }
 
 const say = v => String(v ?? "").trim();
+const RANGE = /\s*[-–]\s*(?=\d{4}|\d{1,2}[/.]\d{1,2}[/.]\d{4})/; // "2023/01/05-2023/01/12"
 
 // "2026/10/12", "2026-10-12", "2026-10", "2026", "12/10/2026" (day first, as in most of the world, unless the first part is over 12)
 export function dateOf(v) {
@@ -77,6 +78,10 @@ const PROFILES = [
   { site: "Libib", test: h => h.has("ean_isbn13") || (h.has("creators") && h.has("item_type")) },
 ];
 const SPREADSHEET = { site: "a spreadsheet" };
+
+// StoryGraph's "Dates Read": every read it has dates for, "2019/05/01-2019/06/02, 2024/03/01-2024/03/20", oldest first
+const readsIn = v => say(v).split(/\s*[,;]\s*/).filter(Boolean).map(p => { const [a, z] = p.split(RANGE); return z ? { started: dateOf(a), finished: dateOf(z) } : { finished: dateOf(a) }; })
+  .filter(r => r.finished).map(r => (r.started ? r : { finished: r.finished })).sort((a, b) => a.finished.localeCompare(b.finished));
 
 // the usual names for each fact, in order: the first of them that has a value in a row wins
 const COLS = {
@@ -138,7 +143,7 @@ export function readExport(text) {
     const col = name => { const j = names.indexOf(name); return j < 0 ? "" : say(r[j]); };
     const { title, series, seriesIndex } = seriesOf(get("title")), author = nameOf(get("author"), P.lastFirst).replace(/\s+/g, " ");
     if (!title || !author) return problems.push({ row: i + 2, why: "no title or author" });
-    const finished = date(get("finished")), statusWord = get("status");
+    const listed = readsIn(col("dates read")), finished = date(get("finished")) || listed.at(-1)?.finished || null, statusWord = get("status");
     const status = P.status ? P.status(statusWord) : statusOf(statusWord, !!finished);
     const tag = get("tags").split(/[,;]/).map(s => s.trim())
       .find(s => s && !NOT_A_SHELF.test(s) && !SET_ASIDE.test(s) && s.toLowerCase() !== statusWord.toLowerCase());
@@ -157,6 +162,13 @@ export function readExport(text) {
       ...(review ? { thoughts: review } : {}), ...(note ? { note } : {}),
       ...(P.extra ? P.extra(col) : {}),
     };
+    // reads before the latest; on a book you're reading, or mean to read, again they are all earlier ones
+    const last = listed.findLast(r => r.finished === finished) || (finished ? { finished } : null), before = listed.filter(r => r !== last);
+    if (status === "read") {
+      if (last?.started) b.startedDate = last.started;
+      const more = Math.min(parseInt(col("read count"), 10) || 0, 100) - before.length - 1; // read more often than the file has dates for
+      if (before.length || more > 0) b.reads = [...Array.from({ length: Math.max(0, more) }, () => ({})), ...before];
+    } else if ((status === "reading" || status === "to-read") && last) b.reads = [...before, last];
     const copies = copiesOf(get("owned"), get("format"), P.site === "LibraryThing");
     if (copies) b.copies = copies;
     b.from = Object.fromEntries(["title", "author", "series", "seriesIndex", "isbns", "pages", "year", "publisher"].filter(k => b[k] != null).map(k => [k, "import"]));

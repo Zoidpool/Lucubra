@@ -1,6 +1,8 @@
 // Taste: why a book suits this reader.
 // Interface: makeTaste(books) -> (book) => { score, why }   (pure; rebuild after the shelves change)
 
+import { hasRead } from "./library.js?v=fbed199910";
+
 export const LISTS = {
   "Modern Library 100": "Modern Library 100", "BBC Big Read": "BBC Big Read", "Le Monde 100": "Le Monde 100",
   "Hugo Award": "Hugo winner", "Nebula Award": "Nebula winner", "CWA Top 100 Crime": "CWA Top 100",
@@ -9,7 +11,7 @@ export const LISTS = {
 };
 
 export function makeTaste(books) {
-  const read = books.filter(b => b.status === "read");
+  const read = books.filter(hasRead);
   const reading = books.filter(b => b.status === "reading");
   const weight = b => b.reaction === "loved" ? 2 : b.reaction === "not-for-me" ? -1 : b.rating ? (b.rating - 2.5) / 1.2 : 1;
   const A = {}, An = {}, C = {}, Cn = {}, Ser = {}, SerMax = {}, top = {}, inR = {};
@@ -31,7 +33,7 @@ export function makeTaste(books) {
       s += next ? 28 : 12;
       why = next ? `The next ${b.series} book. You've read ${Ser[b.series]} so far.` : `You've read ${Ser[b.series]} of the ${b.series} books.`;
     }
-    if (!why && top[b.author]) { s += 22; why = `By ${b.author}, who wrote “${top[b.author]}”, one of your top-rated books.`; }
+    if (!why && top[b.author] && top[b.author] !== b.title) { s += 22; why = `By ${b.author}, who wrote “${top[b.author]}”, one of your top-rated books.`; }
     if (!why && (A[b.author] || 0) > 0) { s += 13; why = `You've read ${An[b.author]} by ${b.author}.`; }
     s += 20 * Math.max(0, C[b.category] || 0) / maxC;
     if (!why && (C[b.category] || 0) > 0) why = `${b.category}: you've finished ${Cn[b.category]} from this shelf.`;

@@ -3,14 +3,14 @@
 //   result comes from query.run(); ui holds per-view settings (cover size, selection, expanded groups).
 //   highlight(ids) dims every other book on the stage (the key uses it); null clears it.
 //   Hovering or focusing a book on the shelf or the timeline shows a card with what its spine can't fit.
-import { createShelf } from "./shelf.js?v=9f7ebb6a38";
-import { STATUS, finishedOn, fmtFinished, ownedLine } from "./library.js?v=9f7ebb6a38";
-import { createRoomViews } from "./roomviews.js?v=9f7ebb6a38";
-import { clothOf } from "./covers.js?v=9f7ebb6a38";
-import { sortOf } from "./query.js?v=9f7ebb6a38";
-import { estimate } from "./defer.js?v=9f7ebb6a38";
-import { layoutOf } from "./state.js?v=9f7ebb6a38";
-import { view as starView, input as starInput } from "./stars.js?v=9f7ebb6a38";
+import { createShelf } from "./shelf.js?v=fbed199910";
+import { STATUS, ownFinish, fmtFinished, ownedLine } from "./library.js?v=fbed199910";
+import { createRoomViews } from "./roomviews.js?v=fbed199910";
+import { clothOf } from "./covers.js?v=fbed199910";
+import { sortOf } from "./query.js?v=fbed199910";
+import { estimate } from "./defer.js?v=fbed199910";
+import { layoutOf } from "./state.js?v=fbed199910";
+import { view as starView, input as starInput } from "./stars.js?v=fbed199910";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
@@ -92,7 +92,7 @@ export function createViews({ covers, onOpen }) {
     const col = (k, l, cls = "") => { const on = so.key === k; return `<button type="button" class="ih ${cls}${on ? " on" : ""}" data-sort="${k}" aria-sort="${on ? (so.rev ? "descending" : "ascending") : "none"}" title="Sort by ${l.toLowerCase()}">${l}<i aria-hidden="true" class="${on && so.rev ? "up" : ""}"></i></button>`; };
     const headRow = `<div class="ihead${sel ? " sel" : ""}" role="group" aria-label="Sort the list">${sel ? "<span></span>" : ""}${col("title", "Title")}${col("author", "Author", "au")}${col("old", "Year", "yr")}${col("long", "Pages", "pp")}${col("rating", "Stars", "rs")}<span class="ss">${col("status", "Status")}${col("finished", "Finished")}</span></div>`;
     el.innerHTML = headRow + r.groups.map(g => `<section class="igroup">${head(g, g.books.length)}<div class="rows" role="list">${capped(g, ui).map(b => {
-      const rateable = b.status === "read" || b.status === "reading", f = finishedOn(b);
+      const rateable = b.status === "read" || b.status === "reading", f = ownFinish(b);
       return `<div class="irow${pick.has(b.id) ? " picked" : ""}" role="listitem" tabindex="0" data-book="${esc(b.id)}" data-cue="${sel ? "Select" : "Open"}" style="${covers.paint(b)}">
         ${sel ? `<span class="tk" aria-hidden="true"></span>` : ""}
         <span class="ti"><b title="${esc(b.title)}">${esc(b.title)}</b><small><i class="tsw"></i>${esc(b.category || "Other")}${b.series ? `, ${esc(b.series)}${b.seriesIndex ? " " + esc(b.seriesIndex) : ""}` : ""}${b.favorite ? `, <span class="tfav">favourite</span>` : ""}${ownedLine(b) ? `, <span class="town">own: ${esc(ownedLine(b))}</span>` : ""}</small></span>
@@ -120,7 +120,7 @@ export function createViews({ covers, onOpen }) {
   // ---------- timeline ----------
   function timeView(el, r, st, ui) {
     const fin = st.ax === "finished";
-    const when = b => fin ? (finishedOn(b) ? new Date(finishedOn(b)).getTime() : null) : covers.yearOf(b);
+    const when = b => { if (!fin) return covers.yearOf(b); const d = r.fin(b); return d ? new Date(d).getTime() : null; };
     const bs = r.items.filter(b => when(b) != null).sort((a, b) => when(a) - when(b));
     let X, ticks = [], eras = [];
     if (fin && bs.length) {
@@ -143,7 +143,7 @@ export function createViews({ covers, onOpen }) {
     el.innerHTML = bs.length ? `<div class="river" tabindex="0" aria-label="Timeline, scroll sideways"><div class="rv" style="width:${W}px">
       ${eras.map(([a, b, l], i) => `<div class="era${i % 2 ? " alt" : ""}" style="left:${X(a)}px;width:${Math.max(0, X(b) - X(a))}px"><span title="${esc(l)}">${esc(l)}</span></div>`).join("")}
       ${ticks.map(([t, l]) => `<div class="tick" style="left:${X(t)}px"><span>${esc(l)}</span></div>`).join("")}
-      ${placed.map(({ b, x, w }) => `<button type="button" class="tspine s-${b.status} ${covers.codes.era(b) ? "e-" + covers.codes.era(b) : ""}" data-book="${esc(b.id)}" style="left:${x}px;${covers.paint(b)};width:${w}px;height:${Math.round(covers.dims(b).h * 0.9)}px" aria-label="${esc(b.title)}, ${esc(fin ? finishedOn(b) : yr(covers.yearOf(b)))}"><span>${esc(String(b.title).split(":")[0])}</span>${covers.codes.marks(b)}</button>`).join("")}
+      ${placed.map(({ b, x, w }) => `<button type="button" class="tspine s-${b.status} ${covers.codes.era(b) ? "e-" + covers.codes.era(b) : ""}" data-book="${esc(b.id)}" style="left:${x}px;${covers.paint(b)};width:${w}px;height:${Math.round(covers.dims(b).h * 0.9)}px" aria-label="${esc(b.title)}, ${esc(fin ? r.fin(b) : yr(covers.yearOf(b)))}"><span>${esc(String(b.title).split(":")[0])}</span>${covers.codes.marks(b)}</button>`).join("")}
     </div></div>${r.items.length > bs.length ? `<p class="hint">${r.items.length - bs.length} of these books have no ${fin ? "finish date" : "year"} and aren't on the timeline.</p>` : ""}`
       : `<p class="empty">None of these books has a ${fin ? "finish date" : "year written"} yet.</p>`;
     const river = el.querySelector(".river"); if (!river) return;

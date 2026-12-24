@@ -6,8 +6,8 @@
 //   for source.remember; saved: when it was downloaded (or null); left: entries left out for having no title or author.
 // The file may have been edited, or come from someone else, so every field the pages draw is checked here. A value of the
 // wrong kind is dropped and the rest of the book is kept.
-import { join } from "./records.js?v=9f7ebb6a38";
-import { STATUS, COPIES, FIN_RE } from "./library.js?v=9f7ebb6a38";
+import { join } from "./records.js?v=fbed199910";
+import { STATUS, COPIES, FIN_RE } from "./library.js?v=fbed199910";
 
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const num = v => typeof v === "number" && Number.isFinite(v);
@@ -36,7 +36,7 @@ const KEEP = {
   progressLog: log, putDown,
   sessions: v => some(v, x => isObj(x) && day(x.date) && num(x.minutes) && num(x.from) && num(x.to)),
   quotes: v => some(v, x => isObj(x) && str(x.text) && (x.page == null || num(x.page) || /^[\w .,–-]{1,20}$/.test(x.page))),
-  reads: v => some(v, x => isObj(x) && (x.finished == null || day(x.finished))),
+  reads: v => some(v, isObj)?.map(r => tidy(r, { started: KEEP.startedDate, finished: KEEP.finishedDate, stopped: KEEP.finishedDate, rating: KEEP.rating, reaction: KEEP.reaction, thoughts: KEEP.thoughts, page: KEEP.currentPage, log })),
   beforeStart: v => (isObj(v) ? tidy(v, { status, startedDate: KEEP.startedDate, currentPage: KEEP.currentPage, progressLog: log, putDown, priority: KEEP.priority, priorityOrder: KEEP.priorityOrder }) : undefined),
   cloth: v => each(v, x => str(x) && /^#[0-9a-f]{3,8}$/i.test(x)),
   coverData: v => each(v, x => str(x) && /^data:image\/(jpeg|png|webp|gif);base64,[\w+/=]+$/.test(x)),

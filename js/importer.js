@@ -6,10 +6,10 @@
 //   lastCopy() is the day a copy was last downloaded; onDownload() saves a copy of the library as it is now; remember(records, { over }) is source.js's.
 //   render draws the sheet into el; the file is read in this browser (exports.js) and never sent anywhere.
 //   Importing is one library.act("import"), so one Undo takes it all back. onDone(result) runs after an import.
-import { readExport } from "./exports.js?v=9f7ebb6a38";
-import { readBackup } from "./backup.js?v=9f7ebb6a38";
-import { STATUS, fmtFinished, dayDiff, today } from "./library.js?v=9f7ebb6a38";
-import { STARTERS, starterBooks } from "./starters.js?v=9f7ebb6a38";
+import { readExport } from "./exports.js?v=fbed199910";
+import { readBackup } from "./backup.js?v=fbed199910";
+import { STATUS, fmtFinished, dayDiff, today } from "./library.js?v=fbed199910";
+import { STARTERS, starterBooks } from "./starters.js?v=fbed199910";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const n0 = n => n.toLocaleString("en-GB");
@@ -23,7 +23,7 @@ export function createImporter({ library, toast, onDone, onDownload = null, reme
   function render(el) {
     const dry = read && read.books.length ? library.act("import", null, { books: read.books, dry: true }) : null;
     const gapsList = dry?.gaps || [], go = (dry?.added || 0) + (fill ? gapsList.length : 0);
-    const gapText = g => [g.finishedDate ? `finished ${fmtFinished(g.finishedDate)}` : "", g.rating ? `${g.rating} star${g.rating > 1 ? "s" : ""}` : ""].filter(Boolean).join(", ");
+    const gapText = g => [g.finishedDate ? `finished ${fmtFinished(g.finishedDate)}` : "", g.rating ? `${g.rating} star${g.rating > 1 ? "s" : ""}` : "", g.reads ? `${g.reads.length} more read${g.reads.length > 1 ? "s" : ""}: ${g.reads.map(r => fmtFinished(r.finished, "plain")).join(", ")}` : ""].filter(Boolean).join(", ");
     const counts = dry?.ok ? Object.entries(dry.books.reduce((m, b) => ((m[b.status] = (m[b.status] || 0) + 1), m), {})) : [];
     const shelves = dry?.ok ? [...new Set(dry.books.map(b => b.category))] : [];
     el.innerHTML = `<div class="im-head"><h2>Bring your library</h2>

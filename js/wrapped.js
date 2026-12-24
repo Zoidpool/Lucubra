@@ -5,9 +5,9 @@
 // Every card fits a 9:16 frame however much you read: past what fits, rows close up, and the rest is counted ("+4", "and 6 more").
 // Big figures carry data-count="<number>", so a video can count them up.
 // Covers are lettered cloth only, so a card can be shared anywhere.
-import { clothOf } from "./covers.js?v=9f7ebb6a38";
-import { finishedOn, finishedIn, MONTHS } from "./library.js?v=9f7ebb6a38";
-import { entry as nameEntry } from "./name.js?v=9f7ebb6a38";
+import { clothOf } from "./covers.js?v=fbed199910";
+import { finishedOn, finishedIn, settled, MONTHS } from "./library.js?v=fbed199910";
+import { entry as nameEntry } from "./name.js?v=fbed199910";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const short = t => String(t ?? "").split(/\s*[:(]\s*|\s+-\s+/)[0];
@@ -21,6 +21,7 @@ const CM_PER_PAGE = 0.0067; // a 300-page paperback is about 2 cm thick
 const lastTouched = b => [b.startedDate, ...(b.progressLog || []).map(p => p.date)].filter(Boolean).sort().pop() || "";
 
 export function yearIn(books, year) {
+  books = books.map(settled);
   // which books count, and when, is the library's rule (finishedIn), so this year matches the year panel and the diary
   const fin = finishedIn(books, year).books
     .map(b => ({ ...b, done: finishedOn(b), pages: +b.pages || 0, rating: b.rating == null ? null : +b.rating, idx: b.seriesIndex == null ? null : +b.seriesIndex }));
