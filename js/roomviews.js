@@ -8,10 +8,10 @@
 //            for the letters, years... of the sort, and buttons, arrow keys or a swipe to flip through them
 // Every book element carries data-book, so the key's highlighting, the hover card and opening a book work as elsewhere.
 // rerender() asks for the same view again (used when a drawer opens). Where things go: roomlayout.js.
-import { STATUS, finishedOn, fmtFinished, ownedLine, ownedSay, ownKind } from "./library.js?v=8b8be10342";
-import { estimate } from "./defer.js?v=8b8be10342";
-import { sortOf } from "./query.js?v=8b8be10342";
-import { splitTitle, piles, inverted, guides, wrap, treemap, scatter, figure, labels, random } from "./roomlayout.js?v=8b8be10342";
+import { STATUS, finishedOn, fmtFinished, ownedLine, ownedSay, ownKind } from "./library.js?v=0f378cb74b";
+import { estimate } from "./defer.js?v=0f378cb74b";
+import { sortOf } from "./query.js?v=0f378cb74b";
+import { splitTitle, piles, inverted, guides, wrap, treemap, scatter, figure, labels, random } from "./roomlayout.js?v=0f378cb74b";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };

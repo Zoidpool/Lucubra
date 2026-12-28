@@ -3,15 +3,15 @@
 //   result comes from query.run(); ui holds per-view settings (cover size, selection, expanded groups).
 //   highlight(ids) dims every other book on the stage (the key uses it); null clears it.
 //   Hovering or focusing a book on the shelf or the timeline shows a card with what its spine can't fit.
-import { createShelf } from "./shelf.js?v=8b8be10342";
-import { STATUS, ownFinish, fmtFinished, ownedLine, ownedSay } from "./library.js?v=8b8be10342";
-import { whose } from "./profile.js?v=8b8be10342";
-import { createRoomViews } from "./roomviews.js?v=8b8be10342";
-import { clothOf } from "./covers.js?v=8b8be10342";
-import { sortOf } from "./query.js?v=8b8be10342";
-import { estimate } from "./defer.js?v=8b8be10342";
-import { layoutOf } from "./state.js?v=8b8be10342";
-import { view as starView, input as starInput } from "./stars.js?v=8b8be10342";
+import { createShelf } from "./shelf.js?v=0f378cb74b";
+import { STATUS, ownFinish, fmtFinished, ownedLine, ownedSay } from "./library.js?v=0f378cb74b";
+import { whose } from "./profile.js?v=0f378cb74b";
+import { createRoomViews } from "./roomviews.js?v=0f378cb74b";
+import { clothOf } from "./covers.js?v=0f378cb74b";
+import { sortOf } from "./query.js?v=0f378cb74b";
+import { estimate } from "./defer.js?v=0f378cb74b";
+import { layoutOf } from "./state.js?v=0f378cb74b";
+import { view as starView, input as starInput } from "./stars.js?v=0f378cb74b";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));

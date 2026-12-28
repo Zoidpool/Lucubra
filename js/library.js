@@ -11,8 +11,8 @@
 //    files, or this browser's storage); memoryStore below is for tests.
 //  - facts you change with "edit" are marked as yours (book.from[field] = "you"); "fill" sets facts found by the catalogue.
 
-import { FACTS } from "./records.js?v=8b8be10342";
-import { createIndex } from "./identity.js?v=8b8be10342";
+import { FACTS } from "./records.js?v=0f378cb74b";
+import { createIndex } from "./identity.js?v=0f378cb74b";
 
 // dropped: started, and not going to be finished (book.dropped: { date, page }, whatever is known). A book you mean to go back to is put down
 // (to-read, book.putDown). dismissed: a suggestion you turned down without starting it.

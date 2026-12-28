@@ -73,7 +73,7 @@ export function createStacks({ load, isbns = null }) {
 const getStacks = url => fetch(url).then(r => (r.ok ? r.json() : { authors: [], series: [], books: [] }));
 export const pageStacks = (url, isbns) => createStacks({ load: () => getStacks(url), isbns: isbns ? () => fetch(isbns).then(r => (r.ok ? r.arrayBuffer() : null)) : null });
 
-export function stacksInWorker({ url, isbns = null, worker = () => new Worker(new URL("./stacks-worker.js?v=8b8be10342", import.meta.url), { type: "module" }), fallback = () => pageStacks(url, isbns) }) {
+export function stacksInWorker({ url, isbns = null, worker = () => new Worker(new URL("./stacks-worker.js?v=0f378cb74b", import.meta.url), { type: "module" }), fallback = () => pageStacks(url, isbns) }) {
   let w = null, here = null, n = 0;
   const waiting = new Map(); // id -> { ask: [what, args], ok, no }
   const inPage = ([what, args]) => (here ||= fallback())[what](...args);

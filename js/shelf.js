@@ -11,7 +11,7 @@
 //  - Hover pulls a book out and turns its cover toward you; neighbours lean away (pure CSS, :has()).
 //  - The whole case tilts a little toward the pointer. Nothing here uses overflow on a 3D parent (it would flatten the 3D).
 
-import { ownedSay } from "./library.js?v=8b8be10342";
+import { ownedSay } from "./library.js?v=0f378cb74b";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
