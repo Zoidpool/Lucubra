@@ -73,17 +73,17 @@ export function createStacks({ load, isbns = null }) {
 const getStacks = url => fetch(url).then(r => (r.ok ? r.json() : { authors: [], series: [], books: [] }));
 export const pageStacks = (url, isbns) => createStacks({ load: () => getStacks(url), isbns: isbns ? () => fetch(isbns).then(r => (r.ok ? r.arrayBuffer() : null)) : null });
 
-export function stacksInWorker({ url, isbns = null, worker = () => new Worker(new URL("./stacks-worker.js?v=0f378cb74b", import.meta.url), { type: "module" }), fallback = () => pageStacks(url, isbns) }) {
+export function stacksInWorker({ url, isbns = null, worker = () => new Worker(new URL("./stacks-worker.js?v=e641803c3d", import.meta.url), { type: "module" }), fallback = () => pageStacks(url, isbns) }) {
   let w = null, here = null, n = 0;
   const waiting = new Map(); // id -> { ask: [what, args], ok, no }
   const inPage = ([what, args]) => (here ||= fallback())[what](...args);
-  // the worker couldn't start or broke: answer everything still waiting, and all that follows, in the page
+  // the worker couldn't start, broke, or couldn't open the list (an app's worker may not reach the app's own files): answer everything still waiting, and all that follows, in the page
   const giveUp = () => { w?.terminate?.(); w = null; here ||= fallback(); for (const q of waiting.values()) inPage(q.ask).then(q.ok, q.no); waiting.clear(); };
   const ask = (...a) => {
     if (here) return inPage(a);
     if (!w) {
       try { w = worker(); } catch { giveUp(); return inPage(a); }
-      w.onmessage = e => { const q = waiting.get(e.data.id); if (!q) return; waiting.delete(e.data.id); "error" in e.data ? q.no(new Error(e.data.error)) : q.ok(e.data.answer); };
+      w.onmessage = e => { const q = waiting.get(e.data.id); if (!q) return; if ("error" in e.data) return giveUp(); waiting.delete(e.data.id); q.ok(e.data.answer); };
       w.onerror = e => { e.preventDefault?.(); giveUp(); };
     }
     return new Promise((ok, no) => { const id = ++n; waiting.set(id, { ask: a, ok, no }); w.postMessage({ id, url, isbns, what: a[0], args: a[1] }); });

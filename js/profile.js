@@ -7,7 +7,8 @@
 //              (days as library.js's today() writes them; any of them may be missing)
 //            createProfile({ library, prefs, install, onName, onDownload, onRestore }) -> { render(el) }   the profile sheet
 //              install: install.js's, or null where there is nothing to install (the local app)
-import { hasRead, today, dayDiff, fmtFinished } from "./library.js?v=0f378cb74b";
+import { HERE } from "./native.js?v=e641803c3d";
+import { hasRead, today, dayDiff, fmtFinished } from "./library.js?v=e641803c3d";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const NAME_MAX = 24;
@@ -52,7 +53,7 @@ export function createProfile({ library, prefs, install = null, onName, onDownlo
         <p class="hint">Shown on your bookcase and your year cards, so it's in any card you share. You can leave it empty.</p>
         <p class="pf-sum">${all.length ? `${books(all.length)} here, ${n0(read)} read.` : "No books here yet."}</p></section>
       <section class="pf-box"><h3>Keep a copy</h3>
-        <p>Your books are only in this browser, on this device. Clearing its data, or losing the device, loses them. A downloaded copy brings everything back, here or on another device.</p>
+        <p>Your books are only in ${HERE}, on this device. Clearing its data, or losing the device, loses them. A downloaded copy brings everything back, here or on another device.</p>
         <p class="hint" data-pf-copy>${copyText()}</p>
         <div class="row wrap"><button type="button" class="btn ink" data-pf-down${all.length ? "" : " disabled"}>Download a copy</button><button type="button" class="btn ghost" data-pf-restore>Restore a copy</button></div></section>
       ${install ? installing() : ""}</div>`;

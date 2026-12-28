@@ -2,7 +2,7 @@
 // Interface: pictureOf(el, { css, width, height }) -> Promise<Blob>   el, already in the page and laid out at width x height px,
 //              drawn with css (the page's own style text). Rejects if this browser can't do it.
 //            zipOf([{ name, bytes }]) -> Uint8Array                   the files in one .zip (stored as they are: PNGs are already packed)
-//            save(blob, name)                                         hands a file to the browser's downloads
+//            save(blob, name)                                         hands a file to the browser's downloads (native.js, saveFile)
 //            fontFaces(css, families, text) -> [{ rule, url }]        the @font-face rules needed for this text (tested)
 // How: the element is copied into an SVG (<foreignObject>), which the browser draws like any picture. A picture can't load
 // anything from outside itself, so the fonts it uses are written into it first.
@@ -88,7 +88,4 @@ export function zipOf(files, when = new Date()) {
   return out;
 }
 
-export function save(blob, name) {
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-}
+export { saveFile as save } from "./native.js?v=e641803c3d"; // true once saved

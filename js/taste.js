@@ -1,7 +1,7 @@
 // Taste: why a book suits this reader.
 // Interface: makeTaste(books) -> (book) => { score, why }   (pure; rebuild after the shelves change)
 
-import { hasRead } from "./library.js?v=0f378cb74b";
+import { hasRead } from "./library.js?v=e641803c3d";
 
 export const LISTS = {
   "Modern Library 100": "Modern Library 100", "BBC Big Read": "BBC Big Read", "Le Monde 100": "Le Monde 100",

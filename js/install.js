@@ -1,5 +1,6 @@
 // Lucubra as an app on a phone or computer, and without internet (the public site only: the build adds the manifest,
 // the icons and sw.js, tools/build_site.py). An installed copy is the same site in its own window.
+// The Android app (native.js) counts as installed and has every page inside it already.
 // Interface: inApp() -> is this page running as an installed app?
 //            createInstall({ win, onChange }) -> { state(), ask(), offline(), keepOffline() }
 //   state()  "installed"  this is the app            "done"    it was installed from this page just now
@@ -10,7 +11,7 @@
 // The browser offers the install before this script has loaded, so index.html keeps the offer as window.installOffer
 // and sends "installoffer".
 export function inApp(win = globalThis) {
-  try { return win.navigator?.standalone === true || !!win.matchMedia?.("(display-mode: standalone)").matches; } catch { return false; }
+  try { return !!win.LucubraApp || win.navigator?.standalone === true || !!win.matchMedia?.("(display-mode: standalone)").matches; } catch { return false; }
 }
 
 export function createInstall({ win = globalThis, onChange = () => {} } = {}) {
@@ -34,6 +35,7 @@ export function createInstall({ win = globalThis, onChange = () => {} } = {}) {
     },
     offline: () => saved,
     async keepOffline() {
+      if (win.LucubraApp) { saved = true; return onChange(); }
       if (!nav.serviceWorker) return;
       try { await nav.serviceWorker.register("sw.js", { updateViaCache: "none" }); await nav.serviceWorker.ready; saved = true; onChange(); }
       catch (e) { console.warn("offline copy:", e); } // the site still works, with internet

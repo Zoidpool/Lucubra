@@ -16,7 +16,7 @@
 // When a source says "too many requests", its queue waits as long as it asks (up to a minute) and tries once more.
 // Google Books needs an API key (googleKey): without one it gives no answers at all, so it is skipped.
 
-import { isbn13 } from "./identity.js?v=0f378cb74b";
+import { isbn13 } from "./identity.js?v=e641803c3d";
 
 const OL = "https://openlibrary.org/search.json";
 const WD = "https://query.wikidata.org/sparql";

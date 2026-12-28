@@ -7,9 +7,9 @@
 //   for source.remember; saved: when it was downloaded (or null); left: entries left out for having no title or author.
 // The file may have been edited, or come from someone else, so every field the pages draw is checked here. A value of the
 // wrong kind is dropped and the rest of the book is kept.
-import { join } from "./records.js?v=0f378cb74b";
-import { STATUS, COPIES, FIN_RE } from "./library.js?v=0f378cb74b";
-import { cleanName } from "./profile.js?v=0f378cb74b";
+import { join } from "./records.js?v=e641803c3d";
+import { STATUS, COPIES, FIN_RE } from "./library.js?v=e641803c3d";
+import { cleanName } from "./profile.js?v=e641803c3d";
 
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const num = v => typeof v === "number" && Number.isFinite(v);

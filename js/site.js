@@ -10,7 +10,7 @@
 //                         ?sample opens the sample without touching the visitor's own library (askSample), and there
 //                         are no data files to look for; locally, the defaults. The installed app (install.js) never opens on
 //                         the sample by itself: it is the reader's own, so it starts with empty shelves
-import { inApp } from "./install.js?v=0f378cb74b";
+import { inApp } from "./install.js?v=e641803c3d";
 
 export const SITE = { public: true, sample: "data/sample.json?v=1ba872cbe7", owner: "Zoidpool", feedback: "https://github.com/Zoidpool/Lucubra/issues/new?template=feedback.yml" };
 export function siteLibrary(search = globalThis.location?.search || "") {

@@ -6,10 +6,11 @@
 //   lastCopy() is the day a copy was last downloaded; onDownload() saves a copy of the library as it is now; remember(records, { over }) is source.js's.
 //   render draws the sheet into el; the file is read in this browser (exports.js) and never sent anywhere.
 //   Importing is one library.act("import"), so one Undo takes it all back. onDone(result) runs after an import.
-import { readExport } from "./exports.js?v=0f378cb74b";
-import { readBackup } from "./backup.js?v=0f378cb74b";
-import { STATUS, fmtFinished, dayDiff, today, ownedLine } from "./library.js?v=0f378cb74b";
-import { STARTERS, starterBooks } from "./starters.js?v=0f378cb74b";
+import { readExport } from "./exports.js?v=e641803c3d";
+import { readBackup } from "./backup.js?v=e641803c3d";
+import { STATUS, fmtFinished, dayDiff, today, ownedLine } from "./library.js?v=e641803c3d";
+import { STARTERS, starterBooks } from "./starters.js?v=e641803c3d";
+import { HERE } from "./native.js?v=e641803c3d";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const n0 = n => n.toLocaleString("en-GB");
@@ -27,7 +28,7 @@ export function createImporter({ library, toast, onDone, onDownload = null, reme
     const counts = dry?.ok ? Object.entries(dry.books.reduce((m, b) => ((m[b.status] = (m[b.status] || 0) + 1), m), {})) : [];
     const shelves = dry?.ok ? [...new Set(dry.books.map(b => b.category))] : [];
     el.innerHTML = `<div class="im-head"><h2>Bring your library</h2>
-        <p>Export your books from the site you use, or take a copy you downloaded from Lucubra, then choose the file here. It's read in this browser and isn't sent anywhere.</p>
+        <p>Export your books from the site you use, or take a copy you downloaded from Lucubra, then choose the file here. It's read in ${HERE} and isn't sent anywhere.</p>
         <details class="im-how"><summary>Where to find the file</summary><ul>
           <li><b>A copy you downloaded from Lucubra:</b> the my-library file, usually in your Downloads folder. Everything comes back: stars, dates, notes and shelves.</li>
           <li><b>Goodreads:</b> My Books, then Import and export (bottom left), then Export library.</li>
@@ -89,7 +90,7 @@ export function createImporter({ library, toast, onDone, onDownload = null, reme
   // the library lives in this browser only, so the sheet says how old your last copy is
   function copied() {
     const day = lastCopy?.(), n = day ? dayDiff(day, today()) : null;
-    return "It's kept in this browser only. " + (day ? `Your last copy is from ${n <= 0 ? "today" : n === 1 ? "yesterday" : fmtFinished(day)}.` : "You haven't downloaded a copy yet.");
+    return `It's kept in ${HERE} only. ` + (day ? `Your last copy is from ${n <= 0 ? "today" : n === 1 ? "yesterday" : fmtFinished(day)}.` : "You haven't downloaded a copy yet.");
   }
 
   // a downloaded copy: into an empty library it goes straight back; otherwise you choose between adding what's missing and going back

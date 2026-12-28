@@ -1,30 +1,31 @@
 // App: loads the data, keeps the query in the address, and wires the sentence, the views and the tools together.
-import { createLibrary, today, STATUS, ownFinish, hasRead, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT, COPIES } from "./library.js?v=0f378cb74b";
-import { openLibrary, startOwnLibrary } from "./source.js?v=0f378cb74b";
-import { createPrefs } from "./prefs.js?v=0f378cb74b";
-import { SITE, siteLibrary } from "./site.js?v=0f378cb74b";
-import { createCatalogue, browserCache } from "./catalogue.js?v=0f378cb74b";
-import { createGaps } from "./gaps.js?v=0f378cb74b";
-import { createImporter } from "./importer.js?v=0f378cb74b";
-import { stacksInWorker } from "./stacks.js?v=0f378cb74b";
-import { entry as nameEntry } from "./name.js?v=0f378cb74b";
-import { makeTaste, pickWeighted } from "./taste.js?v=0f378cb74b";
-import { createCovers, clothOf } from "./covers.js?v=0f378cb74b";
-import { LISTS } from "./taste.js?v=0f378cb74b";
-import { createReader } from "./reader.js?v=0f378cb74b";
-import { sound } from "./sound.js?v=0f378cb74b";
-import { createTimer, clock } from "./timer.js?v=0f378cb74b";
-import { diary, acquire } from "./rooms.js?v=0f378cb74b";
-import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=0f378cb74b";
-import * as shelfArr from "./arrange.js?v=0f378cb74b";
-import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor, layoutOf } from "./state.js?v=0f378cb74b";
-import { createViews } from "./views.js?v=0f378cb74b";
-import { morph, snapshot } from "./flip.js?v=0f378cb74b";
-import { face } from "./shelf.js?v=0f378cb74b";
-import { startCursor } from "./cursor.js?v=0f378cb74b";
-import { createTriage } from "./triage.js?v=0f378cb74b";
-import { createProfile, cleanName, whose, copyDue, NAME_MAX } from "./profile.js?v=0f378cb74b";
-import { createInstall, inApp } from "./install.js?v=0f378cb74b";
+import { createLibrary, today, STATUS, ownFinish, hasRead, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT, COPIES } from "./library.js?v=e641803c3d";
+import { openLibrary, startOwnLibrary } from "./source.js?v=e641803c3d";
+import { createPrefs } from "./prefs.js?v=e641803c3d";
+import { SITE, siteLibrary } from "./site.js?v=e641803c3d";
+import { createCatalogue, browserCache } from "./catalogue.js?v=e641803c3d";
+import { createGaps } from "./gaps.js?v=e641803c3d";
+import { createImporter } from "./importer.js?v=e641803c3d";
+import { stacksInWorker } from "./stacks.js?v=e641803c3d";
+import { entry as nameEntry } from "./name.js?v=e641803c3d";
+import { makeTaste, pickWeighted } from "./taste.js?v=e641803c3d";
+import { createCovers, clothOf } from "./covers.js?v=e641803c3d";
+import { LISTS } from "./taste.js?v=e641803c3d";
+import { createReader } from "./reader.js?v=e641803c3d";
+import { sound } from "./sound.js?v=e641803c3d";
+import { createTimer, clock } from "./timer.js?v=e641803c3d";
+import { diary, acquire } from "./rooms.js?v=e641803c3d";
+import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=e641803c3d";
+import * as shelfArr from "./arrange.js?v=e641803c3d";
+import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor, layoutOf } from "./state.js?v=e641803c3d";
+import { createViews } from "./views.js?v=e641803c3d";
+import { morph, snapshot } from "./flip.js?v=e641803c3d";
+import { face } from "./shelf.js?v=e641803c3d";
+import { startCursor } from "./cursor.js?v=e641803c3d";
+import { createTriage } from "./triage.js?v=e641803c3d";
+import { createProfile, cleanName, whose, copyDue, NAME_MAX } from "./profile.js?v=e641803c3d";
+import { createInstall, inApp } from "./install.js?v=e641803c3d";
+import { native, HERE, saveFile } from "./native.js?v=e641803c3d";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -548,10 +549,10 @@ async function downloadLibrary() {
     const file = new File([text], as, { type: "application/json" });
     if (navigator.canShare?.({ files: [file] })) try { await navigator.share({ files: [file] }); kept(); return toast(`Saved a copy of ${what}`, false); } catch (e) { if (e.name === "AbortError") return; }
   }
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: as });
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  try { if (!(await saveFile(new Blob([text], { type: "application/json" }), as))) return; } // you backed out
+  catch { return toast("The copy couldn't be saved. Try another folder.", false); }
   kept();
-  toast(`Downloaded ${what}`, false);
+  toast(native ? `Saved a copy of ${what}` : `Downloaded ${what}`, false);
 }
 
 // ---------- your profile: a name, copies of your library, and the app (profile.js, install.js) ----------
@@ -579,7 +580,7 @@ function nudge() {
   if (b) return;
   const day = prefs.get("copied");
   b = Object.assign(document.createElement("p"), { id: "copy-nudge", className: "banner" });
-  b.innerHTML = `Your books are only in this browser. ${day ? `Your last copy is from ${fmtFinished(day)}, and you've changed things since.` : "Download a copy, so you can bring them back if it's ever cleared."}
+  b.innerHTML = `Your books are only in ${HERE}. ${day ? `Your last copy is from ${fmtFinished(day)}, and you've changed things since.` : "Download a copy, so you can bring them back if it's ever cleared."}
     <span class="bgo"><button type="button" class="pub-btn" data-n="down">Download a copy</button><button type="button" class="pub-btn" data-n="later">Not now</button></span>`;
   b.onclick = e => { const k = e.target.closest("[data-n]")?.dataset.n; if (k === "down") downloadLibrary(); else if (k === "later") { prefs.set("later", today()); nudge(); } };
   $("#banner").after(b);
@@ -927,7 +928,7 @@ function saveTrouble(on, why = "") {
   const [text, label, press] = {
     elsewhere: ["You changed your library in another tab, so changes made here can't be saved. Reload to carry on from the newer one.", "Reload", () => location.reload()],
     unreachable: ["Your newest library couldn't be opened just now, so nothing is saved on this page. Close other Lucubra tabs, then reload.", "Reload", () => location.reload()],
-  }[why] || ["Your last changes couldn't be saved in this browser. Download a copy before you close this page.", "Download my library", downloadLibrary];
+  }[why] || [`Your last changes couldn't be saved in ${HERE}. Download a copy before you close it.`, "Download my library", downloadLibrary];
   b.innerHTML = `${text} <button type="button" class="pub-btn">${label}</button>`;
   b.querySelector("button").onclick = press;
   $("#banner").after(b);

@@ -257,12 +257,13 @@ body.vid.safe .face.measure{height:auto}body.vid.safe .face.measure>div{flex:non
   <span id="said" role="status"></span>
 </nav>
 <script type="module">
-import { openLibrary } from "./js/source.js?v=0f378cb74b";
-import { yearIn, cards } from "./js/wrapped.js?v=0f378cb74b";
-import { siteLibrary } from "./js/site.js?v=0f378cb74b";
-import { createPrefs } from "./js/prefs.js?v=0f378cb74b";
-import { whose } from "./js/profile.js?v=0f378cb74b";
-import { pictureOf, zipOf, save } from "./js/picture.js?v=0f378cb74b";
+import { openLibrary } from "./js/source.js?v=e641803c3d";
+import { yearIn, cards } from "./js/wrapped.js?v=e641803c3d";
+import { siteLibrary } from "./js/site.js?v=e641803c3d";
+import { createPrefs } from "./js/prefs.js?v=e641803c3d";
+import { whose } from "./js/profile.js?v=e641803c3d";
+import { pictureOf, zipOf, save } from "./js/picture.js?v=e641803c3d";
+import { native, canShare, shareFile } from "./js/native.js?v=e641803c3d";
 
 // the same library the main page shows: source.js decides where it comes from (on the public site, ?sample shows the sample)
 const { askSample, options } = siteLibrary();
@@ -358,18 +359,18 @@ async function job(button, working, work) {
   catch (e) { console.warn("picture:", e); say("This browser couldn't make the picture. A screenshot works too."); }
   finally { pills.forEach(p => (p.disabled = false)); button.textContent = label; setPaused(was); button.focus({ preventScroll: true }); }
 }
-$("save").onclick = () => job($("save"), "Saving…", async () => { const f = await picture(at); save(f, f.name); say("Saved to your downloads"); });
+$("save").onclick = () => job($("save"), "Saving…", async () => { const f = await picture(at); if (await save(f, f.name)) say(native ? "Saved" : "Saved to your downloads"); });
 $("all").onclick = () => job($("all"), "Saving…", async () => {
   const files = [];
   for (let i = 0; i < deck.length; i++) { say(`Card ${i + 1} of ${deck.length}`, 0); const f = await picture(i); files.push({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) }); }
-  save(new Blob([zipOf(files)], { type: "application/zip" }), `${year}-in-books.zip`); say(`All ${deck.length} cards are in one zip in your downloads`);
+  if (await save(new Blob([zipOf(files)], { type: "application/zip" }), `${year}-in-books.zip`)) say(`All ${deck.length} cards are in one zip${native ? "" : " in your downloads"}`); else say("");
 });
 // phones (and some computers) can hand the picture straight to Instagram, WhatsApp or the photo library
-if (navigator.canShare?.({ files: [new File([""], "a.png", { type: "image/png" })] })) {
+if (canShare(new File([""], "a.png", { type: "image/png" }))) {
   $("share").hidden = false;
   $("share").onclick = () => job($("share"), "Wait…", async () => {
     const f = await picture(at);
-    try { await navigator.share({ files: [f] }); }
+    try { await shareFile(f); }
     catch (e) { if (e.name === "NotAllowedError") say("The picture is ready. Press Share once more."); else if (e.name !== "AbortError") throw e; }
   });
 }

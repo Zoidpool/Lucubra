@@ -19,8 +19,8 @@
 // startOwnLibrary(storage): before a visitor brings their own library, give this browser an empty one if it has none
 //   (one that is there is never replaced). From then on openLibrary finds "browser" and saves there.
 // Every dependency is passed in (fetch, storage, claude), so tests/source.test.mjs runs it with fakes.
-import { join, split } from "./records.js?v=0f378cb74b";
-import { createKeep, startKeep, idbBox, KEY } from "./keep.js?v=0f378cb74b";
+import { join, split } from "./records.js?v=e641803c3d";
+import { createKeep, startKeep, idbBox, KEY } from "./keep.js?v=e641803c3d";
 
 export const BROWSER_KEY = KEY;
 const lines = a => "[\n" + a.map(x => JSON.stringify(x)).join(",\n") + "\n]\n";
