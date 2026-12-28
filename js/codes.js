@@ -1,6 +1,6 @@
 // Codes: what a book's colour and spine marks mean.
 // Interface: createCodes({ yearOf, pagesOf }) -> {
-//   MODES                      { shelf, status, stars, era, length } -> { label, phrase }
+//   MODES                      { shelf, status, stars, era, owned, length } -> { label, phrase }
 //   modeOf(cb) -> mode         the colour mode an address asks for (state.cb), "shelf" when it names none or an unknown one
 //   Every colour answer takes the mode; this module keeps no setting of its own (unknown modes read as "shelf"):
 //   colour(book, mode) -> { l, c, h, css, ink }   the binding colour
@@ -9,12 +9,15 @@
 //   legend(books, mode) -> [{ key, label, colour, ink, n, ids, filter }]   the key for these books
 //   marks(book) -> html        the small things printed on a spine (status, stars, series, favourite)
 //   markClasses(book) -> [class]   which of those marks a spine has to leave room for (k-no, k-stars, k-fav), for the book's element
-//   MARKS -> [{ key, label, test }]   what each spine mark means, for the key
+//   MARKS -> [{ key, label, test, own }]   what each spine mark means, for the key (own: it's about the copies you own)
+//   ownClass(book) -> "m-print" | "m-print m-both" | "m-digital" | ""   how a book shows the copies you own, whatever the colour mode:
+//                    a paper foot (print), a foot half paper, half glass (print and digital), a dark glass binding (only digital)
 //   era(book) -> "old" | "classic" | "modern" | ""   the binding style
 // }
 // Colours are OKLCH so each set of keys is evenly spaced in hue or lightness; a light colour gets dark lettering.
 
-import { ERAS, LENS, eraKey, lenKey } from "./query.js?v=fbed199910";
+import { ERAS, LENS, eraKey, lenKey } from "./query.js?v=7169083fc3";
+import { ownKind } from "./library.js?v=7169083fc3";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -38,9 +41,6 @@ const GREY = C(0.36, 0.01, 60);
 export function createCodes({ yearOf, pagesOf }) {
   const eraOf = b => { const y = yearOf(b); return y == null ? "" : y < 1800 ? "old" : y < 1945 ? "classic" : "modern"; };
 
-  // how you own a book (book.copies): print and digital together, print only, e-book, audiobook, or not marked
-  const ownKey = b => { const c = b.copies || [], p = c.includes("print"), d = c.includes("ebook") || c.includes("audio");
-    return p && d ? "both" : p ? "print" : c.includes("ebook") ? "ebook" : c.includes("audio") ? "audio" : ""; };
   const MODES = {
     shelf: {
       label: "Shelf", phrase: "coloured by shelf",
@@ -71,10 +71,11 @@ export function createCodes({ yearOf, pagesOf }) {
     },
     owned: {
       label: "Owned copy", phrase: "coloured by how I own them",
-      key: ownKey,
+      key: ownKind,
       keys: () => [["print", "Print"], ["both", "Print and digital"], ["ebook", "E-book"], ["audio", "Audiobook"], ["", "Not marked"]],
       colour: k => ({ print: C(0.44, 0.1, 45), both: C(0.66, 0.13, 85), ebook: C(0.56, 0.12, 225), audio: C(0.5, 0.14, 310) }[k] || GREY),
-      filter: k => ({ print: { own: "print" }, both: { own: "print" }, ebook: { own: "ebook" }, audio: { own: "audio" } }[k] || { own: "none" }),
+      // each colour's own books and no others: "In print" in the filter also takes in books you have both ways
+      filter: k => ({ own: { print: "print-only", both: "both", ebook: "ebook-only", audio: "audio-only" }[k] || "none" }),
     },
     length: {
       label: "Length", phrase: "coloured by length",
@@ -87,8 +88,7 @@ export function createCodes({ yearOf, pagesOf }) {
 
   const api = {
     MODES, era: eraOf,
-    // owned, but with no print copy: drawn as a see-through spine (class m-digital) whatever the colour mode
-    digitalOnly: b => { const c = b.copies || []; return c.length > 0 && !c.includes("print"); },
+    ownClass: b => ({ print: "m-print", both: "m-print m-both", ebook: "m-digital", audio: "m-digital" }[ownKind(b)] || ""),
     modeOf: cb => (MODES[cb] ? cb : "shelf"),
     colour(b, mode) {
       const M = MODES[mode] || MODES.shelf, base = M.colour(M.key(b)) || GREY;
@@ -123,7 +123,9 @@ export function createCodes({ yearOf, pagesOf }) {
       { key: "fav", label: "Star at the head: favourite", test: b => !!b.favorite },
       { key: "old", label: "Raised ribs: written before 1800", test: b => eraOf(b) === "old" },
       { key: "classic", label: "Dark label: 1800 to 1944", test: b => eraOf(b) === "classic" },
-      { key: "digital", label: "See-through, glowing: owned only as an e-book or audiobook", test: b => api.digitalOnly(b) },
+      { key: "print", label: "In print", own: true, test: b => ownKind(b) === "print" },
+      { key: "both", label: "Print and digital", own: true, test: b => ownKind(b) === "both" },
+      { key: "digital", label: "Only digital", own: true, test: b => ["ebook", "audio"].includes(ownKind(b)) },
     ],
     markClasses: b => [b.series && parseFloat(b.seriesIndex) && "k-no", b.rating && "k-stars", b.favorite && "k-fav"].filter(Boolean),
     marks(b) {

@@ -8,10 +8,10 @@
 //            for the letters, years... of the sort, and buttons, arrow keys or a swipe to flip through them
 // Every book element carries data-book, so the key's highlighting, the hover card and opening a book work as elsewhere.
 // rerender() asks for the same view again (used when a drawer opens). Where things go: roomlayout.js.
-import { STATUS, finishedOn, fmtFinished, ownedLine } from "./library.js?v=fbed199910";
-import { estimate } from "./defer.js?v=fbed199910";
-import { sortOf } from "./query.js?v=fbed199910";
-import { splitTitle, piles, inverted, guides, wrap, treemap, scatter, figure, labels, random } from "./roomlayout.js?v=fbed199910";
+import { STATUS, finishedOn, fmtFinished, ownedLine, ownedSay, ownKind } from "./library.js?v=7169083fc3";
+import { estimate } from "./defer.js?v=7169083fc3";
+import { sortOf } from "./query.js?v=7169083fc3";
+import { splitTitle, piles, inverted, guides, wrap, treemap, scatter, figure, labels, random } from "./roomlayout.js?v=7169083fc3";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -38,9 +38,9 @@ export function createRoomViews({ covers, rerender }) {
       const { lead, rest } = splitTitle(b.title, b.series), author = String(b.author || "");
       const w = Math.max(64, Math.min(100, Math.round(66 + ((h - 118) / 58) * 34)));
       const far = b.status === "reading" && pages ? Math.max(6, Math.min(94, Math.round((b.currentPage || 0) / pages * 100))) : null; // the ribbon lies where you stopped
-      return `<button type="button" class="band s-${b.status}${b.series && b.seriesIndex ? "" : " no-n"}${era ? " e-" + era : ""}${covers.codes.digitalOnly(b) ? " m-digital" : ""}" data-book="${esc(b.id)}"
+      return `<button type="button" class="band s-${b.status}${b.series && b.seriesIndex ? "" : " no-n"}${era ? " e-" + era : ""} ${covers.codes.ownClass(b)}" data-book="${esc(b.id)}"
         style="${covers.paint(b)};--bw:${w}%;--bo:${hs % 11}px;--bh:${Math.round(t * 1.1 + 22)}px;--rot:${((hs >> 3) % 5 - 2) * 0.09}deg;--i:${i};--tl:${rest.length + 2};--ll:${lead.length};--al:${Math.min(22, author.length)}"
-        aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}, ${STATUS[b.status]}">
+        aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}, ${STATUS[b.status]}${ownedSay(b)}">
         ${b.series && b.seriesIndex ? `<span class="bno">${esc(b.seriesIndex)}</span>` : ""}
         <span class="bt">${lead ? `<small>${esc(lead)}</small> ` : ""}<span>${esc(rest)}</span></span>
         <span class="ba">${esc(author)}</span>
@@ -58,6 +58,9 @@ export function createRoomViews({ covers, rerender }) {
 
   // ---------- sky ----------
   const starR = p => Math.max(2.3, Math.min(6.6, 1.7 + (p || 300) / 180)); // in pixels, with the whole sky in view
+  // the copies you own, round a star: a moon for a print copy, a ring (like Saturn's) for a digital one, both for both. Not a hollow star: that's the wishlist.
+  const orbit = (own, x, y, R) => (own === "ebook" || own === "audio" || own === "both" ? `<ellipse class="orb" cx="${x}" cy="${y}" rx="${f1(R + 5)}" ry="${f1((R + 5) * .34)}" transform="rotate(-24 ${x} ${y})"/>` : "")
+    + (own === "print" || own === "both" ? `<circle class="moon" cx="${f1(x + R * .75 + 3)}" cy="${f1(y - R * .75 - 3)}" r="1.9"/>` : "");
   let seen = null; // watches the box: another size means another sky
   function sky(el, r, st, ui) {
     const gs = groupsOf(r), arriving = !el.querySelector(".skymap");
@@ -67,6 +70,7 @@ export function createRoomViews({ covers, rerender }) {
         <li><svg width="18" height="18" aria-hidden="true"><path d="M9 1V17M1 9H17"/><circle cx="9" cy="9" r="3.4"/></svg>Five stars</li>
         <li><svg width="18" height="18" aria-hidden="true"><circle class="glow" cx="9" cy="9" r="8"/><circle cx="9" cy="9" r="3.4"/></svg>Reading now</li>
         <li><svg width="18" height="18" aria-hidden="true"><circle class="ring" cx="9" cy="9" r="3.6"/></svg>Wishlist</li>
+        ${[["print", "In print"], ["ebook", "Digital"]].map(([k, l]) => (r.items.some(b => ownKind(b) === k || ownKind(b) === "both" || (k === "ebook" && ownKind(b) === "audio")) ? `<li><svg width="22" height="18" aria-hidden="true"><circle cx="11" cy="9" r="3.4"/>${orbit(k, 11, 9, 3.4)}</svg>${l}</li>` : "")).join("")}
         <li><svg width="30" height="18" aria-hidden="true"><path class="skser" d="M1 9H29"/></svg>A series</li>${gs.length > 1 ? `<li class="skhint">${matchMedia("(pointer:coarse)").matches ? "Tap a constellation to look closer, or pinch." : "Pick a constellation to look closer, or hold Ctrl and scroll."}</li>` : ""}</ul>`;
     const box = el.querySelector(".skybox"), svg = el.querySelector(".skymap"), W = Math.round(box.clientWidth) || 1000, H = Math.round(box.clientHeight) || 660, small = W < 600;
     const total = r.items.length, cells = treemap(gs.map(g => g.books.length + Math.max(small ? 7 : 5, total * (small ? .06 : .035))), W - 20, H - 20).map(c => ({ ...c, x: c.x + 10, y: c.y + 10 }));
@@ -91,8 +95,8 @@ export function createRoomViews({ covers, rerender }) {
       bs.forEach((b, i) => {
         const [x, y] = pts[i], R = starR(covers.pagesOf(b)); pos.set(b.id, [x, y]);
         info.push({ b, x, y, R, gi, want: (b.status === "reading" ? 9e6 : 0) + (b.favorite ? 2e6 : 0) + (b.rating || 0) * 1e5 + (covers.pagesOf(b) || 0) });
-        stars += `<g class="star s-${b.status}${b.rating === 5 ? " five" : ""}${covers.codes.digitalOnly(b) ? " m-digital" : ""}" data-book="${esc(b.id)}" data-cue="" data-cell="${gi}" tabindex="0" role="button" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}, ${STATUS[b.status]}" transform="translate(${f1(x)} ${f1(y)})" style="${covers.paint(b)};--d:${(gi * 70 + i * 6) % 1300}ms"><g class="sg">
-          <circle class="hit" r="${f1(Math.max(R + 2, Math.min(20, gap / 2)))}"/><circle class="halo" r="${f1(R * 2.4)}"/>${b.rating === 5 ? `<path class="spark" d="M0 ${f1(-R * 2.7)}V${f1(R * 2.7)}M${f1(-R * 2.7)} 0H${f1(R * 2.7)}"/>` : ""}<circle class="core" r="${f1(R)}"/></g></g>`;
+        stars += `<g class="star s-${b.status}${b.rating === 5 ? " five" : ""} ${covers.codes.ownClass(b)}" data-book="${esc(b.id)}" data-cue="" data-cell="${gi}" tabindex="0" role="button" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}, ${STATUS[b.status]}${ownedSay(b)}" transform="translate(${f1(x)} ${f1(y)})" style="${covers.paint(b)};--d:${(gi * 70 + i * 6) % 1300}ms"><g class="sg">
+          <circle class="hit" r="${f1(Math.max(R + 2, Math.min(20, gap / 2)))}"/><circle class="halo" r="${f1(R * 2.4)}"/>${b.rating === 5 ? `<path class="spark" d="M0 ${f1(-R * 2.7)}V${f1(R * 2.7)}M${f1(-R * 2.7)} 0H${f1(R * 2.7)}"/>` : ""}<circle class="core" r="${f1(R)}"/>${orbit(ownKind(b), 0, 0, R)}</g></g>`;
       });
     });
     info.sort((a, b) => b.want - a.want);
@@ -192,7 +196,7 @@ export function createRoomViews({ covers, rerender }) {
     const year = yr(covers.yearOf(b)), pages = covers.pagesOf(b), who = inverted(b.author);
     const note = [b.rating ? `Stars: ${+(+b.rating).toFixed(2)} of 5.` : "", b.favorite ? "Favourite." : "", ownedLine(b) ? `Owned: ${ownedLine(b)}.` : ""].filter(Boolean).join("  ");
     const line = (cls, t) => (t ? `<span class="cl ${cls}">${esc(t)}</span>` : ""); // a blank line is left out, so what is known sits together
-    return `<button type="button" class="card4 s-${b.status}" data-book="${esc(b.id)}" style="${covers.paint(b)};--i:${i}" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}">
+    return `<button type="button" class="card4 s-${b.status}" data-book="${esc(b.id)}" style="${covers.paint(b)};--i:${i}" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}${ownedSay(b)}">
       <span class="ctop"><span class="cno">${callNo(b)}</span><b>${esc(who)}</b><span class="ctt">${esc(splitTitle(b.title, b.series).rest)}</span></span>
       <span class="cbody">${line("ctitle", b.title)}${line("cin", [year && `${year}.`, pages && `${pages} p.`].filter(Boolean).join("  "))}${line("cin", b.series ? `(${b.series}${b.seriesIndex ? `, no. ${b.seriesIndex}` : ""})` : "")}${line("", note)}${line("cthought", b.thoughts ? String(b.thoughts).slice(0, 110) + (String(b.thoughts).length > 110 ? "…" : "") : "")}</span>
       <span class="ctrace"><span>1. <em>${esc(b.category || "Other")}</em></span><span>I. Title.</span>${b.series ? `<span>II. Series.</span>` : ""}</span>

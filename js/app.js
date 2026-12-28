@@ -1,28 +1,28 @@
 // App: loads the data, keeps the query in the address, and wires the sentence, the views and the tools together.
-import { createLibrary, today, STATUS, ownFinish, hasRead, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT } from "./library.js?v=fbed199910";
-import { openLibrary, startOwnLibrary } from "./source.js?v=fbed199910";
-import { createPrefs } from "./prefs.js?v=fbed199910";
-import { SITE, siteLibrary } from "./site.js?v=fbed199910";
-import { createCatalogue, browserCache } from "./catalogue.js?v=fbed199910";
-import { createGaps } from "./gaps.js?v=fbed199910";
-import { createImporter } from "./importer.js?v=fbed199910";
-import { stacksInWorker } from "./stacks.js?v=fbed199910";
-import { entry as nameEntry } from "./name.js?v=fbed199910";
-import { makeTaste, pickWeighted } from "./taste.js?v=fbed199910";
-import { createCovers, clothOf } from "./covers.js?v=fbed199910";
-import { LISTS } from "./taste.js?v=fbed199910";
-import { createReader } from "./reader.js?v=fbed199910";
-import { sound } from "./sound.js?v=fbed199910";
-import { createTimer, clock } from "./timer.js?v=fbed199910";
-import { diary, acquire } from "./rooms.js?v=fbed199910";
-import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=fbed199910";
-import * as shelfArr from "./arrange.js?v=fbed199910";
-import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor } from "./state.js?v=fbed199910";
-import { createViews } from "./views.js?v=fbed199910";
-import { morph, snapshot } from "./flip.js?v=fbed199910";
-import { face } from "./shelf.js?v=fbed199910";
-import { startCursor } from "./cursor.js?v=fbed199910";
-import { createTriage } from "./triage.js?v=fbed199910";
+import { createLibrary, today, STATUS, ownFinish, hasRead, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT, COPIES } from "./library.js?v=7169083fc3";
+import { openLibrary, startOwnLibrary } from "./source.js?v=7169083fc3";
+import { createPrefs } from "./prefs.js?v=7169083fc3";
+import { SITE, siteLibrary } from "./site.js?v=7169083fc3";
+import { createCatalogue, browserCache } from "./catalogue.js?v=7169083fc3";
+import { createGaps } from "./gaps.js?v=7169083fc3";
+import { createImporter } from "./importer.js?v=7169083fc3";
+import { stacksInWorker } from "./stacks.js?v=7169083fc3";
+import { entry as nameEntry } from "./name.js?v=7169083fc3";
+import { makeTaste, pickWeighted } from "./taste.js?v=7169083fc3";
+import { createCovers, clothOf } from "./covers.js?v=7169083fc3";
+import { LISTS } from "./taste.js?v=7169083fc3";
+import { createReader } from "./reader.js?v=7169083fc3";
+import { sound } from "./sound.js?v=7169083fc3";
+import { createTimer, clock } from "./timer.js?v=7169083fc3";
+import { diary, acquire } from "./rooms.js?v=7169083fc3";
+import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=7169083fc3";
+import * as shelfArr from "./arrange.js?v=7169083fc3";
+import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor, layoutOf } from "./state.js?v=7169083fc3";
+import { createViews } from "./views.js?v=7169083fc3";
+import { morph, snapshot } from "./flip.js?v=7169083fc3";
+import { face } from "./shelf.js?v=7169083fc3";
+import { startCursor } from "./cursor.js?v=7169083fc3";
+import { createTriage } from "./triage.js?v=7169083fc3";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -44,7 +44,7 @@ const library = createLibrary(books, store);
 // or to put a downloaded copy back (backup.js)
 const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDownload: () => downloadLibrary(), lastCopy: () => prefs.get("copied"), remember: src.remember, onDone: r => { sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added && !r.restored) setTimeout(() => toast(`Added ${r.added} book${r.added === 1 ? "" : "s"}. Fill in the gaps can look up their missing details.`, true), 2600); } });
 // the catalogue keeps finished lookups in this browser; a Google Books key, if you set one, lets it ask Google too
-const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=fbed199910", location.href).href });
+const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=7169083fc3", location.href).href });
 const catalogue = createCatalogue({ cache: browserCache(), stacks, googleKey: prefs.get("google") || null });
 const gaps = createGaps({ library, catalogue, onChange: () => { if (sheetKind === "gaps") openSheet("gaps"); } });
 const covers = createCovers(meta, wiki);
@@ -156,7 +156,7 @@ function sentence(r) {
 // ---------- the popover menus ----------
 const pop = $("#pop");
 let popFor = null, result = null;
-function closePop() { pop.hidden = true; popFor = null; finYear = null; document.querySelectorAll("[aria-expanded=true]").forEach(b => b.setAttribute("aria-expanded", "false")); }
+function closePop() { pop.hidden = true; pop.style.position = ""; popFor = null; finYear = null; liftToast(); document.querySelectorAll("[aria-expanded=true]").forEach(b => b.setAttribute("aria-expanded", "false")); }
 function place(anchor) {
   const r = anchor.getBoundingClientRect();
   pop.hidden = false;
@@ -257,6 +257,7 @@ pop.addEventListener("submit", e => {
   if (e.target.matches("[data-logform]")) { const id = e.target.dataset.logform, r = library.act("log", id, { page: +pop.querySelector("#qlog").value || 0 }); toast(r.message, r.ok); closePop(); }
 });
 pop.addEventListener("keydown", e => {
+  if (e.key === "Escape" && popFor === "own-copies") { closePop(); return $("#bulk [data-bulkown]")?.focus(); }
   if (e.key === "Escape") { const from = [...document.querySelectorAll(`[data-f="${popFor}"]`)].filter(b => b.offsetParent), back = from.find(b => b.getAttribute("aria-expanded") === "true" && !b.closest("#fbar")) || from[0]; closePop(); back?.focus(); }
   if (e.key.startsWith("Arrow") && pop.querySelector(".fp-grid") && !e.target.matches("input")) return gridKeys(e);
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -274,7 +275,7 @@ function gridKeys(e) {
   bs.map(b => [b, ...mid(b)]).filter(([, , by]) => (by - y) * down > 8).sort((a, b) => Math.abs(a[2] - y) * 4 + Math.abs(a[1] - x) - Math.abs(b[2] - y) * 4 - Math.abs(b[1] - x))[0]?.[0].focus();
 }
 addEventListener("pointerdown", e => {
-  if (!pop.hidden && !pop.contains(e.target) && !e.target.closest(".tok,.narrow,.dk,.fp,.yrpick,[data-log],[data-fin],[data-bulkfin]")) closePop();
+  if (!pop.hidden && !pop.contains(e.target) && !e.target.closest(".tok,.narrow,.dk,.fp,.yrpick,[data-log],[data-fin],[data-bulkfin],[data-bulkown]") && !(popFor === "own-copies" && e.target.closest(".toast"))) closePop(); // its message has the Undo: closing first would move it away from the pointer
   if (!fpanelEl.hidden && !fpanelEl.contains(e.target) && !e.target.closest("#fbar,#pop,dialog,.toast")) closePanel();
 });
 $("#query").addEventListener("click", e => {
@@ -385,7 +386,7 @@ let keyPin = null; // { kind: "c" | "m", key }
 const MARK_ART = {
   read: `<i class="ks s-read"></i>`, reading: `<i class="ks s-reading"><i class="m-prog" style="--p:40%"></i></i>`, next: `<i class="ks s-to-read"><i class="m-band"></i></i>`,
   wish: `<i class="ks s-recommended"></i>`, stars: `<i class="ks"><i class="m-stars" style="--n:4"></i></i>`, series: `<i class="ks"><i class="m-no">3</i></i>`,
-  fav: `<i class="ks"><i class="m-fav">✦</i></i>`, old: `<i class="ks e-old"></i>`, classic: `<i class="ks e-classic"><i class="lbl"></i></i>`, digital: `<i class="ks m-digital"></i>`,
+  fav: `<i class="ks"><i class="m-fav">✦</i></i>`, old: `<i class="ks e-old"></i>`, classic: `<i class="ks e-classic"><i class="lbl"></i></i>`, print: `<i class="ks m-print"></i>`, both: `<i class="ks m-print m-both"></i>`, digital: `<i class="ks m-digital"></i>`,
 };
 function keyIds(kind, k) {
   // tucked books still count, but they're put away, so there is nothing of theirs to light
@@ -396,6 +397,10 @@ function keyStrip() {
   if (!result.total) { keyEl.innerHTML = ""; return; }
   const L = covers.codes.legend(result.items, st.cb), marks = covers.codes.MARKS.filter(m => result.items.some(m.test));
   if (keyPin && !(keyPin.kind === "c" ? L.some(l => l.key === keyPin.key) : marks.some(m => m.key === keyPin.key))) keyPin = null;
+  // the copies you own get a line of their own that's always there, where books are drawn as spines (covers and cards say it in words, the sky in its own key)
+  const spines = ["shelf", "stack", "time"].includes(layoutOf(st)), copies = spines ? marks.filter(m => m.own) : [];
+  const chip = m => `<button type="button" class="km${keyPin?.kind === "m" && keyPin.key === m.key ? " on" : ""}" data-km="${m.key}" aria-pressed="${keyPin?.kind === "m" && keyPin.key === m.key}" data-cue="${keyPin?.key === m.key ? "Unpin" : "Pin"}">${MARK_ART[m.key] || ""}<span>${esc(m.label)}</span></button>`;
+  const toggleMarks = `<button type="button" class="kt" data-kt aria-expanded="${!!ui.marks}">${ui.marks ? "Hide the" : "What the"} ${copies.length ? "other " : ""}spine marks${ui.marks ? "" : " mean"}</button>`;
   const pinned = keyPin?.kind === "c" ? L.find(l => l.key === keyPin.key) : null;
   const arr = arrangeable(), top = topList(); keyEl.toggleAttribute("data-shelves", arr);
   keyEl.innerHTML = `<div class="krow" role="group" aria-label="${arr ? "Shelves: tap one to bring it to the top" : "Colours"}">${(arr ? [...L].sort((a, b) => (top.indexOf(a.key) + 1 || 1e3) - (top.indexOf(b.key) + 1 || 1e3)) : L).map(l => arr
@@ -404,8 +409,8 @@ function keyStrip() {
       : `<button type="button" class="kc${keyPin?.kind === "c" && keyPin.key === l.key ? " on" : ""}" data-kc="${esc(l.key)}" aria-pressed="${keyPin?.kind === "c" && keyPin.key === l.key}" data-cue="${keyPin?.key === l.key ? "Unpin" : "Pin"}" style="--k:${l.colour}">
       <i class="sw"></i><span>${esc(l.label)}</span><small>${l.n}</small></button>`).join("")}
     ${pinned?.filter && !arr ? `<button type="button" class="pre only" data-only>Show only ${esc(pinned.label.toLowerCase())}</button>` : ""}</div>
-    ${ui.marks ? `<div class="krow marks" role="group" aria-label="Spine marks">${marks.map(m => `<button type="button" class="km${keyPin?.kind === "m" && keyPin.key === m.key ? " on" : ""}" data-km="${m.key}" aria-pressed="${keyPin?.kind === "m" && keyPin.key === m.key}" data-cue="${keyPin?.key === m.key ? "Unpin" : "Pin"}">${MARK_ART[m.key] || ""}<span>${esc(m.label)}</span></button>`).join("")}</div>` : ""}
-    <button type="button" class="kt" data-kt aria-expanded="${!!ui.marks}">${ui.marks ? "Hide the spine marks" : "What the spine marks mean"}</button>`;
+    ${ui.marks ? `<div class="krow marks" role="group" aria-label="Spine marks">${marks.filter(m => !m.own).map(chip).join("")}</div>` : ""}
+    ${copies.length ? `<div class="krow marks kcopies" role="group" aria-label="Copies you own"><span class="kl">I own it</span>${copies.map(chip).join("")}${toggleMarks}</div>` : toggleMarks}`;
   views.highlight(keyPin ? keyIds(keyPin.kind, keyPin.key) : null);
 }
 const keyTarget = e => e.target.closest("[data-kc],[data-km]");
@@ -431,12 +436,39 @@ function bulkBar() {
   const n = ui.picked.length, bar = $("#bulk");
   bar.hidden = !(ui.selecting && st.v === "index");
   if (bar.hidden) return;
+  if (popFor === "own-copies") renderOwn(); // an Undo shows in the open menu
+  requestAnimationFrame(liftToast);
   bar.innerHTML = `<span><b>${n}</b> chosen</span><button type="button" class="lnk" data-all>Choose all ${result.total}</button>${n ? `<button type="button" class="lnk" data-none>Clear</button>` : ""}
     <span class="grow"></span>${[["queue", "Up next"], ["wishlist", "Wishlist"], ["markRead", "Mark read"], ["dismiss", "Not for me"]].map(([a, l]) => `<button type="button" class="btn ${a === "queue" ? "ink" : "ghost"}" data-bulk="${a}" ${n ? "" : "disabled"}>${l}</button>`).join("")}
-    <button type="button" class="btn ghost" data-bulkfin ${n && ui.picked.every(id => library.get(id)?.status === "read") ? "" : "disabled"} title="For books you've read">Set finish date</button>`;
+    <button type="button" class="btn ghost" data-bulkfin ${n && ui.picked.every(id => library.get(id)?.status === "read") ? "" : "disabled"} title="For books you've read">Set finish date</button>
+    <button type="button" class="btn ghost" data-bulkown aria-haspopup="true" ${n ? "" : "disabled"}>Copies I own</button>`;
 }
+// which copies of the chosen books you own: the menu stays open, so a book can be marked both in print and as an e-book
+let ownIds = [];
+// messages (and their Undo) sit above the bar, and above this menu while it's open, so neither is covered
+function liftToast() {
+  const bar = $("#bulk"), top = popFor === "own-copies" ? pop : bar;
+  if (!bar.hidden) document.body.style.setProperty("--lift", Math.round(innerHeight - top.getBoundingClientRect().top + 12) + "px");
+}
+function openOwn(ids, anchor) { closePop(); ownIds = ids; popFor = "own-copies"; renderOwn(); place(anchor);
+  // the bar stays put when the page scrolls, so its menu does too, just above it
+  pop.style.position = "fixed"; pop.style.left = parseFloat(pop.style.left) - scrollX + "px"; pop.style.top = $("#bulk").getBoundingClientRect().top - pop.offsetHeight - 10 + "px";
+  renderOwn(); liftToast(); }
+function renderOwn() {
+  const bs = ownIds.map(id => library.get(id)).filter(Boolean), at = document.activeElement?.dataset.owncopy || "print";
+  pop.innerHTML = `<p class="ph">I own ${bs.length === 1 ? `“${esc(bs[0].title)}”` : `these ${bs.length} books`} as</p><div class="opts multi">${Object.entries(COPIES).map(([k, l]) => {
+    const n = bs.filter(b => (b.copies || []).includes(k)).length, all = n === bs.length;
+    return `<button type="button" class="opt" data-owncopy="${k}" aria-pressed="${all ? "true" : n ? "mixed" : "false"}"><span>${l}</span><small>${all ? "All" : n ? `${n} of ${bs.length}` : "None"}</small></button>`; }).join("")}</div>`;
+  pop.querySelector(`[data-owncopy="${at}"]`).focus({ preventScroll: true }); // drawn again after each change: the keyboard stays where it was
+}
+pop.addEventListener("click", e => {
+  const t = e.target.closest("[data-owncopy]"); if (!t) return;
+  const r = library.act("own", ownIds, { copy: t.dataset.owncopy, on: t.getAttribute("aria-pressed") !== "true" });
+  toast(r.message, r.ok); renderOwn();
+});
 $("#bulk").addEventListener("click", e => {
   if (e.target.closest("[data-bulkfin]")) return openFinish([...ui.picked], e.target.closest("[data-bulkfin]"));
+  const own = e.target.closest("[data-bulkown]"); if (own) return popFor === "own-copies" ? closePop() : openOwn([...ui.picked], own);
   const t = e.target.closest("[data-bulk],[data-all],[data-none]"); if (!t) return;
   if ("all" in t.dataset || "none" in t.dataset) { ui.picked = "all" in t.dataset ? result.items.map(b => b.id) : []; keepUI(); stage.querySelectorAll(".irow").forEach(r => r.classList.toggle("picked", "all" in t.dataset)); return bulkBar(); }
   const r = library.act(t.dataset.bulk, ui.picked); ui.picked = []; keepUI(); toast(r.message, r.ok);

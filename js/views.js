@@ -3,14 +3,14 @@
 //   result comes from query.run(); ui holds per-view settings (cover size, selection, expanded groups).
 //   highlight(ids) dims every other book on the stage (the key uses it); null clears it.
 //   Hovering or focusing a book on the shelf or the timeline shows a card with what its spine can't fit.
-import { createShelf } from "./shelf.js?v=fbed199910";
-import { STATUS, ownFinish, fmtFinished, ownedLine } from "./library.js?v=fbed199910";
-import { createRoomViews } from "./roomviews.js?v=fbed199910";
-import { clothOf } from "./covers.js?v=fbed199910";
-import { sortOf } from "./query.js?v=fbed199910";
-import { estimate } from "./defer.js?v=fbed199910";
-import { layoutOf } from "./state.js?v=fbed199910";
-import { view as starView, input as starInput } from "./stars.js?v=fbed199910";
+import { createShelf } from "./shelf.js?v=7169083fc3";
+import { STATUS, ownFinish, fmtFinished, ownedLine, ownedSay } from "./library.js?v=7169083fc3";
+import { createRoomViews } from "./roomviews.js?v=7169083fc3";
+import { clothOf } from "./covers.js?v=7169083fc3";
+import { sortOf } from "./query.js?v=7169083fc3";
+import { estimate } from "./defer.js?v=7169083fc3";
+import { layoutOf } from "./state.js?v=7169083fc3";
+import { view as starView, input as starInput } from "./stars.js?v=7169083fc3";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
@@ -36,7 +36,7 @@ export function createViews({ covers, onOpen }) {
     talk.innerHTML = `<b>${esc(b.title)}</b><span class="ta">${esc(b.author || "")}</span>
       <span class="tkm"><i class="tsw" style="${covers.paint(b)}"></i>${esc(b.category || "Other")}</span>
       <span class="tkm"><i class="pill ${b.status}">${STATUS[b.status]}</i>${stars(b.rating)}${b.favorite ? `<span class="tfav">Favourite</span>` : ""}</span>
-      <span class="tkm dim">${[b.series ? `${b.series}${b.seriesIndex ? " " + b.seriesIndex : ""}` : "", yr(y), p ? p + " pages" : ""].filter(Boolean).map(esc).join(", ")}</span>`;
+      <span class="tkm dim">${[b.series ? `${b.series}${b.seriesIndex ? " " + b.seriesIndex : ""}` : "", yr(y), p ? p + " pages" : ""].filter(Boolean).map(esc).join(", ")}</span>${ownedLine(b) ? `<span class="tkm dim">I own it: ${esc(ownedLine(b))}</span>` : ""}`;
     const r = el.getBoundingClientRect(), w = talk.offsetWidth || 260;
     const x = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2));
     const above = r.top - talk.offsetHeight - 14 > 70;
@@ -71,8 +71,8 @@ export function createViews({ covers, onOpen }) {
   // ---------- covers ----------
   function coversView(el, r, st, ui) {
     el.innerHTML = r.groups.map(g => `<section class="cgroup">${head(g, g.books.length)}
-      <div class="wall" style="--cs:${ui.size}px">${capped(g, ui).map(b => `<button type="button" class="tile" data-book="${esc(b.id)}" style="${covers.paint(b)}" aria-label="${esc(b.title)} by ${esc(b.author)}">
-        <span class="tl">${covers.front(b)}<i class="glare"></i>${covers.codes.digitalOnly(b) ? `<i class="tdig">${(b.copies || []).includes("ebook") ? "E-book" : "Audiobook"}</i>` : ""}${b.status === "reading" ? `<i class="prog" style="--p:${b.pages ? Math.min(100, Math.round(100 * (b.currentPage || 0) / b.pages)) : 0}%"></i>` : ""}</span>
+      <div class="wall" style="--cs:${ui.size}px">${capped(g, ui).map(b => `<button type="button" class="tile" data-book="${esc(b.id)}" style="${covers.paint(b)}" aria-label="${esc(b.title)} by ${esc(b.author)}${ownedSay(b)}">
+        <span class="tl">${covers.front(b)}<i class="glare"></i>${ownedLine(b) ? `<i class="tdig ${covers.codes.ownClass(b)}">${ownedLine(b)}</i>` : ""}${b.status === "reading" ? `<i class="prog" style="--p:${b.pages ? Math.min(100, Math.round(100 * (b.currentPage || 0) / b.pages)) : 0}%"></i>` : ""}</span>
         <span class="cap"><b>${esc(b.title)}</b><span>${esc(b.author)}</span>${b.rating ? starView(b.rating, "st") : ""}</span></button>`).join("")}</div>${more(g, ui)}</section>`).join("");
     estimate(el, ".cgroup", ".tile");   // off-screen groups skip layout (defer.js)
     el.onpointermove = e => {
@@ -143,7 +143,7 @@ export function createViews({ covers, onOpen }) {
     el.innerHTML = bs.length ? `<div class="river" tabindex="0" aria-label="Timeline, scroll sideways"><div class="rv" style="width:${W}px">
       ${eras.map(([a, b, l], i) => `<div class="era${i % 2 ? " alt" : ""}" style="left:${X(a)}px;width:${Math.max(0, X(b) - X(a))}px"><span title="${esc(l)}">${esc(l)}</span></div>`).join("")}
       ${ticks.map(([t, l]) => `<div class="tick" style="left:${X(t)}px"><span>${esc(l)}</span></div>`).join("")}
-      ${placed.map(({ b, x, w }) => `<button type="button" class="tspine s-${b.status} ${covers.codes.era(b) ? "e-" + covers.codes.era(b) : ""}" data-book="${esc(b.id)}" style="left:${x}px;${covers.paint(b)};width:${w}px;height:${Math.round(covers.dims(b).h * 0.9)}px" aria-label="${esc(b.title)}, ${esc(fin ? r.fin(b) : yr(covers.yearOf(b)))}"><span>${esc(String(b.title).split(":")[0])}</span>${covers.codes.marks(b)}</button>`).join("")}
+      ${placed.map(({ b, x, w }) => `<button type="button" class="tspine s-${b.status} ${covers.codes.era(b) ? "e-" + covers.codes.era(b) : ""} ${covers.codes.ownClass(b)}" data-book="${esc(b.id)}" style="left:${x}px;${covers.paint(b)};width:${w}px;height:${Math.round(covers.dims(b).h * 0.9)}px" aria-label="${esc(b.title)}, ${esc(fin ? r.fin(b) : yr(covers.yearOf(b)))}${ownedSay(b)}"><span>${esc(String(b.title).split(":")[0])}</span>${covers.codes.marks(b)}</button>`).join("")}
     </div></div>${r.items.length > bs.length ? `<p class="hint">${r.items.length - bs.length} of these books have no ${fin ? "finish date" : "year"} and aren't on the timeline.</p>` : ""}`
       : `<p class="empty">None of these books has a ${fin ? "finish date" : "year written"} yet.</p>`;
     const river = el.querySelector(".river"); if (!river) return;

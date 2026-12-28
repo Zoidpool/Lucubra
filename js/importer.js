@@ -6,10 +6,10 @@
 //   lastCopy() is the day a copy was last downloaded; onDownload() saves a copy of the library as it is now; remember(records, { over }) is source.js's.
 //   render draws the sheet into el; the file is read in this browser (exports.js) and never sent anywhere.
 //   Importing is one library.act("import"), so one Undo takes it all back. onDone(result) runs after an import.
-import { readExport } from "./exports.js?v=fbed199910";
-import { readBackup } from "./backup.js?v=fbed199910";
-import { STATUS, fmtFinished, dayDiff, today } from "./library.js?v=fbed199910";
-import { STARTERS, starterBooks } from "./starters.js?v=fbed199910";
+import { readExport } from "./exports.js?v=7169083fc3";
+import { readBackup } from "./backup.js?v=7169083fc3";
+import { STATUS, fmtFinished, dayDiff, today, ownedLine } from "./library.js?v=7169083fc3";
+import { STARTERS, starterBooks } from "./starters.js?v=7169083fc3";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const n0 = n => n.toLocaleString("en-GB");
@@ -23,7 +23,7 @@ export function createImporter({ library, toast, onDone, onDownload = null, reme
   function render(el) {
     const dry = read && read.books.length ? library.act("import", null, { books: read.books, dry: true }) : null;
     const gapsList = dry?.gaps || [], go = (dry?.added || 0) + (fill ? gapsList.length : 0);
-    const gapText = g => [g.finishedDate ? `finished ${fmtFinished(g.finishedDate)}` : "", g.rating ? `${g.rating} star${g.rating > 1 ? "s" : ""}` : "", g.reads ? `${g.reads.length} more read${g.reads.length > 1 ? "s" : ""}: ${g.reads.map(r => fmtFinished(r.finished, "plain")).join(", ")}` : ""].filter(Boolean).join(", ");
+    const gapText = g => [g.finishedDate ? `finished ${fmtFinished(g.finishedDate)}` : "", g.rating ? `${g.rating} star${g.rating > 1 ? "s" : ""}` : "", g.reads ? `${g.reads.length} more read${g.reads.length > 1 ? "s" : ""}: ${g.reads.map(r => fmtFinished(r.finished, "plain")).join(", ")}` : "", g.copies ? `owned: ${ownedLine(g)}` : ""].filter(Boolean).join(", ");
     const counts = dry?.ok ? Object.entries(dry.books.reduce((m, b) => ((m[b.status] = (m[b.status] || 0) + 1), m), {})) : [];
     const shelves = dry?.ok ? [...new Set(dry.books.map(b => b.category))] : [];
     el.innerHTML = `<div class="im-head"><h2>Bring your library</h2>
@@ -48,7 +48,7 @@ export function createImporter({ library, toast, onDone, onDownload = null, reme
           ${dry.already ? `<p class="hint">${dry.already === 1 ? "One book you already have stays" : `${books(dry.already)} you already have stay`} as you have ${dry.already === 1 ? "it" : "them"}${gapsList.length ? ", except for what's missing below" : ""}.</p>` : ""}
           ${gapsList.length ? `<label class="im-fill"><input type="checkbox" data-im-fill${fill ? " checked" : ""}> Fill in what ${gapsList.length === 1 ? "one of your books is" : `${n0(gapsList.length)} of your books are`} missing</label>
             <ul class="im-gaps">${gapsList.map(g => `<li>${esc(g.title)} <small>${esc(gapText(g))}</small></li>`).join("")}</ul>
-            <p class="hint">Only empty spaces are filled: a finish date where yours has none, stars where you gave none. Nothing you set is changed.</p>` : ""}`
+            <p class="hint">Only empty spaces are filled: a finish date where yours has none, stars where you gave none, the copy you own where none is marked. Nothing you set is changed.</p>` : ""}`
           : `<h3>Nothing to add</h3><p class="hint">${esc(dry?.message || read.problems[0]?.why || "That file had no books in it.")}</p>`}
         ${read.problems.length && read.books.length ? `<p class="hint">${n0(read.problems.length)} row${read.problems.length === 1 ? "" : "s"} had no title or author and will be left out.</p>` : ""}
         ${dry?.ok && go ? `<div class="row"><button type="button" class="btn ink" data-im-go>${dry.added ? `Import ${books(dry.added)}` : `Fill in ${books(gapsList.length)}`}${dry.added && fill && gapsList.length ? ` and fill in ${n0(gapsList.length)}` : ""}</button><span class="hint">One Undo takes it all back.</span></div>` : ""}

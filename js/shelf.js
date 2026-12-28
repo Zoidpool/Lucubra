@@ -6,10 +6,12 @@
 //    run of shelves with a divider before each.
 //  - foldable groups get a data-fold control (the divider, or a button by the title); a folded group shows its divider or
 //    title with a tucked-away note and no books. The caller handles the click and decides what is folded.
-//  - Every spine carries the codes.js marks and an era binding (raised ribs, dark label or plain cloth).
+//  - Every spine carries the codes.js marks, an era binding (raised ribs, dark label or plain cloth) and the copies you own (codes.ownClass).
 //  - Arrow keys move along the shelf; Home and End jump to its ends.
 //  - Hover pulls a book out and turns its cover toward you; neighbours lean away (pure CSS, :has()).
 //  - The whole case tilts a little toward the pointer. Nothing here uses overflow on a 3D parent (it would flatten the 3D).
+
+import { ownedSay } from "./library.js?v=7169083fc3";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -28,9 +30,9 @@ export function face(bk) {
 export function bookHTML(b, covers, extra = "") {
   const { h, t, w } = covers.dims(b);
   const era = covers.codes.era(b);
-  const cls = ["bk", "s-" + b.status, era && "e-" + era, b.favorite && "fav", b.status === "reading" && "rd", b.status === "recommended" && "wish", b.rating === 5 && "five", covers.codes.digitalOnly(b) && "m-digital", ...covers.codes.markClasses(b), extra].filter(Boolean).join(" ");
+  const cls = ["bk", "s-" + b.status, era && "e-" + era, b.favorite && "fav", b.status === "reading" && "rd", b.status === "recommended" && "wish", b.rating === 5 && "five", covers.codes.ownClass(b), ...covers.codes.markClasses(b), extra].filter(Boolean).join(" ");
   faces.set(b.id, () => covers.front(b));
-  return `<button class="${cls}" data-book="${esc(b.id)}" style="--h:${h}px;--t:${t}px;--w:${w}px;${covers.paint(b)}" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}">
+  return `<button class="${cls}" data-book="${esc(b.id)}" style="--h:${h}px;--t:${t}px;--w:${w}px;${covers.paint(b)}" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}${ownedSay(b)}">
     <span class="bx"><span class="f sp">${covers.spine(b)}</span></span>
   </button>`;
 }
@@ -39,8 +41,8 @@ export function bookHTML(b, covers, extra = "") {
 export function layHTML(b, covers, i) {
   const { h, t } = covers.dims(b), era = covers.codes.era(b);
   const hs = [...String(b.id)].reduce((n, c) => n * 31 + c.charCodeAt(0) | 0, 7);
-  const cls = ["lay", "s-" + b.status, era && "e-" + era, b.favorite && "fav", covers.codes.digitalOnly(b) && "m-digital", ...covers.codes.markClasses(b)].filter(Boolean).join(" ");
-  return `<button class="${cls}" data-book="${esc(b.id)}" style="--h:${h}px;--t:${t}px;--dx:${(hs % 13) - 6}px;--rot:${((hs >> 4) % 5 - 2) * .5}deg;--i:${i};${covers.paint(b)}" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}">
+  const cls = ["lay", "s-" + b.status, era && "e-" + era, b.favorite && "fav", covers.codes.ownClass(b), ...covers.codes.markClasses(b)].filter(Boolean).join(" ");
+  return `<button class="${cls}" data-book="${esc(b.id)}" style="--h:${h}px;--t:${t}px;--dx:${(hs % 13) - 6}px;--rot:${((hs >> 4) % 5 - 2) * .5}deg;--i:${i};${covers.paint(b)}" aria-label="${esc(b.title)} by ${esc(b.author || "unknown")}${ownedSay(b)}">
     <span class="sp">${covers.spine(b)}</span></button>`;
 }
 

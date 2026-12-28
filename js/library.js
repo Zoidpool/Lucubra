@@ -11,12 +11,19 @@
 //    files, or this browser's storage); memoryStore below is for tests.
 //  - facts you change with "edit" are marked as yours (book.from[field] = "you"); "fill" sets facts found by the catalogue.
 
-import { FACTS } from "./records.js?v=fbed199910";
+import { FACTS } from "./records.js?v=7169083fc3";
 
 export const STATUS = { read: "Read", reading: "Reading", "to-read": "Up next", recommended: "Wishlist", dismissed: "Set aside" };
 // the copies you own of a book (book.copies, a list; empty or missing = you don't own it): physical or digital
 export const COPIES = { print: "Print", ebook: "E-book", audio: "Audiobook" };
-export const ownedLine = b => (b.copies || []).filter(c => COPIES[c]).map(c => COPIES[c].toLowerCase()).join(" and ");
+export const ownedLine = b => (b.copies || []).filter(c => COPIES[c]).map(c => COPIES[c].toLowerCase()).join(", ").replace(/, ([^,]*)$/, " and $1");
+// the same for a screen reader, to end a book's label with ("" when you don't own it)
+export const ownedSay = b => (ownedLine(b) ? `, owned: ${ownedLine(b)}` : "");
+// how you own it, as one answer: "print", "both" (print and digital), "ebook" or "audio" (no print copy), "" (not owned)
+export const ownKind = b => {
+  const c = b.copies || [], digital = c.includes("ebook") ? "ebook" : c.includes("audio") ? "audio" : "";
+  return c.includes("print") ? (digital ? "both" : "print") : digital;
+};
 
 export const today = () => {
   const d = new Date();
@@ -258,10 +265,10 @@ export function createLibrary(initial, store) {
     rate(b, { rating }) { b.rating = b.rating === rating ? null : rating; return b.rating ? `Rated ${+(+b.rating).toFixed(2)} of 5` : "Rating cleared"; },
     react(b, { reaction }) { b.reaction = b.reaction === reaction ? null : reaction; return "Noted"; },
     favourite(b) { b.favorite = !b.favorite; return b.favorite ? "Added to favourites" : "Removed from favourites"; },
-    own(b, { copy }) {
+    own(b, { copy, on }) { // on: true or false sets it (many books at once); left out, it switches
       if (!COPIES[copy]) return null;
       const has = new Set(b.copies || []);
-      has.has(copy) ? has.delete(copy) : has.add(copy);
+      (on ?? !has.has(copy)) ? has.add(copy) : has.delete(copy);
       b.copies = Object.keys(COPIES).filter(c => has.has(c));
       if (!b.copies.length) delete b.copies;
       return has.has(copy) ? `Owned as ${copy === "print" ? "a print copy" : copy === "ebook" ? "an e-book" : "an audiobook"}` : `No ${COPIES[copy].toLowerCase()} copy any more`;
@@ -312,7 +319,7 @@ export function createLibrary(initial, store) {
         if (!n?.title?.trim() || !n?.author?.trim()) continue;
         const have = byKey.get(key(n)) || (n.isbns || []).map(i => byIsbn.get(i)).find(Boolean);
         if (have) {
-          // only what your copy is missing: a finish date on a book you've read, stars on a book with none; never a change
+          // only what your copy is missing: a finish date on a book you've read, stars on a book with none, the copies you own when none is marked; never a change
           const add = {};
           if (have.status === "read" && n.status === "read" && !have.finishedDate && n.finishedDate) add.finishedDate = n.finishedDate;
           if (have.status === "read" && !have.reads) {
@@ -320,6 +327,7 @@ export function createLibrary(initial, store) {
             const listed = (n.reads || []).filter(r => r.finished), more = listed.length ? [...listed, ...(n.status === "read" && n.finishedDate ? [{ ...(n.startedDate ? { started: n.startedDate } : {}), finished: n.finishedDate }] : [])].filter(r => !same(r.finished)) : [];
             if (more.length) add.reads = more;
           }
+          if (!have.copies?.length && n.copies?.length) add.copies = n.copies;
           if (have.rating == null && n.rating && (have.status === "read" || have.status === "reading")) add.rating = n.rating;
           if (Object.keys(add).length) gaps.push([have, add]);
           continue;
@@ -384,6 +392,7 @@ export function createLibrary(initial, store) {
       emit({ type: action, ids: id }); scheduleSave();
       const n = `${bs.length} book${bs.length === 1 ? "" : "s"}`;
       return { ok: true, message: action === "finished" ? (payload.date ? `${n} finished ${fmtFinished(payload.date)}` : `Cleared the finish date of ${n}`)
+        : action === "own" ? (payload.on ? `${n} marked as owned: ${COPIES[payload.copy].toLowerCase()}` : `${COPIES[payload.copy]} copy taken off ${n}`)
         : action === "fill" ? `Added details to ${n}` : `${n} moved` };
     }
     const b = get(id), fn = ACTIONS[action];

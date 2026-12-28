@@ -16,8 +16,8 @@
 //   fromHash(str) -> state, toHash(state) -> str     state is a plain object: { s, c, a, era, len, st, react, fv, nt, l, ser, fin, q, g, o, od, v, ax, cb, ar, cv }
 //   run(books, state, { covers, tasteFor }) -> { items, groups: [{ label, books }], counts: { facet: { c: { value: n }, opts } }, total, taste }
 // Everything is pure: same books, state and helpers, same answer. Nothing is kept between calls.
-import { finishedOn, ownFinish, finishDates, hasRead, fmtFinished, STATUS, COPIES, MONTHS } from "./library.js?v=fbed199910";
-import { LISTS } from "./taste.js?v=fbed199910";
+import { finishedOn, ownFinish, finishDates, hasRead, fmtFinished, STATUS, COPIES, MONTHS, ownKind } from "./library.js?v=7169083fc3";
+import { LISTS } from "./taste.js?v=7169083fc3";
 
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const Y = new Date().getFullYear();
@@ -89,8 +89,12 @@ export const FACETS = {
   own: { label: "Owned", any: "owned or not", section: "reading", multi: true,
     many: (vs, ps) => vs.includes("none") ? or(ps) : "that I own " + or(ps.map(p => p.replace(/^that I own /, ""))),
     options: () => [opt("print", "that I own in print", "In print"), opt("digital", "that I own digitally", "Digital (e-book or audio)"),
-      opt("ebook", "that I own as an e-book", "E-book"), opt("audio", "that I own as an audiobook", "Audiobook"), opt("none", "that I don't own", "Not owned")],
-    test: (b, v) => { const c = (b.copies || []).filter(x => COPIES[x]); return v === "none" ? !c.length : v === "digital" ? c.some(x => x !== "print") : c.includes(v); } },
+      opt("ebook", "that I own as an e-book", "E-book"), opt("audio", "that I own as an audiobook", "Audiobook"), opt("both", "that I own both in print and digitally", "Both print and digital"), opt("none", "that I don't own", "Not owned")],
+    // picked from the colour key ("Show only …"), so they match one colour exactly; the menu lists one only while it's picked
+    name: v => ({ "print-only": opt(v, "that I own only in print", "Only in print"), "ebook-only": opt(v, "that I own as an e-book but not in print", "E-book, not in print"),
+      "audio-only": opt(v, "that I own only as an audiobook", "Only as an audiobook") }[v]),
+    test: (b, v) => { const c = (b.copies || []).filter(x => COPIES[x]); return v === "none" ? !c.length : v === "digital" ? c.some(x => x !== "print")
+      : v === "both" || v.endsWith("-only") ? ownKind(b) === v.replace("-only", "") : c.includes(v); } },
   fv: { label: "Favourites", any: "favourite or not", section: "reading", options: () => [opt("1", "marked as a favourite", "Favourites")], test: b => !!b.favorite },
   nt: { label: "My notes", any: "with or without notes", section: "reading", options: () => [opt("1", "with my notes", "With my notes"), opt("0", "without notes", "Without notes")],
     test: (b, v) => !!(b.thoughts || (b.quotes || []).length) === (v === "1") },
@@ -222,6 +226,7 @@ export function run(books, st, helpers = {}) {
   for (const k of Object.keys(FACETS)) {
     const f = FACETS[k]; if (f.text) continue;
     const base = base1[k] || hits, opts = f.options(base.length ? base : books), c = {};
+    if (f.name && !f.of) for (const v of vals(k, st[k])) if (!opts.some(o => o[0] === v) && f.name(v)) opts.push(f.name(v)); // a picked value the menu doesn't list can still be unpicked there
     if (f.of) {
       const n = new Map();
       for (const b of base) for (const v of f.of(b)) n.set(v, (n.get(v) || 0) + 1);
