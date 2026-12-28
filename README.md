@@ -16,6 +16,16 @@ Press **Bring your own library** and choose an export file:
 
 The file is read in your browser and never uploaded. Your library is kept in this browser only (its own storage); clearing the site's data removes it. Use **Download** in the app to keep a copy, and choose that file under **Bring my library** to restore it.
 
+## Install it as an app
+
+Lucubra can sit on your home screen or in your apps, in its own window, and open without internet. Open **Your profile** (the round button at the top right; on a phone, under **More**) or:
+
+- **Android:** open the site in Chrome, then its menu, then Install or Add to Home screen
+- **iPhone and iPad:** open it in Safari, press Share, then Add to Home Screen. The app there has its own shelves: download a copy in Safari first if you already have some, and restore it in the app
+- **Windows, Mac, Linux:** in Chrome or Edge, use the install icon in the address bar
+
+Your books are only on that device, so download a copy now and then; Lucubra reminds you.
+
 ## Feedback
 
 Something broken, missing or confusing? [Tell me here](https://github.com/Zoidpool/Lucubra/issues/new?template=feedback.yml). It's public, and you need a free GitHub account.
@@ -28,6 +38,7 @@ Something broken, missing or confusing? [Tell me here](https://github.com/Zoidpo
 - `data/stacks.json`: a list of well-known books, authors and series, from Open Library and Wikidata (both CC0), used to suggest books and fill in details
 - `data/sample.json`: the sample library
 - `preview.png`: the picture shown when a link to the site is shared
+- `manifest.webmanifest`, `icons/`, `sw.js`: what makes it installable, and able to open without internet
 - `fonts/`: the typefaces (SIL Open Font License, see `fonts/OFL.txt`)
 
 See [PRIVACY.md](PRIVACY.md) for what, if anything, leaves your browser.

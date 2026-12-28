@@ -6,6 +6,10 @@
 <meta name="description" content="Lucubra: your books on shelves you can walk along. Import from Goodreads, StoryGraph or a CSV; everything stays in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312201a'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-size='22' text-anchor='middle' fill='%23ecd393'%3EL%3C/text%3E%3C/svg%3E">
 <title>Lucubra</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="theme-color" content="#12201a">
+<meta name="apple-mobile-web-app-title" content="Lucubra">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lucubra">
 <meta property="og:title" content="Lucubra: your books, on shelves you can walk along">
@@ -16,43 +20,46 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A shelf of cloth-bound books under the name Lucubra">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="fonts/fonts.css?v=16ff30921b">
+<link rel="stylesheet" href="fonts/fonts.css?v=59c37d5daa">
+<script>addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.installOffer=e;dispatchEvent(new Event("installoffer"))})</script><!-- js/install.js -->
 <!-- fetch every script at once, not one import after another (tests/preload.test.mjs keeps the list complete), and the library
      data with them unless this browser has a library of its own. The public build swaps in the sample (tools/build_site.py). -->
-<link rel="modulepreload" href="js/arrange.js?v=16ff30921b">
-<link rel="modulepreload" href="js/backup.js?v=16ff30921b">
-<link rel="modulepreload" href="js/catalogue.js?v=16ff30921b">
-<link rel="modulepreload" href="js/codes.js?v=16ff30921b">
-<link rel="modulepreload" href="js/covers.js?v=16ff30921b">
-<link rel="modulepreload" href="js/cursor.js?v=16ff30921b">
-<link rel="modulepreload" href="js/defer.js?v=16ff30921b">
-<link rel="modulepreload" href="js/exports.js?v=16ff30921b">
-<link rel="modulepreload" href="js/flip.js?v=16ff30921b">
-<link rel="modulepreload" href="js/gaps.js?v=16ff30921b">
-<link rel="modulepreload" href="js/importer.js?v=16ff30921b">
-<link rel="modulepreload" href="js/keep.js?v=16ff30921b">
-<link rel="modulepreload" href="js/library.js?v=16ff30921b">
-<link rel="modulepreload" href="js/name.js?v=16ff30921b">
-<link rel="modulepreload" href="js/prefs.js?v=16ff30921b">
-<link rel="modulepreload" href="js/query.js?v=16ff30921b">
-<link rel="modulepreload" href="js/reader.js?v=16ff30921b">
-<link rel="modulepreload" href="js/records.js?v=16ff30921b">
-<link rel="modulepreload" href="js/roomlayout.js?v=16ff30921b">
-<link rel="modulepreload" href="js/rooms.js?v=16ff30921b">
-<link rel="modulepreload" href="js/roomviews.js?v=16ff30921b">
-<link rel="modulepreload" href="js/shelf.js?v=16ff30921b">
-<link rel="modulepreload" href="js/site.js?v=16ff30921b">
-<link rel="modulepreload" href="js/sound.js?v=16ff30921b">
-<link rel="modulepreload" href="js/source.js?v=16ff30921b">
-<link rel="modulepreload" href="js/stacks.js?v=16ff30921b">
-<link rel="modulepreload" href="js/stars.js?v=16ff30921b">
-<link rel="modulepreload" href="js/starters.js?v=16ff30921b">
-<link rel="modulepreload" href="js/state.js?v=16ff30921b">
-<link rel="modulepreload" href="js/taste.js?v=16ff30921b">
-<link rel="modulepreload" href="js/timer.js?v=16ff30921b">
-<link rel="modulepreload" href="js/triage.js?v=16ff30921b">
-<link rel="modulepreload" href="js/views.js?v=16ff30921b">
-<script>try{if(!(localStorage.getItem("library-v1")||localStorage.getItem("library-v1-at"))||/[?&]sample\b/.test(location.search))for(const u of ["data/sample.json?v=16ff30921b"])document.head.append(Object.assign(document.createElement("link"),{rel:"preload",as:"fetch",crossOrigin:"anonymous",href:u}))}catch{}</script>
+<link rel="modulepreload" href="js/arrange.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/backup.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/catalogue.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/codes.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/covers.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/cursor.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/defer.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/exports.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/flip.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/gaps.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/importer.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/install.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/keep.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/library.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/name.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/prefs.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/profile.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/query.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/reader.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/records.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/roomlayout.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/rooms.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/roomviews.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/shelf.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/site.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/sound.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/source.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/stacks.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/stars.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/starters.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/state.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/taste.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/timer.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/triage.js?v=59c37d5daa">
+<link rel="modulepreload" href="js/views.js?v=59c37d5daa">
+<script>try{if(!(localStorage.getItem("library-v1")||localStorage.getItem("library-v1-at"))||/[?&]sample\b/.test(location.search))for(const u of ["data/sample.json?v=59c37d5daa"])document.head.append(Object.assign(document.createElement("link"),{rel:"preload",as:"fetch",crossOrigin:"anonymous",href:u}))}catch{}</script>
 <style>
 :root{
   --wall:#12201a; --wall2:#1b2f26; --wood:#2e1a0f; --wood2:#4d2e1a; --wood3:#6b4226;
@@ -561,6 +568,19 @@ body.fresh .stage2{min-height:0}
 .start h1{margin:0;font:400 clamp(30px,4vw,52px)/1.1 var(--fell);color:var(--brass2)}
 .start>p{margin:10px 0 0;max-width:60ch;font:18px/1.45 var(--book);color:var(--sage)}
 .start>p a{color:var(--brass2)}
+.st-name{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:22px}
+.st-name label{font:italic 20px var(--fell-i);color:var(--paper)}
+.st-name input,.pf-who input{min-height:46px;width:min(340px,100%);padding:0 18px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.07);color:var(--paper);font:18px var(--book)}
+.st-name input::placeholder,.pf-who input::placeholder{color:var(--sage);opacity:1}
+.st-name input:focus-visible,.pf-who input:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}
+.st-name .hint{color:var(--sage)}
+/* the profile sheet (profile.js) */
+.pf{max-width:760px;margin:0 auto}.pf h2{margin:0 0 6px;font:400 38px/1.1 var(--fell);color:var(--brass2)}
+.pf-box{padding:20px 0;border-top:1px solid var(--line)}.pf h2+.pf-box{border-top:0}
+.pf-box h3{margin:0 0 6px;font:400 24px/1.2 var(--fell);color:var(--paper)}.pf-box p{margin:0 0 10px;max-width:62ch;font:17px/1.45 var(--book)}
+.pf-box p.hint{font:15px/1.4 var(--ui)}.pf-box p:empty{display:none}.pf-box .row{margin-top:12px;gap:10px}.pf-box .row+.hint{margin-top:12px}
+.pf-who label{display:block;margin-bottom:6px}.pf-who .hint{margin-top:8px}.pf-sum{margin-bottom:0!important;color:var(--brass2)}
+#me{width:40px;padding:0;justify-content:center;font:400 21px/1 var(--fell);border-color:var(--brass);color:var(--brass2)}#me svg{width:20px;height:20px}
 .st-ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;margin-top:28px;padding:0 14px;border-bottom:16px solid var(--wood2);box-shadow:0 18px 24px -18px rgba(0,0,0,.7)}
 .st-way{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:20px 20px 22px;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:rgba(255,255,255,.05);color:var(--paper);transition:border-color .2s,background .2s}
 .st-way b{font:400 25px/1.15 var(--fell)}
@@ -642,7 +662,7 @@ dialog.sheet{width:min(1240px,96vw);max-width:none;max-height:92vh;margin:auto;p
 dialog.sheet[open]{animation:sheetIn .4s cubic-bezier(.2,.8,.2,1)}
 @keyframes sheetIn{from{opacity:0;transform:translateY(40px) scale(.98)}}
 dialog.sheet::backdrop{background:rgba(5,9,7,.7);backdrop-filter:blur(4px)}
-.shut2{position:sticky;top:0;float:right;z-index:5;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#0d1813;color:var(--brass2);font-size:24px;line-height:1}
+.shut2{position:sticky;top:0;float:right;z-index:5;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#0d1813;color:#ecd393;font-size:24px;line-height:1}
 .sheet .hint{color:var(--sage)}.sheet .lbl{color:var(--sage)}
 .sheet .btn.ink{background:var(--brass);color:var(--ink);border-color:var(--brass)}
 
@@ -1146,6 +1166,7 @@ body[data-room=stack] .yside{background:rgba(255,255,255,.22)}body[data-room=sta
 .bar .tools{flex:none}
 .bar{flex-wrap:wrap;row-gap:8px} /* the buttons take a second row when they don't fit (under ~1270 px "Add a book" ran off the screen) */
 .qpill{min-width:150px}
+@media (min-width:761px) and (max-width:1440px){.bar .tools{gap:6px}.tbtn{padding:0 12px}}  /* keeps the bar on one row on a laptop, with the profile button in it */
 @media (max-width:1640px) and (min-width:761px){.tbtn .lbl2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#search,#dice{padding:0 12px}}
 @media (min-width:761px){
   body:is([data-room=stack],[data-room=sky],[data-room=catalogue]){
@@ -1381,11 +1402,11 @@ body:has(.qin:hover) .cursor{opacity:0}
   body[data-room=catalogue] .roomsw button{gap:0}body[data-room=catalogue] .roomsw button span{max-width:0} /* its long name would take a row of its own */
   .qpill{flex:1 1 150px;min-width:0;height:40px;padding-left:12px}
   .bar .tools{order:5;width:auto;margin:0;flex-wrap:nowrap}
-  #swap,#dice,#gaps,#mute,.tbtn kbd{display:none}
+  #swap,#dice,#gaps,#mute,#me,.tbtn kbd{display:none}
   .lblp{display:inline}
   .tbtn{padding:0 14px}
   .fbar{padding-top:6px;padding-bottom:7px}.fbar .fpw.ph{display:inline-flex;margin:0;padding:0}
-  .banner{padding-top:7px;padding-bottom:9px;font-size:14.5px;line-height:1.35}.banner .pub-btn{margin:6px 0 0}.banner .bgo{display:block}
+  .banner{padding-top:7px;padding-bottom:9px;font-size:14.5px;line-height:1.35}.banner .pub-btn{margin:6px 8px 0 0;min-height:36px;padding:3px 16px}.banner .bgo{display:block}
   .hero{padding-top:14px}
   .query .how{display:none}
   .query{font-size:26px;line-height:1.2}
@@ -1447,6 +1468,7 @@ html.ylock{overflow:hidden}
     <button type="button" class="tbtn" id="dia" data-cue="Open">Diary</button>
     <button type="button" class="tbtn ink" id="add" data-cue="Add">Add a book</button>
     <button type="button" class="tbtn" id="mute" aria-label="Paper sounds" aria-pressed="true">Sound: on</button>
+    <button type="button" class="tbtn" id="me" data-cue="You" hidden></button>
   </div>
 </div>
 <div class="fbar" id="fbar" aria-label="Filters"></div>
@@ -1474,6 +1496,6 @@ html.ylock{overflow:hidden}
   <ul id="pal-list" role="listbox"></ul>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js?v=16ff30921b"></script>
+<script type="module" src="js/app.js?v=59c37d5daa"></script>
 </body>
 </html>

@@ -12,6 +12,9 @@ const NAMES = {
   goal:   { area: "local",   key: "ath-goal", own: true },           // the yearly reading goal (rooms.js, the diary)
   timer:  { area: "local",   key: "ath-candle", own: true },         // the reading session running now (timer.js)
   copied: { area: "local",   key: "ath-copied", own: true },         // the day you last downloaded a copy of your library (app.js)
+  since:  { area: "local",   key: "ath-since", own: true },          // the day of the first change since that copy (app.js, profile.js copyDue)
+  later:  { area: "local",   key: "ath-later", own: true },          // the day "Not now" was pressed on the suggestion to download a copy
+  name:   { area: "local",   key: "ath-name", own: true },           // your name, shown on your shelves and year cards (profile.js)
   mute:   { area: "local",   key: "ath-mute" },                      // paper sounds off (sound.js)
   google: { area: "local",   key: "google-books-key", raw: true },   // your own Google Books key, if you added one (app.js)
   ui:     { area: "session", key: "ath-ui2" },                       // view settings for this tab: size, open groups (app.js)

@@ -1,23 +1,24 @@
 // Views: four ways to lay out the same books. Every book element carries data-book, so flip.js can move it between views.
-// Interface: createViews({ covers, onOpen }) -> { render(el, result, state, ui), highlight(ids | null), find(id), spotlight(ids, id) }
+// Interface: createViews({ covers, onOpen, name }) -> { render(el, result, state, ui), highlight(ids | null), find(id), spotlight(ids, id) }
 //   result comes from query.run(); ui holds per-view settings (cover size, selection, expanded groups).
 //   highlight(ids) dims every other book on the stage (the key uses it); null clears it.
 //   Hovering or focusing a book on the shelf or the timeline shows a card with what its spine can't fit.
-import { createShelf } from "./shelf.js?v=16ff30921b";
-import { STATUS, ownFinish, fmtFinished, ownedLine, ownedSay } from "./library.js?v=16ff30921b";
-import { createRoomViews } from "./roomviews.js?v=16ff30921b";
-import { clothOf } from "./covers.js?v=16ff30921b";
-import { sortOf } from "./query.js?v=16ff30921b";
-import { estimate } from "./defer.js?v=16ff30921b";
-import { layoutOf } from "./state.js?v=16ff30921b";
-import { view as starView, input as starInput } from "./stars.js?v=16ff30921b";
+import { createShelf } from "./shelf.js?v=59c37d5daa";
+import { STATUS, ownFinish, fmtFinished, ownedLine, ownedSay } from "./library.js?v=59c37d5daa";
+import { whose } from "./profile.js?v=59c37d5daa";
+import { createRoomViews } from "./roomviews.js?v=59c37d5daa";
+import { clothOf } from "./covers.js?v=59c37d5daa";
+import { sortOf } from "./query.js?v=59c37d5daa";
+import { estimate } from "./defer.js?v=59c37d5daa";
+import { layoutOf } from "./state.js?v=59c37d5daa";
+import { view as starView, input as starInput } from "./stars.js?v=59c37d5daa";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
 const CAP = 96;
 const finLabel = f => fmtFinished(f, "short");
 
-export function createViews({ covers, onOpen }) {
+export function createViews({ covers, onOpen, name = () => "" }) {
   const caseEl = document.createElement("div");
   const shelf = createShelf(caseEl, { covers, onOpen: (id, el) => onOpen(id, el) });
   const peek = document.createElement("div");
@@ -62,6 +63,7 @@ export function createViews({ covers, onOpen }) {
       tail: stacks ? "" : g.books.length > CAP && !ui.open.includes(g.label || "_") ? `<button type="button" class="more inrow" data-more="${esc(g.label || "_")}">+${g.books.length - CAP} more</button>` : "" }; });
     if (one && !labelled) groups[0].label = "";
     const merge = { title: one ? "Every book" : r.groups.length === 1 ? "One bookcase" : `${r.groups.length} ${NOUN[st.g] || "groups"}, one bookcase`, sub: `${r.total} book${r.total === 1 ? "" : "s"}` };
+    if (name() && !one) Object.assign(merge, { title: `${whose(name())} bookcase`, sub: `${r.groups.length} ${r.groups.length === 1 ? "shelf" : NOUN[st.g] || "groups"}, ${merge.sub}` });
     shelf.render(groups, { arrange: stacks ? "stacks" : labelled ? "labelled" : "upright", merge, width: Math.max(260, (el.clientWidth || 1000) - 96) });
     el.textContent = "";
     el.appendChild(caseEl);

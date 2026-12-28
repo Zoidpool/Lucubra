@@ -1,28 +1,30 @@
 // App: loads the data, keeps the query in the address, and wires the sentence, the views and the tools together.
-import { createLibrary, today, STATUS, ownFinish, hasRead, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT, COPIES } from "./library.js?v=16ff30921b";
-import { openLibrary, startOwnLibrary } from "./source.js?v=16ff30921b";
-import { createPrefs } from "./prefs.js?v=16ff30921b";
-import { SITE, siteLibrary } from "./site.js?v=16ff30921b";
-import { createCatalogue, browserCache } from "./catalogue.js?v=16ff30921b";
-import { createGaps } from "./gaps.js?v=16ff30921b";
-import { createImporter } from "./importer.js?v=16ff30921b";
-import { stacksInWorker } from "./stacks.js?v=16ff30921b";
-import { entry as nameEntry } from "./name.js?v=16ff30921b";
-import { makeTaste, pickWeighted } from "./taste.js?v=16ff30921b";
-import { createCovers, clothOf } from "./covers.js?v=16ff30921b";
-import { LISTS } from "./taste.js?v=16ff30921b";
-import { createReader } from "./reader.js?v=16ff30921b";
-import { sound } from "./sound.js?v=16ff30921b";
-import { createTimer, clock } from "./timer.js?v=16ff30921b";
-import { diary, acquire } from "./rooms.js?v=16ff30921b";
-import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=16ff30921b";
-import * as shelfArr from "./arrange.js?v=16ff30921b";
-import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor, layoutOf } from "./state.js?v=16ff30921b";
-import { createViews } from "./views.js?v=16ff30921b";
-import { morph, snapshot } from "./flip.js?v=16ff30921b";
-import { face } from "./shelf.js?v=16ff30921b";
-import { startCursor } from "./cursor.js?v=16ff30921b";
-import { createTriage } from "./triage.js?v=16ff30921b";
+import { createLibrary, today, STATUS, ownFinish, hasRead, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT, COPIES } from "./library.js?v=59c37d5daa";
+import { openLibrary, startOwnLibrary } from "./source.js?v=59c37d5daa";
+import { createPrefs } from "./prefs.js?v=59c37d5daa";
+import { SITE, siteLibrary } from "./site.js?v=59c37d5daa";
+import { createCatalogue, browserCache } from "./catalogue.js?v=59c37d5daa";
+import { createGaps } from "./gaps.js?v=59c37d5daa";
+import { createImporter } from "./importer.js?v=59c37d5daa";
+import { stacksInWorker } from "./stacks.js?v=59c37d5daa";
+import { entry as nameEntry } from "./name.js?v=59c37d5daa";
+import { makeTaste, pickWeighted } from "./taste.js?v=59c37d5daa";
+import { createCovers, clothOf } from "./covers.js?v=59c37d5daa";
+import { LISTS } from "./taste.js?v=59c37d5daa";
+import { createReader } from "./reader.js?v=59c37d5daa";
+import { sound } from "./sound.js?v=59c37d5daa";
+import { createTimer, clock } from "./timer.js?v=59c37d5daa";
+import { diary, acquire } from "./rooms.js?v=59c37d5daa";
+import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=59c37d5daa";
+import * as shelfArr from "./arrange.js?v=59c37d5daa";
+import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor, layoutOf } from "./state.js?v=59c37d5daa";
+import { createViews } from "./views.js?v=59c37d5daa";
+import { morph, snapshot } from "./flip.js?v=59c37d5daa";
+import { face } from "./shelf.js?v=59c37d5daa";
+import { startCursor } from "./cursor.js?v=59c37d5daa";
+import { createTriage } from "./triage.js?v=59c37d5daa";
+import { createProfile, cleanName, whose, copyDue, NAME_MAX } from "./profile.js?v=59c37d5daa";
+import { createInstall, inApp } from "./install.js?v=59c37d5daa";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -42,9 +44,9 @@ sound.keep(prefs);
 const library = createLibrary(books, store);
 // Import: one sheet to bring a whole library in (Goodreads, StoryGraph, LibraryThing, Libib or a spreadsheet); afterwards, show everything that arrived
 // or to put a downloaded copy back (backup.js)
-const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDownload: () => downloadLibrary(), lastCopy: () => prefs.get("copied"), remember: src.remember, onDone: r => { sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added && !r.restored) setTimeout(() => toast(`Added ${r.added} book${r.added === 1 ? "" : "s"}. Fill in the gaps can look up their missing details.`, true), 2600); } });
+const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDownload: () => downloadLibrary(), lastCopy: () => prefs.get("copied"), remember: src.remember, onDone: r => { if (r.name && !prefs.get("name")) setName(r.name); sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added && !r.restored) setTimeout(() => toast(`Added ${r.added} book${r.added === 1 ? "" : "s"}. Fill in the gaps can look up their missing details.`, true), 2600); } });
 // the catalogue keeps finished lookups in this browser; a Google Books key, if you set one, lets it ask Google too
-const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=16ff30921b", location.href).href });
+const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=59c37d5daa", location.href).href });
 const catalogue = createCatalogue({ cache: browserCache(), stacks, googleKey: prefs.get("google") || null });
 const gaps = createGaps({ library, catalogue, onChange: () => { if (sheetKind === "gaps") openSheet("gaps"); } });
 const covers = createCovers(meta, wiki);
@@ -94,9 +96,10 @@ function banner(msg) { const b = $("#banner"); b.textContent = msg; b.hidden = f
 // ---------- the public site: sample library or your own ----------
 // "Bring your own" goes to the visitor's own library and opens the import sheet; a visitor who has none yet gets an
 // empty one first. An existing library is never replaced. Nothing leaves the browser.
-function startOwn() {
+// from the sample's banner a new library opens on its start page (a name, and three ways to begin); asked for by name, on the import sheet
+function startOwn(sheet = true) {
   try { startOwnLibrary(localStorage); } catch {}
-  prefs.set("import", true);
+  if (sheet) prefs.set("import", true);
   location.href = location.pathname;
 }
 if (isSample) {
@@ -104,7 +107,7 @@ if (isSample) {
   b.innerHTML = `${SITE.public && !askSample ? "<b>Lucubra: your books, on shelves you can walk along.</b> " : ""}This is ${esc(SITE.owner)}'s library; changes aren't saved.
     <span class="bgo"><button type="button" class="pub-btn" data-pub-own>${askSample ? "Back to my library" : "Bring your own library"}</button>${SITE.public ? ` <a class="fb" href="${SITE.feedback}" target="_blank" rel="noopener">Feedback on GitHub</a>` : ""}</span>`;
   b.hidden = false;
-  b.querySelector("[data-pub-own]").onclick = () => (askSample ? (location.href = location.pathname) : startOwn());
+  b.querySelector("[data-pub-own]").onclick = () => (askSample ? (location.href = location.pathname) : startOwn(false));
 }
 
 // feedback (public site only): in the sample's banner above, at the foot of the page, and in Find
@@ -126,7 +129,7 @@ if (SITE.public && (!isSample || askSample)) {
 
 // ---------- views, reader, triage ----------
 const stage = $("#stage");
-const views = createViews({ covers, onOpen: (id, el) => openBook(id, el) });
+const views = createViews({ covers, onOpen: (id, el) => openBook(id, el), name: () => prefs.get("name") || "" });
 // a shelf's divider (or its "Take them out" button) tucks its books away, or brings them back (st.fold, part of the view)
 stage.addEventListener("click", e => {
   const d = e.target.closest("[data-fold]"); if (!d) return;
@@ -515,7 +518,8 @@ function openSheet(kind) {
   if (kind === "import" && isSample) return startOwn(); // never import into the sample
   sheetKind = kind;
   const ctx = { library, covers, tasteFor: taste, ui: sheetUI, toast, rerender: () => openSheet(kind), onOpen: openBook, onShelved, prefs, stacks };
-  if (kind === "name") sheetBody.innerHTML = nameEntry();
+  if (kind === "profile") profile.render(sheetBody);
+  else if (kind === "name") sheetBody.innerHTML = nameEntry();
   else if (kind === "import") importer.render(sheetBody);
   else if (kind === "gaps") gaps.render(sheetBody); else (kind === "diary" ? diary : acquire)(sheetBody, ctx);
   if (!sheet.open) sheet.showModal();
@@ -535,13 +539,52 @@ function onShelved(id) {
 }
 
 // ---------- a copy of your library to keep (both halves in one file) ----------
-function downloadLibrary() {
-  const blob = new Blob([JSON.stringify(src.snapshot(library.all()), null, 1)], { type: "application/json" });
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `my-library-${new Date().toISOString().slice(0, 10)}.json` });
+async function downloadLibrary() {
+  const name = prefs.get("name"), what = `${library.all().length} book${library.all().length === 1 ? "" : "s"}`, as = `my-library-${today()}.json`;
+  const text = JSON.stringify({ ...src.snapshot(library.all()), ...(name ? { name } : {}) }, null, 1);
+  const kept = () => { prefs.set("copied", today()); prefs.remove("since"); prefs.remove("later"); nudge(); };
+  // an app on an iPhone's home screen has no downloads: its Share menu saves the file (Save to Files)
+  if (install?.ios && inApp()) {
+    const file = new File([text], as, { type: "application/json" });
+    if (navigator.canShare?.({ files: [file] })) try { await navigator.share({ files: [file] }); kept(); return toast(`Saved a copy of ${what}`, false); } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: as });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  prefs.set("copied", today());
-  toast(`Downloaded ${library.all().length} books`, false);
+  kept();
+  toast(`Downloaded ${what}`, false);
 }
+
+// ---------- your profile: a name, copies of your library, and the app (profile.js, install.js) ----------
+const install = SITE.public ? createInstall({ onChange: () => { if (sheetKind === "profile" && !sheetBody.contains(document.activeElement?.closest("input"))) openSheet("profile"); } }) : null;
+const profile = createProfile({ library, prefs, install, onName: setName, onDownload: downloadLibrary, onRestore: () => openSheet("import") });
+function setName(name) {
+  prefs.set("name", name || null); me();
+  if (library.all().length) render(); // the bookcase carries it
+}
+function me() {
+  const b = $("#me"), name = prefs.get("name") || "";
+  b.hidden = isSample;
+  b.innerHTML = name ? esc([...name][0].toUpperCase()) : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" stroke-linecap="round"/></svg>`;
+  b.title = `${name ? whose(name) : "Your"} profile: name, copies${install ? ", the app" : ""}`; b.setAttribute("aria-label", b.title);
+}
+$("#me").onclick = () => openSheet("profile");
+me();
+// keep the site on this device for reading without internet, once it's somebody's own (looking around the sample saves nothing)
+if (install && (!isSample || inApp())) install.keepOffline();
+// the only copy of the library is in this browser, so now and then: time for a copy? (profile.js, copyDue)
+function nudge() {
+  const due = !isSample && library.all().length > 0 && copyDue({ copied: prefs.get("copied"), since: prefs.get("since"), snoozed: prefs.get("later"), today: today() });
+  let b = $("#copy-nudge");
+  if (!due) return b?.remove();
+  if (b) return;
+  const day = prefs.get("copied");
+  b = Object.assign(document.createElement("p"), { id: "copy-nudge", className: "banner" });
+  b.innerHTML = `Your books are only in this browser. ${day ? `Your last copy is from ${fmtFinished(day)}, and you've changed things since.` : "Download a copy, so you can bring them back if it's ever cleared."}
+    <span class="bgo"><button type="button" class="pub-btn" data-n="down">Download a copy</button><button type="button" class="pub-btn" data-n="later">Not now</button></span>`;
+  b.onclick = e => { const k = e.target.closest("[data-n]")?.dataset.n; if (k === "down") downloadLibrary(); else if (k === "later") { prefs.set("later", today()); nudge(); } };
+  $("#banner").after(b);
+}
+nudge();
 
 // ---------- pick for me ----------
 async function pickForMe() {
@@ -814,13 +857,18 @@ new ResizeObserver(sizeTop).observe($(".bar")); new ResizeObserver(sizeTop).obse
 // ---------- an empty library: three ways to start ----------
 function startPage() {
   const way = (k, title, text, go) => `<button type="button" class="st-way" data-start="${k}"><b>${title}</b><span>${text}</span><i>${go}</i></button>`;
-  return `<div class="start"><h1>Your shelves are ready</h1>
-    <p>There's nothing on them yet. Pick a way to begin. Your books stay in this browser, with no account.</p>
+  const name = prefs.get("name") || "", app = !!install && inApp();
+  return `<div class="start"><h1 id="st-h">${esc(whose(name))} shelves are ready</h1>
+    <p>There's nothing on them yet. Pick a way to begin. Your books stay on this device, with no account.${app && install.ios ? " Already have shelves in Safari? Download a copy there, then bring it in here." : ""}</p>
+    <div class="st-name"><label for="st-name">What's your name?</label><input id="st-name" maxlength="${NAME_MAX}" autocomplete="given-name" enterkeyhint="done" value="${esc(name)}" placeholder="First name, if you like"></div>
     <div class="st-ways">${way("import", "Bring your books", "From Goodreads, StoryGraph, LibraryThing, Libib or a spreadsheet. A copy you downloaded from Lucubra works too.", "Bring them in")}
       ${way("lists", "Start with a list", "Classics, fantasy, mysteries and more: a dozen well-loved books of a kind, put on your wishlist.", "See the lists")}
       ${way("acquire", "Add one book", "The one you're reading now, or the last one you loved.", "Add a book")}</div>
-    ${SITE.public ? `<p>Just looking? <a href="?sample">Walk around ${esc(SITE.owner)}'s shelves</a>.</p>` : ""}</div>`;
+    ${SITE.public ? `<p>Just looking? <a href="?sample">Walk around ${esc(SITE.owner)}'s shelves</a>.${app ? "" : ` You can also <button type="button" class="lnk" data-me>install Lucubra as an app</button>.`}</p>` : ""}</div>`;
 }
+stage.addEventListener("input", e => { if (e.target.id !== "st-name") return; setName(cleanName(e.target.value)); $("#st-h").textContent = `${whose(prefs.get("name"))} shelves are ready`; });
+stage.addEventListener("keydown", e => { if (e.target.id === "st-name" && e.key === "Enter") e.target.blur(); });
+stage.addEventListener("click", e => { if (e.target.closest("[data-me]")) openSheet("profile"); });
 stage.addEventListener("click", e => {
   const t = e.target.closest("[data-start],[data-everything]"); if (!t) return;
   if ("everything" in t.dataset) return setState({ s: "all" });
@@ -850,6 +898,7 @@ let raf = 0;
 library.subscribe(e => {
   if (e?.type === "save-failed" || e?.type === "saved") return saveTrouble(e.type === "save-failed", e.why);
   if (["add", "import", "restore"].includes(e?.type)) protect();
+  if (!prefs.get("since")) prefs.set("since", today());
   tasteFor = makeTaste(library.all()); cancelAnimationFrame(raf); raf = requestAnimationFrame(render); if (sheetKind === "diary") openSheet("diary");
 });
 // changes are saved a moment after you make them; closing the page or switching away saves what is still waiting
@@ -888,6 +937,7 @@ function saveTrouble(on, why = "") {
 const pal = $("#palette"), pin = $("#pal-in"), plist = $("#pal-list");
 let palItems = [], palSel = 0;
 const COMMANDS = [
+  ...(isSample ? [] : [[`Your profile: name, copies${install ? ", install the app" : ""}`, () => openSheet("profile")]]),
   ["Pick a book for me", () => pickForMe()],
   ["Sort my wishlist, one book at a time", () => startTriage()],
   ["Add a book", () => openSheet("acquire")],

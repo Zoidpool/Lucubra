@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Your year in books</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="theme-color" content="#12201a">
+<meta name="apple-mobile-web-app-title" content="Lucubra">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lucubra">
 <meta property="og:title" content="Your year in books, by Lucubra">
@@ -14,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A shelf of cloth-bound books under the name Lucubra">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="fonts/fonts.css?v=16ff30921b">
+<link rel="stylesheet" href="fonts/fonts.css?v=59c37d5daa">
 <style>
 :root{--wood:#2e1a0f;--wood2:#4d2e1a;--brass:#c9a052;--paper:#f2e8d2}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -100,6 +104,7 @@ body{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;font-
 /* 1 · library: the shelf */
 .r-library{background:radial-gradient(120% 70% at 50% 0%,#1b2f26,#12201a 60%,#0c1712)}
 .c-open .kick{font:italic 5cqw "IM Fell English",serif;color:#c9a052}
+.c-open h1.w-long{font-size:11.5cqw}.c-open h1.w-longer{font-size:8.2cqw;line-height:1}.c-riso h2.w-long{font-size:11cqw}.c-riso h2.w-longer{font-size:8.4cqw;line-height:.95}  /* a longer name (js/profile.js) */
 .c-open h1{margin-top:3cqw;font:400 15.5cqw/.92 "IM Fell English SC",serif;color:#f2e8d2;letter-spacing:-.01em}
 .shelf{margin-top:auto;height:52cqw;display:flex;align-items:flex-end;gap:calc(var(--g,.9) * 1cqw);padding:0 3cqw;border-bottom:4cqw solid #4d2e1a;box-shadow:0 2cqw 0 #2e1a0f,0 5cqw 6cqw rgba(0,0,0,.5)}
 .shelf.w-thin span{display:none} /* too narrow to letter */
@@ -252,18 +257,21 @@ body.vid.safe .face.measure{height:auto}body.vid.safe .face.measure>div{flex:non
   <span id="said" role="status"></span>
 </nav>
 <script type="module">
-import { openLibrary } from "./js/source.js?v=16ff30921b";
-import { yearIn, cards } from "./js/wrapped.js?v=16ff30921b";
-import { siteLibrary } from "./js/site.js?v=16ff30921b";
-import { pictureOf, zipOf, save } from "./js/picture.js?v=16ff30921b";
+import { openLibrary } from "./js/source.js?v=59c37d5daa";
+import { yearIn, cards } from "./js/wrapped.js?v=59c37d5daa";
+import { siteLibrary } from "./js/site.js?v=59c37d5daa";
+import { createPrefs } from "./js/prefs.js?v=59c37d5daa";
+import { whose } from "./js/profile.js?v=59c37d5daa";
+import { pictureOf, zipOf, save } from "./js/picture.js?v=59c37d5daa";
 
 // the same library the main page shows: source.js decides where it comes from (on the public site, ?sample shows the sample)
 const { askSample, options } = siteLibrary();
-const { books } = await openLibrary(options);
+const { books, origin } = await openLibrary(options);
+const name = createPrefs({ keep: origin !== "sample" }).get("name") || ""; // the sample isn't the visitor's own year
 if (askSample) document.querySelector('a[href="./"]')?.setAttribute("href", "./?sample");
 const year = +(new URLSearchParams(location.search).get("year") || new Date().getFullYear());
 const params = new URLSearchParams(location.search), video = params.has("video");
-const deck = cards(yearIn(books, year), { brand: params.get("brand") });
+const deck = cards(yearIn(books, year), { brand: params.get("brand"), name });
 
 const $ = id => document.getElementById(id), card = $("card"), face = $("face"), bars = $("bars");
 const DARK = new Set(["stack", "paper", "riso", "dictionary"]), SHOW = 7000;
@@ -366,7 +374,7 @@ if (navigator.canShare?.({ files: [new File([""], "a.png", { type: "image/png" }
   });
 }
 window.yearPicture = picture; // for the checks and tools
-document.title = `Your ${year} in books`;
+document.title = `${whose(name)} ${year} in books`;
 await document.fonts.ready;
 if (video) {
   // the recorder (tools/wrapped_video.py) calls renderAt(card, ms) for each frame: every animation is held at that moment

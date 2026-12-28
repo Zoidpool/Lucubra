@@ -1,13 +1,15 @@
 // Reads back the file "Download my library" makes (source.js, snapshot), so a library can be restored.
 // Interface: readBackup(text) -> null                                  not one of these files (try exports.js instead)
 //                            -> { ok: false, why }                      it looks like one, but can't be used
-//                            -> { ok: true, saved, books, records, left }
+//                            -> { ok: true, saved, name, books, records, left }
+//   name: the name on the shelves it came from (profile.js), or "";
 //   books: ready for library.act("restore", null, { books }), exactly as they were saved; records: their catalogue records,
 //   for source.remember; saved: when it was downloaded (or null); left: entries left out for having no title or author.
 // The file may have been edited, or come from someone else, so every field the pages draw is checked here. A value of the
 // wrong kind is dropped and the rest of the book is kept.
-import { join } from "./records.js?v=16ff30921b";
-import { STATUS, COPIES, FIN_RE } from "./library.js?v=16ff30921b";
+import { join } from "./records.js?v=59c37d5daa";
+import { STATUS, COPIES, FIN_RE } from "./library.js?v=59c37d5daa";
+import { cleanName } from "./profile.js?v=59c37d5daa";
 
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const num = v => typeof v === "number" && Number.isFinite(v);
@@ -73,5 +75,5 @@ export function readBackup(text) {
   const books = all.filter(b => b.title?.trim() && b.author?.trim());
   if (!books.length) return no("There are no books in this copy.");
   const when = str(f.saved) && !Number.isNaN(Date.parse(f.saved)) ? f.saved : null;
-  return { ok: true, saved: when, books, records, left: f.entries.length - books.length };
+  return { ok: true, saved: when, name: str(f.name) ? cleanName(f.name) : "", books, records, left: f.entries.length - books.length };
 }

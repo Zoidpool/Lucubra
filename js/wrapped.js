@@ -1,13 +1,16 @@
 // Your year in books: a story of cards about one year's reading, each card in one of the app's rooms.
 // Interface: yearIn(books, year) -> the year's figures (plain data, tested in tests/wrapped.test.mjs);
-//            cards(stats, { brand }) -> [{ room, label, html }]   the story, one card per figure worth telling;
+//            cards(stats, { brand, name }) -> [{ room, label, html }]   the story, one card per figure worth telling;
+//              with a name (profile.js), the first card and the share card say whose year it is;
 //              with a brand (the app's name) it ends on a card saying where it was made, for posting.
 // Every card fits a 9:16 frame however much you read: past what fits, rows close up, and the rest is counted ("+4", "and 6 more").
 // Big figures carry data-count="<number>", so a video can count them up.
 // Covers are lettered cloth only, so a card can be shared anywhere.
-import { clothOf } from "./covers.js?v=16ff30921b";
-import { finishedOn, finishedIn, settled, MONTHS } from "./library.js?v=16ff30921b";
-import { entry as nameEntry } from "./name.js?v=16ff30921b";
+import { clothOf } from "./covers.js?v=59c37d5daa";
+import { finishedOn, finishedIn, settled, MONTHS } from "./library.js?v=59c37d5daa";
+import { entry as nameEntry } from "./name.js?v=59c37d5daa";
+
+import { whose } from "./profile.js?v=59c37d5daa";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const short = t => String(t ?? "").split(/\s*[:(]\s*|\s+-\s+/)[0];
@@ -61,7 +64,8 @@ const stars = r => { let s = ""; for (let i = 1; i <= 5; i++) s += `<i class="st
 const runText = r => { const ix = r.books.map(b => b.idx); return `${esc(r.name)}, books ${ix[0]} to ${ix[ix.length - 1]}, in order`; };
 
 const count = n => `data-count="${n}"`;
-export function cards(s, { brand = null } = {}) {
+export function cards(s, { brand = null, name = "" } = {}) {
+  const own = other => `${esc(whose(name, other))} year<br>in books`, long = name.length > 9 ? ` class="w-long${name.length > 15 ? " w-longer" : ""}"` : "";
   const out = [], Y = s.year;
   if (!s.n) return [{ room: "library", html: `<div class="c-open"><p class="kick">${Y}</p><h1>No books finished in ${Y} yet</h1><p class="sub">Mark a book as finished and its card will start here.</p></div>` }];
   const max = Math.max(...s.books.map(b => b.pages || 0), 1);
@@ -70,7 +74,7 @@ export function cards(s, { brand = null } = {}) {
   // 1. the shelf: library room
   out.push({ room: "library", label: "Your year in books", html: `<div class="c-open">
     <p class="kick">Twenty ${esc(String(Y).slice(2) === "26" ? "twenty-six" : String(Y).slice(2))}</p>
-    <h1>Your year<br>in books</h1>
+    <h1${long}>${own("Your")}</h1>
     <div class="shelf${s.n > 32 ? " w-thin" : ""}" style="${gap(.9)}">${s.books.map((b, i) => spine(b, max, i)).join("")}</div>
     <p class="sub">${Word(s.n)} ${s.n === 1 ? "book" : "books"}, read and shelved.</p></div>` });
 
@@ -165,7 +169,7 @@ export function cards(s, { brand = null } = {}) {
   facts.push([esc(g.name), "most read genre"]);
   if (s.best.length && s.top != null) facts.push([`${s.best.length}`, s.top === 5 ? "five-star reads" : "top-rated reads"]);
   if (s.busiest) facts.push([s.busiest.name, "busiest month"]);
-  out.push({ room: "riso", label: "Your year, on one card", html: `<div class="c-riso"><p class="w-yr">${Y}</p><h2>My year<br>in books</h2>
+  out.push({ room: "riso", label: "Your year, on one card", html: `<div class="c-riso"><p class="w-yr">${Y}</p><h2${long}>${own("My")}</h2>
     <dl>${facts.map(([v, k]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
     <div class="strip" data-st style="${gap(1.4)}">${s.books.map(b => `<i style="--h:${Math.max(40, (100 * (b.pages || max / 2)) / max)}%"></i>`).join("")}</div></div>` });
   if (brand) out.push({ room: "dictionary", label: "Made with " + brand, html: `<div class="c-brand">${nameEntry()}

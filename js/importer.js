@@ -6,10 +6,10 @@
 //   lastCopy() is the day a copy was last downloaded; onDownload() saves a copy of the library as it is now; remember(records, { over }) is source.js's.
 //   render draws the sheet into el; the file is read in this browser (exports.js) and never sent anywhere.
 //   Importing is one library.act("import"), so one Undo takes it all back. onDone(result) runs after an import.
-import { readExport } from "./exports.js?v=16ff30921b";
-import { readBackup } from "./backup.js?v=16ff30921b";
-import { STATUS, fmtFinished, dayDiff, today, ownedLine } from "./library.js?v=16ff30921b";
-import { STARTERS, starterBooks } from "./starters.js?v=16ff30921b";
+import { readExport } from "./exports.js?v=59c37d5daa";
+import { readBackup } from "./backup.js?v=59c37d5daa";
+import { STATUS, fmtFinished, dayDiff, today, ownedLine } from "./library.js?v=59c37d5daa";
+import { STARTERS, starterBooks } from "./starters.js?v=59c37d5daa";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const n0 = n => n.toLocaleString("en-GB");
@@ -75,7 +75,7 @@ export function createImporter({ library, toast, onDone, onDownload = null, reme
       const r = library.act("restore", null, { books: copy.books, mode: how });
       if (r.ok) { remember?.(copy.records, { over: how === "replace" }); library.flush(); } // kept at once, not in a moment
       toast(r.message, r.ok);
-      if (r.ok) { copy = null; onDone?.({ ...r, restored: true }); }
+      if (r.ok) { const { name } = copy; copy = null; onDone?.({ ...r, restored: true, name }); }
     };
     const box = el.querySelector("[data-im-fill]");
     if (box) box.onchange = () => { fill = box.checked; render(el); };
