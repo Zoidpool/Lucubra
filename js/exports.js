@@ -11,7 +11,7 @@
 // tab-separated files both work. Columns are found by their usual names (first one with a value wins), so a site
 // moving a column doesn't matter. A site's PROFILE adds only what is its own habit:
 //   Goodreads     Exclusive Shelf (read, currently-reading, to-read; any other shelf of yours = up next, dnf and the like =
-//                 set aside); Date Read fills a missing day with the 1st (see goodreadsDate); Book Id kept
+//                 dropped); Date Read fills a missing day with the 1st (see goodreadsDate); Book Id kept
 //   StoryGraph    Read Status (read, currently-reading, to-read, did-not-finish), Star Rating in quarters, Last Date Read
 //   LibraryThing  Primary Author as "Le Guin, Ursula K.", Rating in halves, Collections ("Currently reading", "To read"...)
 //   Libib         creators, ean_isbn13 / upc_isbn10, status (Completed, In progress, Not begun, Abandoned), completed
@@ -57,12 +57,13 @@ export function dateOf(v) {
 // 1 January as "that year": a finish date may be partial, and a real finish on the 1st only loses its day.
 const goodreadsDate = v => { const d = dateOf(v); return d && d.replace(/^(\d{4}-\d{2})-01$/, "$1").replace(/^(\d{4})-01$/, "$1"); };
 
-const SET_ASIDE = /did.?not.?finish|\bdnf\b|abandon|gave.?up|set aside|unfinished|not.?for.?me/i;
+const DROPPED = /did.?not.?finish|\bdnf\b|abandon|gave.?up|\bdropped\b|unfinished/i, NOT_FOR_ME = /set aside|not.?for.?me/i; // started and given up; turned down unread
+const given = v => (DROPPED.test(v) ? "dropped" : NOT_FOR_ME.test(v) ? "dismissed" : null);
 // what a status word means
 function statusOf(v, hasDate) {
   const s = say(v).toLowerCase();
   if (/currently|in progress|reading now|^reading$/.test(s)) return "reading";
-  if (SET_ASIDE.test(s)) return "dismissed";
+  if (given(s)) return given(s);
   if (/to.?read|want|wish|not begun|tbr|up next|plan/.test(s)) return "to-read";
   if (/\bread\b|finished|completed|done/.test(s)) return "read";
   return hasDate ? "read" : "to-read";
@@ -70,8 +71,8 @@ function statusOf(v, hasDate) {
 
 const PROFILES = [
   { site: "Goodreads", test: h => h.has("exclusive shelf") || h.has("author l-f"), date: goodreadsDate,
-    // the exclusive shelf is the status; one of your own exclusive shelves means up next, unless it says set aside
-    status: v => ({ read: "read", "currently-reading": "reading", "to-read": "to-read" }[say(v).toLowerCase()] || (SET_ASIDE.test(v) ? "dismissed" : "to-read")),
+    // the exclusive shelf is the status; one of your own exclusive shelves means up next, unless it says you gave it up
+    status: v => ({ read: "read", "currently-reading": "reading", "to-read": "to-read" }[say(v).toLowerCase()] || given(v) || "to-read"),
     extra: col => (col("book id") ? { goodreadsId: col("book id") } : {}) },
   { site: "StoryGraph", test: h => h.has("read status") && h.has("star rating") },
   { site: "LibraryThing", test: h => h.has("primary author") || (h.has("collections") && h.has("date read")), lastFirst: true },
@@ -146,7 +147,7 @@ export function readExport(text) {
     const listed = readsIn(col("dates read")), finished = date(get("finished")) || listed.at(-1)?.finished || null, statusWord = get("status");
     const status = P.status ? P.status(statusWord) : statusOf(statusWord, !!finished);
     const tag = get("tags").split(/[,;]/).map(s => s.trim())
-      .find(s => s && !NOT_A_SHELF.test(s) && !SET_ASIDE.test(s) && s.toLowerCase() !== statusWord.toLowerCase());
+      .find(s => s && !NOT_A_SHELF.test(s) && !given(s) && s.toLowerCase() !== statusWord.toLowerCase());
     const isbnText = names.map((n, k) => (/isbn|ean|upc/.test(n) ? say(r[k]) : "")).join(" ").replace(/[-="]/g, "");
     const isbns = [...new Set(isbnText.match(ISBN) || [])].sort((a, b) => b.length - a.length);
     // a year on its own may be short ("64", "-500"); inside a date it has 3 or 4 digits ("12/10/1969", "1969-10")
@@ -158,6 +159,7 @@ export function readExport(text) {
       ...(isbns.length ? { isbns } : {}), ...(pages ? { pages } : {}), ...(Number.isFinite(year) && year !== 0 ? { year } : {}),
       ...(get("publisher") ? { publisher: get("publisher") } : {}),
       ...(status === "read" && finished ? { finishedDate: finished } : {}),
+      ...(status === "dropped" ? { ...(finished ? { dropped: { date: finished } } : {}), ...(started ? { startedDate: started } : {}) } : {}),
       ...(status === "reading" ? { currentPage: 0, ...(started ? { startedDate: started } : {}) } : {}),
       ...(review ? { thoughts: review } : {}), ...(note ? { note } : {}),
       ...(P.extra ? P.extra(col) : {}),

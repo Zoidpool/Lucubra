@@ -16,8 +16,8 @@
 //   fromHash(str) -> state, toHash(state) -> str     state is a plain object: { s, c, a, era, len, st, react, fv, nt, l, ser, fin, q, g, o, od, v, ax, cb, ar, cv }
 //   run(books, state, { covers, tasteFor }) -> { items, groups: [{ label, books }], counts: { facet: { c: { value: n }, opts } }, total, taste }
 // Everything is pure: same books, state and helpers, same answer. Nothing is kept between calls.
-import { finishedOn, ownFinish, finishDates, hasRead, fmtFinished, STATUS, COPIES, MONTHS, ownKind } from "./library.js?v=59c37d5daa";
-import { LISTS } from "./taste.js?v=59c37d5daa";
+import { finishedOn, ownFinish, finishDates, hasRead, fmtFinished, STATUS, COPIES, MONTHS, ownKind } from "./library.js?v=8b8be10342";
+import { LISTS } from "./taste.js?v=8b8be10342";
 
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const Y = new Date().getFullYear();
@@ -59,7 +59,7 @@ export const FACETS = {
     label: "Which books", def: "read", bar: true, section: "books",
     options: () => [opt("all", "every book in the house", "Every book"), opt("read", "books I've read", STATUS.read), opt("reading", "what I'm reading", "Reading now"),
       opt("to-read", "my up-next pile", STATUS["to-read"]), opt("down", "books I've put down for now", "Put down for now"), opt("recommended", "my wishlist", STATUS.recommended), opt("pile", "anything I could read next", "Up next and wishlist"),
-      opt("fav", "my favourites", "Favourites"), opt("unrated", "reads waiting for stars", "Waiting for stars"), opt("dismissed", "books I set aside", STATUS.dismissed)],
+      opt("fav", "my favourites", "Favourites"), opt("unrated", "reads waiting for stars", "Waiting for stars"), opt("dropped", "books I dropped", STATUS.dropped), opt("dismissed", "books that aren't for me", STATUS.dismissed)],
     test: (b, v) => v === "all" ? b.status !== "dismissed" : v === "pile" ? b.status === "to-read" || b.status === "recommended" : v === "fav" ? !!b.favorite
       : v === "unrated" ? b.status === "read" && !b.rating : v === "down" ? b.status === "to-read" && !!b.putDown : v === "read" ? hasRead(b) : b.status === v, // a book you're reading again is still one you've read
   },
@@ -154,7 +154,7 @@ const SIZE = [["Slim, under 200 pages", 0, p => p && p < 200], ["200 to 350 page
 
 const byTitle = (a, b) => a.title.localeCompare(b.title);
 const by = (get, desc) => (a, b) => { const x = get(a), y = get(b); return x < y ? (desc ? 1 : -1) : x > y ? (desc ? -1 : 1) : 0; };
-const STO = ["reading", "to-read", "read", "recommended", "dismissed"];
+const STO = ["reading", "to-read", "read", "recommended", "dropped", "dismissed"];
 // [phrase, compare(a, b, ctx), phrase when reversed (od=r), has(book, ctx)]: books without the value stay at the end either way
 export const SORTS = {
   smart: ["best match for me first", (a, b, x) => x.taste(b).score - x.taste(a).score || byTitle(a, b), "weakest match first"],
@@ -166,7 +166,7 @@ export const SORTS = {
   colour: ["sorted into a spectrum", (a, b, x) => x.rank(a) - x.rank(b) || byTitle(a, b), "spectrum, reversed"],
   title: ["by title, A to Z", byTitle, "by title, Z to A"],
   author: ["by author, A to Z", (a, b) => (a.author || "").split(" ").pop().localeCompare((b.author || "").split(" ").pop()) || byTitle(a, b), "by author, Z to A"],
-  status: ["by status, reading first", (a, b) => STO.indexOf(a.status) - STO.indexOf(b.status) || byTitle(a, b), "by status, set aside first"],
+  status: ["by status, reading first", (a, b) => STO.indexOf(a.status) - STO.indexOf(b.status) || byTitle(a, b), "by status, not for me first"],
 };
 // old names kept so saved views and links still work: they are another sort, reversed
 const ALIAS = { new: "old", short: "long" };
@@ -183,7 +183,7 @@ export const VIEWS = { shelf: "Shelf", covers: "Covers", index: "Index", time: "
 function uniq(xs) { const m = new Map(); for (const x of xs) m.set(x, (m.get(x) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))).map(x => x[0]); }
 
 // each list of books has its own first sort; picking a list without a sort (in the address or a click) uses it
-const SORT_FOR = { read: "finished", unrated: "finished", fav: "rating", all: "title", dismissed: "title", reading: "title" };
+const SORT_FOR = { read: "finished", unrated: "finished", fav: "rating", all: "title", dropped: "title", dismissed: "title", reading: "title" };
 export const sortFor = s => SORT_FOR[s] || "smart";
 export const defaults = s => ({ s: "read", g: "shelf", o: sortFor(s), v: "shelf" });
 export function fromHash(str) {

@@ -8,10 +8,10 @@
 //            for the letters, years... of the sort, and buttons, arrow keys or a swipe to flip through them
 // Every book element carries data-book, so the key's highlighting, the hover card and opening a book work as elsewhere.
 // rerender() asks for the same view again (used when a drawer opens). Where things go: roomlayout.js.
-import { STATUS, finishedOn, fmtFinished, ownedLine, ownedSay, ownKind } from "./library.js?v=59c37d5daa";
-import { estimate } from "./defer.js?v=59c37d5daa";
-import { sortOf } from "./query.js?v=59c37d5daa";
-import { splitTitle, piles, inverted, guides, wrap, treemap, scatter, figure, labels, random } from "./roomlayout.js?v=59c37d5daa";
+import { STATUS, finishedOn, fmtFinished, ownedLine, ownedSay, ownKind } from "./library.js?v=8b8be10342";
+import { estimate } from "./defer.js?v=8b8be10342";
+import { sortOf } from "./query.js?v=8b8be10342";
+import { splitTitle, piles, inverted, guides, wrap, treemap, scatter, figure, labels, random } from "./roomlayout.js?v=8b8be10342";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -44,7 +44,7 @@ export function createRoomViews({ covers, rerender }) {
         ${b.series && b.seriesIndex ? `<span class="bno">${esc(b.seriesIndex)}</span>` : ""}
         <span class="bt">${lead ? `<small>${esc(lead)}</small> ` : ""}<span>${esc(rest)}</span></span>
         <span class="ba">${esc(author)}</span>
-        <span class="bm">${b.rating ? `<i class="bstars" style="--n:${Math.round(b.rating)}"></i>` : ""}${b.status === "to-read" ? `<i class="bnext">next</i>` : ""}<span class="by">${far != null ? `p. ${b.currentPage || 0}` : esc(yr(covers.yearOf(b)))}</span></span>
+        <span class="bm">${b.rating ? `<i class="bstars" style="--n:${Math.round(b.rating)}"></i>` : ""}${b.status === "to-read" || b.status === "dropped" ? `<i class="bnext">${b.status === "dropped" ? "dropped" : "next"}</i>` : ""}<span class="by">${far != null ? `p. ${b.currentPage || 0}` : esc(yr(covers.yearOf(b)))}</span></span>
         ${far != null ? `<i class="bmk" style="--at:${far / 100}"></i>` : ""}<span class="bcov" aria-hidden="true"></span></button>`;
     };
     const capped = g => (ui.open.includes(g.label) ? g.books : g.books.slice(0, CAP));
@@ -190,7 +190,7 @@ export function createRoomViews({ covers, rerender }) {
 
   // ---------- drawers ----------
   const callNo = b => esc(`${String(b.category || "Other").split(/[\s&]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase()} ${String(b.author || "Anon").split(" ").pop().slice(0, 3).toUpperCase()}${b.seriesIndex ? " " + b.seriesIndex : ""}`);
-  const stamp = b => b.status === "read" ? `Read${finishedOn(b) ? " " + fmtFinished(finishedOn(b), "plain") : ""}` : b.status === "reading" ? `Reading, p. ${b.currentPage || 0}` : b.status === "to-read" ? (b.putDown ? `Put down, p. ${b.putDown.page}` : "Up next") : b.status === "recommended" ? "Wishlist" : "Set aside";
+  const stamp = b => b.status === "read" ? `Read${finishedOn(b) ? " " + fmtFinished(finishedOn(b), "plain") : ""}` : b.status === "reading" ? `Reading, p. ${b.currentPage || 0}` : b.status === "to-read" ? (b.putDown ? `Put down, p. ${b.putDown.page}` : "Up next") : b.status === "dropped" ? `Dropped${b.dropped?.page ? `, p. ${b.dropped.page}` : ""}` : STATUS[b.status];
   const BACK = 6; // how many cards show behind the front one
   function card(b, i) {
     const year = yr(covers.yearOf(b)), pages = covers.pagesOf(b), who = inverted(b.author);

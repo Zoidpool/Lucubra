@@ -16,6 +16,8 @@
 // When a source says "too many requests", its queue waits as long as it asks (up to a minute) and tries once more.
 // Google Books needs an API key (googleKey): without one it gives no answers at all, so it is skipped.
 
+import { isbn13 } from "./identity.js?v=8b8be10342";
+
 const OL = "https://openlibrary.org/search.json";
 const WD = "https://query.wikidata.org/sparql";
 const GB = "https://www.googleapis.com/books/v1/volumes";
@@ -35,6 +37,9 @@ const sameTitle = (a, b) => { const x = bare(a), y = bare(b); return !!x && !!y 
 const byAuthor = (author, names) => { const s = surname(author); return !!s && (names || []).some(n => words(n).split(" ").includes(s)); };
 
 // ---- tidying ----
+// a name in another alphabet (Достоевский, 村上春樹), or the surname spelt another way (Dostoievski). Too loose alone: only for an exact
+// title in an answer to a search by this author, where Open Library has already matched the author by any of their names
+const maybeAuthor = (author, names) => { const s = surname(author); return !!s && (names || []).some(n => /[^\p{Script=Latin}\P{L}]/u.test(n) || words(n).split(" ").some(w => s.length > 4 && w.slice(0, 3) === s.slice(0, 3) && Math.abs(w.length - s.length) < 3)); };
 const person = n => { const m = String(n ?? "").match(/^([^,]+),\s*([^,]+)$/); return m ? `${m[2]} ${m[1]}`.trim() : n ?? null; };
 const LANG = { eng: "en", rum: "ro", ron: "ro", fre: "fr", fra: "fr", ger: "de", deu: "de", spa: "es", ita: "it", rus: "ru", por: "pt", pol: "pl", jpn: "ja" };
 const NOISE = /^(fiction|nonfiction|non-fiction|literature|novel|novels|large type books|in library|accessible book|protected daisy|open_syllabus_project|history|translations?|.*\b(new york times|bestseller|reviewed|award|nyt|staff picks|readers?|book club|long now)\b.*|.*[=:,].*|.*\(.*\).*)$/i;
@@ -133,8 +138,9 @@ function merge(picked) {
   if (rec.series == null) delete rec.seriesIndex, delete rec.from.seriesIndex;
   else if (picked.wikidata?.seriesId && rec.from.series === "wikidata") { rec.seriesIds = { wikidata: picked.wikidata.seriesId }; rec.from.seriesIds = "wikidata"; }
   else if (picked.stacks?.seriesIds && rec.from.series === "stacks") { rec.seriesIds = picked.stacks.seriesIds; rec.from.seriesIds = "stacks"; }
-  const isbns = [...new Set(["openlibrary", "google"].flatMap(s => picked[s]?.isbns || []))];
-  if (isbns.length) { rec.isbns = isbns.slice(0, 6); rec.from.isbns = picked.openlibrary?.isbns?.length ? "openlibrary" : "google"; }
+  // the stacks' ISBN first: it's the same for everybody, so two readers who look up a book get the same ID (identity.js)
+  const isbns = [...new Set(["stacks", "openlibrary", "google"].flatMap(s => picked[s]?.isbns || []))];
+  if (isbns.length) { rec.isbns = isbns.slice(0, 6); rec.from.isbns = ["stacks", "openlibrary", "google"].find(s => picked[s]?.isbns?.length); }
   const genres = tidyGenres(["wikidata", "openlibrary", "google"].flatMap(s => picked[s]?.genres || []));
   if (genres.length) { rec.genres = genres; rec.from.genres = ["wikidata", "openlibrary", "google"].filter(s => picked[s]?.genres?.length).join("+"); }
   for (const s of Object.keys(picked)) if (picked[s]?.id) rec.ids[s] = picked[s].id;
@@ -191,14 +197,15 @@ export function createCatalogue({ fetch: get0 = (...a) => globalThis.fetch(...a)
     if (clue.isbn) clue = { isbn: String(clue.isbn).replace(/[^0-9X]/gi, "").toUpperCase() };
     const key = "find:" + (clue.isbn ? "isbn:" + clue.isbn : bare(clue.title) + "|" + surname(clue.author));
     const hit = await cache.get(key);
-    if (hit) return hit;
+    if (hit?.v === 2) return hit; // answers kept before 28 Dec 2026 may lack an ISBN
     const fits = c => clue.isbn ? true : sameTitle(c.title, clue.title) && (!clue.author || byAuthor(clue.author, c.authors));
     // Open Library first: its work ID lets Wikidata's answer be matched exactly rather than by title alone
     // Open Library often lists one book as several works (reprints filed separately): the real one has the most editions,
     // and Wikidata, which records each book's Open Library ID, settles it when it can.
     const ol = await ask("openlibrary", clue);
     const exact = c => (clue.title && bare(c.title) === bare(clue.title) ? 1 : 0); // "Dune" beats "Dune Messiah" for "Dune"
-    const olFit = ol.list.filter(fits).sort((a, b) => exact(b) - exact(a) || b.editionCount - a.editionCount);
+    const olSure = ol.list.filter(fits);
+    const olFit = (olSure.length || !clue.title || !clue.author || clue.isbn ? olSure : ol.list.filter(c => exact(c) && maybeAuthor(clue.author, c.authors))).sort((a, b) => exact(b) - exact(a) || b.editionCount - a.editionCount);
     const first = olFit[0] || null;
     const wdClue = clue.title ? clue : first ? { title: first.title, author: first.author } : clue;
     const olIds = new Set(olFit.map(c => c.olid));
@@ -222,7 +229,18 @@ export function createCatalogue({ fetch: get0 = (...a) => globalThis.fetch(...a)
       else if (got.missed) ol.missed = true;
     }
     const gbBest = gb.list.filter(fits)[0] || null;
+    // the edition Open Library puts first often has no ISBN though others of the same book do, so ask for all of them (copies of the
+    // work included). One is enough, and always the same one, so two readers who look up a book get the same ID: English first, then the lowest
     const st = stacks && clue.title ? await stacks.find(clue).catch(() => null) : null;
+    if (base && !base.isbns.length && !gbBest?.isbns.length && !st?.isbns) {
+      const works = [base, ...olFit.filter(c => c !== base && bare(c.title) === bare(base.title))].map(c => c.olid).filter(id => /^OL\d+W$/.test(id)).slice(0, 5);
+      try {
+        const r = works.length ? await get("openlibrary", OL + "?" + new URLSearchParams({ q: `key:(${works.map(w => "/works/" + w).join(" OR ")})`, fields: "key,isbn", limit: 5 })) : {};
+        const of = w => [...new Set(((r.docs || []).find(d => d.key === "/works/" + w)?.isbn || []).map(isbn13).filter(Boolean))].sort((a, b) => /^978[01]/.test(b) - /^978[01]/.test(a) || (a < b ? -1 : 1));
+        const one = works.map(of).find(l => l.length)?.[0];
+        if (one) base = { ...base, isbns: [one] };
+      } catch { ol.missed = true; }
+    }
     const picked = { openlibrary: base, wikidata: wdBest, google: gbBest, stacks: st };
     const missed = [ol, wd, gb].filter(x => x.missed).map(x => x.src);
     const any = base || wdBest || gbBest || st;
@@ -232,8 +250,10 @@ export function createCatalogue({ fetch: get0 = (...a) => globalThis.fetch(...a)
       const t = [wdBest, gbBest, first].find(c => c && sameTitle(c.title, clue.title));
       if (t) { record.title = t.title; record.from.title = t.source; }
     }
+    // and the author's name as it was asked for, not in another alphabet or spelling
+    if (record && clue.author && !byAuthor(clue.author, [record.author])) record.author = clue.author, delete record.from.author;
     const out = {
-      record,
+      v: 2, record,
       // several Open Library works with the same title and author are copies of one book, not a choice to make
       sure: !!(clue.isbn ? base || gbBest : (base && wdBest) || (base && olFit.every(c => bare(c.title) === bare(base.title))) || (wdBest && gbBest) || (st && (base || wdBest))),
       alternatives: ol.list.filter(c => !fits(c)).slice(0, 5).map(light),

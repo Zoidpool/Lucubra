@@ -7,9 +7,9 @@
 //   for source.remember; saved: when it was downloaded (or null); left: entries left out for having no title or author.
 // The file may have been edited, or come from someone else, so every field the pages draw is checked here. A value of the
 // wrong kind is dropped and the rest of the book is kept.
-import { join } from "./records.js?v=59c37d5daa";
-import { STATUS, COPIES, FIN_RE } from "./library.js?v=59c37d5daa";
-import { cleanName } from "./profile.js?v=59c37d5daa";
+import { join } from "./records.js?v=8b8be10342";
+import { STATUS, COPIES, FIN_RE } from "./library.js?v=8b8be10342";
+import { cleanName } from "./profile.js?v=8b8be10342";
 
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 const num = v => typeof v === "number" && Number.isFinite(v);
@@ -22,6 +22,7 @@ const texts = v => some(v, str);
 const pairs = v => (isObj(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => str(x) || num(x))) : undefined);
 const log = v => some(v, x => isObj(x) && day(x.date) && num(x.page));
 const putDown = v => each(v, x => isObj(x) && day(x.date) && (x.page == null || num(x.page)));
+const dropped = v => (isObj(v) ? tidy(v, { date: x => each(x, day), page: x => each(x, num) }) : undefined);
 const status = v => each(v, x => str(x) && Object.hasOwn(STATUS, x));
 
 // field -> the value to keep, or undefined to drop it. A field not listed here is kept as it is: no page draws it.
@@ -35,11 +36,11 @@ const KEEP = {
   finishedDate: v => each(v, day), startedDate: v => each(v, day),
   lists: texts, isbns: texts, genres: texts, ids: pairs, seriesIds: pairs, from: pairs,
   copies: v => some(v, x => str(x) && Object.hasOwn(COPIES, x)),
-  progressLog: log, putDown,
+  progressLog: log, putDown, dropped,
   sessions: v => some(v, x => isObj(x) && day(x.date) && num(x.minutes) && num(x.from) && num(x.to)),
   quotes: v => some(v, x => isObj(x) && str(x.text) && (x.page == null || num(x.page) || /^[\w .,–-]{1,20}$/.test(x.page))),
   reads: v => some(v, isObj)?.map(r => tidy(r, { started: KEEP.startedDate, finished: KEEP.finishedDate, stopped: KEEP.finishedDate, rating: KEEP.rating, reaction: KEEP.reaction, thoughts: KEEP.thoughts, page: KEEP.currentPage, log })),
-  beforeStart: v => (isObj(v) ? tidy(v, { status, startedDate: KEEP.startedDate, currentPage: KEEP.currentPage, progressLog: log, putDown, priority: KEEP.priority, priorityOrder: KEEP.priorityOrder }) : undefined),
+  beforeStart: v => (isObj(v) ? tidy(v, { status, startedDate: KEEP.startedDate, currentPage: KEEP.currentPage, progressLog: log, putDown, dropped, priority: KEEP.priority, priorityOrder: KEEP.priorityOrder }) : undefined),
   cloth: v => each(v, x => str(x) && /^#[0-9a-f]{3,8}$/i.test(x)),
   coverData: v => each(v, x => str(x) && /^data:image\/(jpeg|png|webp|gif);base64,[\w+/=]+$/.test(x)),
 };

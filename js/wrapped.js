@@ -6,11 +6,11 @@
 // Every card fits a 9:16 frame however much you read: past what fits, rows close up, and the rest is counted ("+4", "and 6 more").
 // Big figures carry data-count="<number>", so a video can count them up.
 // Covers are lettered cloth only, so a card can be shared anywhere.
-import { clothOf } from "./covers.js?v=59c37d5daa";
-import { finishedOn, finishedIn, settled, MONTHS } from "./library.js?v=59c37d5daa";
-import { entry as nameEntry } from "./name.js?v=59c37d5daa";
+import { clothOf } from "./covers.js?v=8b8be10342";
+import { finishedOn, finishedIn, settled, MONTHS } from "./library.js?v=8b8be10342";
+import { entry as nameEntry } from "./name.js?v=8b8be10342";
 
-import { whose } from "./profile.js?v=59c37d5daa";
+import { whose } from "./profile.js?v=8b8be10342";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const short = t => String(t ?? "").split(/\s*[:(]\s*|\s+-\s+/)[0];

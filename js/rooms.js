@@ -1,7 +1,8 @@
 // Sheets: the diary and the acquisitions desk. Each is one function: render(el, ctx) where ctx = { library, covers, tasteFor, ui, rerender, onOpen, onShelved, toast }.
 // The rooms keep their own filter state in ctx.ui and call ctx.rerender() after changing it.
-import { STATUS, finishedIn, MONTHS_SHORT, parseDay, today } from "./library.js?v=59c37d5daa";
-import { CATS, clothOf } from "./covers.js?v=59c37d5daa";
+import { isbn13, isbnsOf } from "./identity.js?v=8b8be10342";
+import { STATUS, finishedIn, MONTHS_SHORT, parseDay, today } from "./library.js?v=8b8be10342";
+import { CATS, clothOf } from "./covers.js?v=8b8be10342";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
@@ -41,7 +42,7 @@ export function diary(el, { library, covers, ui, rerender, prefs }) {
 // ---------------- the acquisitions desk ----------------
 // Typing a title offers matching books from the stacks (the built-in list: nothing is sent anywhere); picking one fills in the rest.
 export function acquire(el, { library, covers, ui, onShelved, toast, stacks }) {
-  const A = ui.acq ||= { title: "", author: "", category: "Epic Fantasy", status: "to-read", pages: "", year: "", series: "", seriesIndex: "", cloth: null, coverData: null };
+  const A = ui.acq ||= { title: "", author: "", category: "Epic Fantasy", status: "to-read", pages: "", year: "", isbn: "", series: "", seriesIndex: "", cloth: null, coverData: null };
   // your own shelves first (the fullest first), then the built-in ones
   const mine = new Map(); for (const b of library.all()) if (b.category) mine.set(b.category, (mine.get(b.category) || 0) + 1);
   const shelves = [...new Set([...[...mine].sort((a, b) => b[1] - a[1]).map(x => x[0]), ...CATS])];
@@ -55,8 +56,9 @@ export function acquire(el, { library, covers, ui, onShelved, toast, stacks }) {
         <label class="lbl" for="a-a">Author</label><input id="a-a" required list="a-al" value="${esc(A.author)}"><datalist id="a-al">${[...new Set(library.all().map(b => b.author).filter(Boolean))].sort().map(a => `<option value="${esc(a)}">`).join("")}</datalist>
         <div class="two"><div><label class="lbl" for="a-s">Series</label><input id="a-s" value="${esc(A.series)}"></div><div><label class="lbl" for="a-n">No.</label><input id="a-n" value="${esc(A.seriesIndex)}"></div></div>
         <div class="two"><div><label class="lbl" for="a-p">Pages</label><input id="a-p" type="number" min="1" value="${esc(A.pages)}"></div><div><label class="lbl" for="a-y">Year written</label><input id="a-y" type="number" value="${esc(A.year)}" placeholder="e.g. 1954"></div></div>
+        <label class="lbl" for="a-i">ISBN (optional)</label><input id="a-i" value="${esc(A.isbn)}" autocomplete="off" placeholder="On the back cover, above the barcode">
         <label class="lbl" for="a-c">Shelf</label><select id="a-c">${shelves.map(c => `<option${A.category === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
-        <span class="lbl">Where it goes</span>${chips("astatus", [["read", "Already read"], ["reading", "Reading now"], ["to-read", "Up next"], ["recommended", "Wishlist"]], A.status)}
+        <span class="lbl">Where it goes</span>${chips("astatus", [["read", "Already read"], ["reading", "Reading now"], ["to-read", "Up next"], ["recommended", "Wishlist"], ["dropped", STATUS.dropped]], A.status)}
         <span class="lbl">Binding</span><div class="swatches">${["", "#6A2C2A", "#24456A", "#2D6340", "#86641F", "#523A63", "#2B2B2B", "#953E2E", "#21457A"].map(c => `<button type="button" class="sw${(A.cloth || "") === c ? " on" : ""}" data-cloth="${c}" style="--c:${c || clothOf(A.category)}" aria-label="${c ? "Cloth " + c : "Shelf colour"}"></button>`).join("")}</div>
         <label class="lbl" for="a-f">Cover photo (optional)</label><input id="a-f" type="file" accept="image/*">
         <div class="row"><button class="btn ink big">Shelve it</button><button type="button" class="btn ghost" data-areset>Clear</button></div>
@@ -74,9 +76,9 @@ export function acquire(el, { library, covers, ui, onShelved, toast, stacks }) {
   draw();
   const sync = () => {
     const v = id => f.querySelector(id).value;
-    Object.assign(A, { title: v("#a-t"), author: v("#a-a"), series: v("#a-s"), seriesIndex: v("#a-n"), pages: v("#a-p"), year: v("#a-y"), category: v("#a-c") });
+    Object.assign(A, { title: v("#a-t"), author: v("#a-a"), series: v("#a-s"), seriesIndex: v("#a-n"), pages: v("#a-p"), year: v("#a-y"), isbn: v("#a-i"), category: v("#a-c") });
     const nt = norm(A.title).replace(/[^a-z0-9]/g, "");
-    const dup = nt.length > 3 && library.all().find(b => norm(b.title).replace(/[^a-z0-9]/g, "") === nt);
+    const isbn = isbn13(A.isbn), dup = (isbn && library.all().find(b => isbnsOf(b).includes(isbn))) || (nt.length > 3 && library.all().find(b => norm(b.title).replace(/[^a-z0-9]/g, "") === nt));
     el.querySelector("#a-hint").innerHTML = dup ? `<p class="warn">“${esc(dup.title)}” is already here (${STATUS[dup.status]}). <button type="button" class="lnk" data-book="${esc(dup.id)}">Open it</button></p>` : "";
     draw();
   };
@@ -140,12 +142,13 @@ export function acquire(el, { library, covers, ui, onShelved, toast, stacks }) {
   f.addEventListener("submit", e => {
     e.preventDefault(); sync();
     const num = s => { const n = parseInt(s, 10); return isNaN(n) ? null : n; };
+    if (A.isbn.trim() && !isbn13(A.isbn)) { toast("That ISBN isn't right. Check the numbers, or leave it empty.", false); return f.querySelector("#a-i").focus(); }
     // still the book you picked: keep its catalogue IDs, and where each fact came from
     const R = A.record, same = R && R.title === A.title.trim() && R.author === A.author.trim();
     const now = { title: A.title.trim(), author: A.author.trim(), series: A.series.trim() || null, seriesIndex: A.seriesIndex.trim() || null, pages: num(A.pages), year: num(A.year) };
-    const known = !same ? {} : { ids: R.ids, ...(R.seriesIds && now.series === R.series ? { seriesIds: R.seriesIds } : {}),
-      from: Object.fromEntries(Object.entries(R.from).filter(([k]) => k in now && String(now[k]) === String(R[k]))) };
-    const r = library.act("add", null, { ...known, title: A.title, author: A.author, series: A.series.trim() || null, seriesIndex: A.seriesIndex.trim() || null, pages: num(A.pages), year: num(A.year), category: A.category, status: A.status, cloth: A.cloth || undefined, coverData: A.coverData || undefined, note: null });
+    const isbn = isbn13(A.isbn), known = !same ? {} : { ids: R.ids, ...(R.isbns ? { isbns: R.isbns } : {}), ...(R.seriesIds && now.series === R.series ? { seriesIds: R.seriesIds } : {}),
+      from: Object.fromEntries(Object.entries(R.from).filter(([k]) => (k === "isbns" && !isbn) || (k in now && String(now[k]) === String(R[k])))) };
+    const r = library.act("add", null, { ...known, ...(isbn ? { isbns: [isbn], from: { ...known.from, isbns: "you" } } : {}), title: A.title, author: A.author, series: A.series.trim() || null, seriesIndex: A.seriesIndex.trim() || null, pages: num(A.pages), year: num(A.year), category: A.category, status: A.status, cloth: A.cloth || undefined, coverData: A.coverData || undefined, note: null });
     toast(r.message, r.ok);
     if (r.ok) { ui.acq = null; onShelved(r.id); }
   });

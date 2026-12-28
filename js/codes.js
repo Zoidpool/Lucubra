@@ -16,8 +16,8 @@
 // }
 // Colours are OKLCH so each set of keys is evenly spaced in hue or lightness; a light colour gets dark lettering.
 
-import { ERAS, LENS, eraKey, lenKey } from "./query.js?v=59c37d5daa";
-import { ownKind } from "./library.js?v=59c37d5daa";
+import { ERAS, LENS, eraKey, lenKey } from "./query.js?v=8b8be10342";
+import { ownKind } from "./library.js?v=8b8be10342";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -51,8 +51,8 @@ export function createCodes({ yearOf, pagesOf }) {
     status: {
       label: "Status", phrase: "coloured by status",
       key: b => b.status,
-      keys: () => [["read", "Read"], ["reading", "Reading now"], ["to-read", "Up next"], ["recommended", "Wishlist"], ["dismissed", "Set aside"]],
-      colour: k => ({ read: C(0.5, 0.11, 150), reading: C(0.52, 0.18, 27), "to-read": C(0.72, 0.14, 78), recommended: C(0.48, 0.07, 245), dismissed: GREY }[k]),
+      keys: () => [["read", "Read"], ["reading", "Reading now"], ["to-read", "Up next"], ["recommended", "Wishlist"], ["dropped", "Dropped"], ["dismissed", "Not for me"]],
+      colour: k => ({ read: C(0.5, 0.11, 150), reading: C(0.52, 0.18, 27), "to-read": C(0.72, 0.14, 78), recommended: C(0.48, 0.07, 245), dropped: C(0.45, 0.1, 325), dismissed: GREY }[k]),
       filter: k => ({ s: k }),
     },
     stars: {
@@ -118,6 +118,7 @@ export function createCodes({ yearOf, pagesOf }) {
       { key: "reading", label: "Red ribbon: reading now", test: b => b.status === "reading" },
       { key: "next", label: "Paper band: up next", test: b => b.status === "to-read" },
       { key: "wish", label: "Dotted edge: wishlist", test: b => b.status === "recommended" },
+      { key: "dropped", label: "Torn band: dropped", test: b => b.status === "dropped" },
       { key: "stars", label: "Dots at the foot: my stars", test: b => b.rating > 0 },
       { key: "series", label: "Number: place in a series", test: b => !!b.series },
       { key: "fav", label: "Star at the head: favourite", test: b => !!b.favorite },
@@ -133,7 +134,7 @@ export function createCodes({ yearOf, pagesOf }) {
       return [
         b.favorite ? `<i class="m-fav" aria-hidden="true">✦</i>` : "",
         b.series && n ? `<i class="m-no" aria-hidden="true">${esc(String(b.seriesIndex).replace(/\.0$/, ""))}</i>` : "",
-        b.status === "to-read" ? `<i class="m-band" aria-hidden="true"></i>` : "",
+        b.status === "to-read" ? `<i class="m-band" aria-hidden="true"></i>` : b.status === "dropped" ? `<i class="m-band m-torn" aria-hidden="true"></i>` : "",
         b.status === "reading" ? `<i class="m-prog" aria-hidden="true" style="--p:${b.pages ? Math.min(100, Math.round(100 * (b.currentPage || 0) / b.pages)) : 0}%"></i>` : "",
         b.rating ? `<i class="m-stars" aria-hidden="true" style="--n:${Math.round(b.rating)}"></i>` : "",
       ].join("");

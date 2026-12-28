@@ -5,11 +5,12 @@
 //    the reading log, marginalia and a commonplace book, kin and colophon. Page turns animate a leaf.
 //  - Everything that changes data goes through library.act(); the reader repaints on every library change.
 //  - anchorFor(id) returns the shelf element to fly back to on close (or null).
-import { STATUS, COPIES, pace, finishedOn, ownFinish, hasRead, today, fmtFinished, finishDate, MONTHS } from "./library.js?v=59c37d5daa";
-import { LISTS } from "./taste.js?v=59c37d5daa";
-import { CATS } from "./covers.js?v=59c37d5daa";
-import { clock } from "./timer.js?v=59c37d5daa";
-import { input as starInput } from "./stars.js?v=59c37d5daa";
+import { STATUS, COPIES, pace, finishedOn, ownFinish, hasRead, today, fmtFinished, finishDate, MONTHS } from "./library.js?v=8b8be10342";
+import { isbn13, bookId } from "./identity.js?v=8b8be10342";
+import { LISTS } from "./taste.js?v=8b8be10342";
+import { CATS } from "./covers.js?v=8b8be10342";
+import { clock } from "./timer.js?v=8b8be10342";
+import { input as starInput } from "./stars.js?v=8b8be10342";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
@@ -91,21 +92,22 @@ export function createReader({ library, covers, tasteFor, sound, timer, toast, a
     const acts = {
       recommended: A("queue", "Add to Up next") + A("start", "Start reading", 1) + A("markRead", "I've read it", 1) + A("dismiss", "Not for me", 1),
       "to-read": A("start", b.putDown ? "Pick it up again" : "Start reading") + A("pin", b.priority ? "Unpin" : "Pin to the top", 1)
-        + (before(b) ? A("markRead", "I've read it again", 1) + A("keepRead", "Not reading it again", 1) : A("markRead", "I've read it", 1) + A("wishlist", "Back to wishlist", 1)),
+        + (before(b) ? A("markRead", "I've read it again", 1) + A("keepRead", "Not reading it again", 1) : A("markRead", "I've read it", 1) + A("wishlist", "Back to wishlist", 1)) + (b.putDown && !before(b) ? A("drop", "Drop it for good", 1) : ""),
       reading: `<button type="button" class="btn ink" data-r="finish">Finished it</button>` + `<button type="button" class="btn ghost" data-go="1">Log progress</button>`
-        + A("putDown", "Put it down for now", 1) + (b.beforeStart ? A("unstart", "Started by mistake", 1) : ""),
+        + A("putDown", "Put it down for now", 1) + (before(b) ? A("keepRead", "Not reading it again", 1) : A("drop", "Drop it", 1)) + (b.beforeStart ? A("unstart", "Started by mistake", 1) : ""),
       read: A("reread", "Read it again", 1),
-      dismissed: A("wishlist", "Restore to wishlist", 1),
+      dropped: A("start", "Pick it up again") + A("markRead", "I finished it", 1) + A("wishlist", "Back to wishlist", 1),
+      dismissed: A("wishlist", "Restore to wishlist", 1) + A("drop", "I started it, then stopped", 1),
     }[b.status] || "";
     const pct = b.pages && b.currentPage ? Math.min(100, Math.round(100 * b.currentPage / b.pages)) : 0;
-    const rated = hasRead(b) || b.status === "reading", times = before(b) + (b.status === "read");
+    const rated = hasRead(b) || b.status === "reading" || b.status === "dropped", times = before(b) + (b.status === "read");
     return `<div class="pg vd">
-      <p class="state"><span class="pill ${b.status}">${STATUS[b.status]}</span>${b.startedDate ? ` Started ${esc(fmtDay(b.startedDate))}.` : ""}${b.putDown ? ` Put down ${esc(fmtDay(b.putDown.date))}${b.putDown.page ? ` at page ${b.putDown.page}` : ""}.` : ""}${before(b) ? ` <button type="button" class="lnk" data-go="1" data-leaf="${b.status === "reading" ? 1 : 0}">Read ${often(times)}${b.status === "read" ? "" : " before"}</button>` : ""}</p>
+      <p class="state"><span class="pill ${b.status}">${STATUS[b.status]}</span>${b.startedDate ? ` Started ${esc(fmtDay(b.startedDate))}.` : ""}${b.putDown ? ` Put down ${esc(fmtDay(b.putDown.date))}${b.putDown.page ? ` at page ${b.putDown.page}` : ""}.` : ""}${b.dropped ? ` Stopped${b.dropped.date ? " " + esc(fmtDay(b.dropped.date)) : ""}${b.dropped.page ? ` at page ${esc(b.dropped.page)}` : ""}.` : ""}${before(b) ? ` <button type="button" class="lnk" data-go="1" data-leaf="${b.status === "reading" ? 1 : 0}">Read ${often(times)}${b.status === "read" ? "" : " before"}</button>` : ""}</p>
       ${b.status === "reading" ? `<div class="ribbon"><i style="width:${pct}%"></i></div><p class="hint">Page ${b.currentPage || 0}${b.pages ? ` of ${b.pages} (${pct}%)` : ""}</p>` : ""}
       <h3>Your verdict</h3>
       <div class="vrow">${rated ? stars(b.rating, "book") : `<p class="hint">Stars open once you've read it.</p>`}
         <button type="button" class="heart" data-act="favourite" aria-pressed="${!!b.favorite}" aria-label="${b.favorite ? "A favourite. Remove from favourites" : "Mark as a favourite"}" title="${b.favorite ? "A favourite" : "Mark as a favourite"}">${b.favorite ? "♥" : "♡"}</button></div>
-      ${hasRead(b) ? reacts(b.reaction, "data-react") : ""}
+      ${hasRead(b) || b.status === "dropped" ? reacts(b.reaction, "data-react") : ""}
       ${b.thoughts ? `<p class="hand quote">“${esc(b.thoughts)}”</p>` : ""}
       <div class="own" role="group" aria-label="Copies you own"><span class="own-l">On my shelves</span>${Object.entries(COPIES).map(([k, l]) =>
         `<button type="button" class="own-c" data-act="own" data-copy="${k}" aria-pressed="${(b.copies || []).includes(k)}">${l}</button>`).join("")}</div>
@@ -115,8 +117,8 @@ export function createReader({ library, covers, tasteFor, sound, timer, toast, a
 
   function logPage(b) {
     if (b.status !== "reading") {
-      return `<div class="pg"><h3>Reading log</h3><p class="hint">${b.status === "read" ? `Finished ${esc(fmtDay(ownFinish(b)) || "some time ago")}.` : "Start reading to keep a log of pages and sessions."}</p>${spark(b)}
-        ${b.status !== "read" ? `<button type="button" class="btn ink" data-act="start">Start reading</button>` : ""}${readsPart(b)}</div>`;
+      return `<div class="pg"><h3>Reading log</h3><p class="hint">${b.status === "read" ? `Finished ${esc(fmtDay(ownFinish(b)) || "some time ago")}.` : b.status === "dropped" ? `You stopped${b.dropped?.page ? ` at page ${esc(b.dropped.page)}` : ""}. Pick it up again and it carries on from there.` : "Start reading to keep a log of pages and sessions."}</p>${spark(b)}
+        ${b.status !== "read" ? `<button type="button" class="btn ink" data-act="start">${b.status === "dropped" ? "Pick it up again" : "Start reading"}</button>` : ""}${readsPart(b)}</div>`;
     }
     const p = pace(b), pct = b.pages ? Math.min(100, Math.round(100 * (b.currentPage || 0) / b.pages)) : 0;
     let eta = "";
@@ -188,6 +190,7 @@ export function createReader({ library, covers, tasteFor, sound, timer, toast, a
     <div class="two"><div><label class="lbl" for="e-s">Series</label><input id="e-s" value="${esc(b.series || "")}"></div><div><label class="lbl" for="e-n">No.</label><input id="e-n" value="${esc(b.seriesIndex || "")}"></div></div>
     <div class="two"><div><label class="lbl" for="e-y">Year</label><input id="e-y" type="number" value="${esc(covers.yearOf(b) ?? "")}"></div><div><label class="lbl" for="e-p">Pages</label><input id="e-p" type="number" min="1" value="${esc(covers.pagesOf(b) || "")}"></div></div>
     ${b.status === "read" ? `<div class="two fin3">${whenPick("e", b.finishedDate || "")}</div>` : ""}
+    <label class="lbl" for="e-i">ISBN</label><input id="e-i" value="${esc(bookId(b) || "")}" autocomplete="off" placeholder="On the back cover, above the barcode">
     <label class="lbl" for="e-c">Shelf</label><select id="e-c">${CATS.map(c => `<option${(b.category || "Other") === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
     <div class="row"><button class="btn ink">Save</button><span class="grow"></span><button type="button" class="btn ghost danger" data-r="delete">${confirmDel ? "Press again to remove" : "Remove book"}</button></div>
     <p class="hint">Cover from <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a> where one exists.</p></form>`;
@@ -355,6 +358,9 @@ export function createReader({ library, covers, tasteFor, sound, timer, toast, a
       if (f.querySelector("#e-fy")) {
         fields.finishedDate = finishDate(v("#e-fy"), v("#e-fm"), b.finishedDate);
       }
+      const typed = v("#e-i"), isbn = isbn13(typed);
+      if (typed && !isbn) { toast("That ISBN isn't right. Check the numbers, or leave it empty.", false); return f.querySelector("#e-i").focus(); }
+      if (isbn !== bookId(b)) fields.isbns = isbn ? [isbn] : [];
       act("edit", fields);
     }
     if (r === "finish-form") {

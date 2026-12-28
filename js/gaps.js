@@ -8,7 +8,7 @@
 
 const GAPS = ["year", "pages", "publisher", "isbns", "genres", "series", "language"];
 const NAMES = { year: "first published", pages: "pages", publisher: "publisher", isbns: "ISBN", genres: "genres", series: "series", language: "language" };
-const SRC = { openlibrary: "Open Library", wikidata: "Wikidata", google: "Google Books" };
+const SRC = { openlibrary: "Open Library", wikidata: "Wikidata", google: "Google Books", stacks: "the built-in list (Open Library)" };
 const LANGS = { en: "English", ro: "Romanian", fr: "French", de: "German", es: "Spanish", it: "Italian", ru: "Russian", pt: "Portuguese", pl: "Polish", ja: "Japanese" };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nameOf = n => String(n ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/^(the|a|an) /, "");

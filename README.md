@@ -35,7 +35,8 @@ Something broken, missing or confusing? [Tell me here](https://github.com/Zoidpo
 - `index.html`: the library
 - `wrapped.html`: the year in books, as story cards you can save as pictures
 - `js/`: the app (plain JavaScript modules, no build step)
-- `data/stacks.json`: a list of well-known books, authors and series, from Open Library and Wikidata (both CC0), used to suggest books and fill in details
+- `data/stacks.json`: a list of well-known books, authors and series, from [Open Library](https://openlibrary.org/developers/licensing) (its data is open for reuse) and Wikidata (CC0), used to suggest books and fill in details
+- `data/isbns.bin`: one ISBN for each of those books, from Open Library
 - `data/sample.json`: the sample library
 - `preview.png`: the picture shown when a link to the site is shared
 - `manifest.webmanifest`, `icons/`, `sw.js`: what makes it installable, and able to open without internet
@@ -45,6 +46,6 @@ See [PRIVACY.md](PRIVACY.md) for what, if anything, leaves your browser.
 
 ## Licence
 
-The code is under the [PolyForm Noncommercial License 1.0.0](LICENSE): you may use, change and share it for any noncommercial purpose (personal use, study, research, hobby projects, charities, schools). Commercial use needs permission. The fonts keep their own licence (SIL Open Font License), and the book data in `data/stacks.json` comes from Open Library and Wikidata (CC0).
+The code is under the [PolyForm Noncommercial License 1.0.0](LICENSE): you may use, change and share it for any noncommercial purpose (personal use, study, research, hobby projects, charities, schools). Commercial use needs permission. The fonts keep their own licence (SIL Open Font License), and the book data in `data/stacks.json` and `data/isbns.bin` comes from Open Library (open for reuse) and Wikidata (CC0).
 
 Not affiliated with Goodreads, StoryGraph, LibraryThing or Libib.

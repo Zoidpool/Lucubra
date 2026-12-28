@@ -11,9 +11,12 @@
 //    files, or this browser's storage); memoryStore below is for tests.
 //  - facts you change with "edit" are marked as yours (book.from[field] = "you"); "fill" sets facts found by the catalogue.
 
-import { FACTS } from "./records.js?v=59c37d5daa";
+import { FACTS } from "./records.js?v=8b8be10342";
+import { createIndex } from "./identity.js?v=8b8be10342";
 
-export const STATUS = { read: "Read", reading: "Reading", "to-read": "Up next", recommended: "Wishlist", dismissed: "Set aside" };
+// dropped: started, and not going to be finished (book.dropped: { date, page }, whatever is known). A book you mean to go back to is put down
+// (to-read, book.putDown). dismissed: a suggestion you turned down without starting it.
+export const STATUS = { read: "Read", reading: "Reading", "to-read": "Up next", recommended: "Wishlist", dropped: "Dropped", dismissed: "Not for me" };
 // the copies you own of a book (book.copies, a list; empty or missing = you don't own it): physical or digital
 export const COPIES = { print: "Print", ebook: "E-book", audio: "Audiobook" };
 export const ownedLine = b => (b.copies || []).filter(c => COPIES[c]).map(c => COPIES[c].toLowerCase()).join(", ").replace(/, ([^,]*)$/, " and $1");
@@ -129,9 +132,6 @@ export function pace(b) {
   return { perDay: per, daysLeft: left > 0 ? Math.ceil(left / per) : 0 };
 }
 
-// the same book under two spellings: its title without the subtitle, and the author's surname
-const sameBook = b => norm(String(b.title).split(/[:(]/)[0]).replace(/[^a-z0-9]+/g, " ").trim() + "|" + norm(String(b.author).split(/\s+/).pop()).replace(/[^a-z]/g, "");
-
 export function createLibrary(initial, store) {
   let books = initial.map(b => ({ lists: [], ...settled(b) }));
   const undoStack = [];
@@ -167,16 +167,16 @@ export function createLibrary(initial, store) {
     const was = b.status;
     if (s === "reading" && was !== "reading") {
       b.beforeStart = JSON.parse(JSON.stringify({ status: was, startedDate: b.startedDate ?? null, currentPage: b.currentPage ?? null,
-        progressLog: b.progressLog ?? null, putDown: b.putDown ?? null, priority: b.priority ?? null, priorityOrder: b.priorityOrder ?? null }));
+        progressLog: b.progressLog ?? null, putDown: b.putDown ?? null, dropped: b.dropped ?? null, priority: b.priority ?? null, priorityOrder: b.priorityOrder ?? null }));
     }
     // reading it again: the read you finished is filed first, so nothing of it is overwritten
     if ((s === "to-read" || s === "reading") && (was === "read" || (b.finishedDate && !STARTED.has(was)))) fileRead(b);
     // marked as read today and moved off again: a slip, not a read
-    if (was === "read" && (s === "recommended" || s === "dismissed") && b.finishedDate === today()) delete b.finishedDate;
+    if (was === "read" && (s === "recommended" || s === "dropped" || s === "dismissed") && b.finishedDate === today()) delete b.finishedDate;
     b.status = s;
     if (s !== "to-read") { b.priority = false; b.priorityOrder = null; }
     if (s === "reading" && was !== "reading") {
-      if (b.putDown) {
+      if (b.putDown || was === "dropped") {
         b.progressLog = b.progressLog || [];
         b.progressLog.push({ date: today(), page: b.currentPage || 0 });
         b.startedDate = b.startedDate || today();
@@ -188,6 +188,7 @@ export function createLibrary(initial, store) {
     }
     if (s !== "reading") delete b.beforeStart;
     delete b.putDown;
+    if (s !== "dropped") delete b.dropped;
     if (s === "read" && was !== "read" && !b.finishedDate) b.finishedDate = today();
   }
 
@@ -212,14 +213,24 @@ export function createLibrary(initial, store) {
     unstart(b) {
       const was = b.beforeStart;
       if (b.status !== "reading" || !was) return null;
-      for (const k of ["startedDate", "currentPage", "progressLog", "putDown", "priority", "priorityOrder"]) { if (was[k] == null) delete b[k]; else b[k] = was[k]; }
+      for (const k of ["startedDate", "currentPage", "progressLog", "putDown", "dropped", "priority", "priorityOrder"]) { if (was[k] == null) delete b[k]; else b[k] = was[k]; }
       b.status = was.status || "to-read";
       if (b.status === "read") unfileRead(b); // started straight from the read shelf
       delete b.beforeStart;
       return `“${short(b.title)}” is back where it was`;
     },
     wishlist(b) { setStatus(b, "recommended"); return `“${short(b.title)}” is back on the wishlist`; },
-    dismiss(b) { setStatus(b, "dismissed"); return `Set aside “${short(b.title)}”`; },
+    dismiss(b) { setStatus(b, "dismissed"); return `“${short(b.title)}” is marked not for me`; },
+    // giving up on it: when and at which page are kept. Dropping a reread leaves it the book you've read (keepRead)
+    drop(b) {
+      if (b.status === "dropped") return null;
+      if (finishedReads(b).length) return ACTIONS.keepRead(b);
+      const date = b.status === "reading" ? today() : b.status === "read" ? ownFinish(b) : b.putDown?.date, page = b.currentPage || 0; // unknown stays unknown
+      if (b.status === "read") delete b.finishedDate;
+      setStatus(b, "dropped");
+      if (date || page) b.dropped = { ...(date ? { date } : {}), ...(page ? { page } : {}) };
+      return `Dropped “${short(b.title)}”${page ? ` at page ${page}` : ""}`;
+    },
     markRead(b) { setStatus(b, "read"); return `“${short(b.title)}” shelved as read`; },
     reread(b) { setStatus(b, "to-read"); const f = finishedOn(b); return `“${short(b.title)}” is up next again. ${f ? `Your read from ${fmtFinished(f, "plain")}` : "Your first read"} is kept`; },
     // not reading it again after all: the last read is the book's own once more; pages already read this time stay on record
@@ -313,11 +324,11 @@ export function createLibrary(initial, store) {
       return { ok: true, id: b.id, message: `Shelved “${short(t)}”` };
     }
     if (action === "import") { // many new books (exports.js), one change, one undo; books you already have are left as they are
-      const key = sameBook, byKey = new Map(books.map(b => [key(b), b])), byIsbn = new Map(books.flatMap(b => (b.isbns || []).map(i => [i, b])));
+      const shelves = createIndex(books); // which of them you have already (identity.js)
       const fresh = [], gaps = []; // gaps: [your book, what the file knows] for books you have, when payload.fill
       for (const n of payload.books || []) {
         if (!n?.title?.trim() || !n?.author?.trim()) continue;
-        const have = byKey.get(key(n)) || (n.isbns || []).map(i => byIsbn.get(i)).find(Boolean);
+        const have = shelves.find(n)?.members[0];
         if (have) {
           // only what your copy is missing: a finish date on a book you've read, stars on a book with none, the copies you own when none is marked; never a change
           const add = {};
@@ -332,7 +343,7 @@ export function createLibrary(initial, store) {
           if (Object.keys(add).length) gaps.push([have, add]);
           continue;
         }
-        byKey.set(key(n), n); (n.isbns || []).forEach(i => byIsbn.set(i, n));
+        shelves.add(n);
         fresh.push(n);
       }
       const already = (payload.books || []).filter(n => n?.title?.trim() && n?.author?.trim()).length - fresh.length;
@@ -360,9 +371,9 @@ export function createLibrary(initial, store) {
     }
     if (action === "restore") { // a downloaded copy of a library (backup.js), one change, one undo
       const { mode = "add", dry = false } = payload, from = (payload.books || []).map(settled);
-      // two books are one if they share an id, a catalogue record, an ISBN, or a title and author
-      const marks = b => ["id " + b.id, "ref " + b.ref, "key " + sameBook(b), ...(b.isbns || []).map(i => "isbn " + i)].filter(m => !m.endsWith(" undefined"));
-      const known = list => { const s = new Set(list.flatMap(marks)); return b => marks(b).some(m => s.has(m)); };
+      // two books are one if they share an id, a catalogue record, or are the same book (identity.js)
+      const marks = b => ["id " + b.id, "ref " + b.ref].filter(m => !m.endsWith(" undefined"));
+      const known = list => { const s = new Set(list.flatMap(marks)), same = createIndex(list); return b => marks(b).some(m => s.has(m)) || !!same.find(b); };
       const here = known(books), there = known(from);
       const fresh = from.filter(b => !here(b)), gone = books.filter(b => !there(b));
       const same = JSON.stringify(books) === JSON.stringify(from.map(b => ({ lists: [], ...b })));

@@ -3,15 +3,15 @@
 //   result comes from query.run(); ui holds per-view settings (cover size, selection, expanded groups).
 //   highlight(ids) dims every other book on the stage (the key uses it); null clears it.
 //   Hovering or focusing a book on the shelf or the timeline shows a card with what its spine can't fit.
-import { createShelf } from "./shelf.js?v=59c37d5daa";
-import { STATUS, ownFinish, fmtFinished, ownedLine, ownedSay } from "./library.js?v=59c37d5daa";
-import { whose } from "./profile.js?v=59c37d5daa";
-import { createRoomViews } from "./roomviews.js?v=59c37d5daa";
-import { clothOf } from "./covers.js?v=59c37d5daa";
-import { sortOf } from "./query.js?v=59c37d5daa";
-import { estimate } from "./defer.js?v=59c37d5daa";
-import { layoutOf } from "./state.js?v=59c37d5daa";
-import { view as starView, input as starInput } from "./stars.js?v=59c37d5daa";
+import { createShelf } from "./shelf.js?v=8b8be10342";
+import { STATUS, ownFinish, fmtFinished, ownedLine, ownedSay } from "./library.js?v=8b8be10342";
+import { whose } from "./profile.js?v=8b8be10342";
+import { createRoomViews } from "./roomviews.js?v=8b8be10342";
+import { clothOf } from "./covers.js?v=8b8be10342";
+import { sortOf } from "./query.js?v=8b8be10342";
+import { estimate } from "./defer.js?v=8b8be10342";
+import { layoutOf } from "./state.js?v=8b8be10342";
+import { view as starView, input as starInput } from "./stars.js?v=8b8be10342";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yr = y => (y == null || y === "" ? "" : +y < 0 ? Math.abs(+y) + " BCE" : String(y));
@@ -94,7 +94,7 @@ export function createViews({ covers, onOpen, name = () => "" }) {
     const col = (k, l, cls = "") => { const on = so.key === k; return `<button type="button" class="ih ${cls}${on ? " on" : ""}" data-sort="${k}" aria-sort="${on ? (so.rev ? "descending" : "ascending") : "none"}" title="Sort by ${l.toLowerCase()}">${l}<i aria-hidden="true" class="${on && so.rev ? "up" : ""}"></i></button>`; };
     const headRow = `<div class="ihead${sel ? " sel" : ""}" role="group" aria-label="Sort the list">${sel ? "<span></span>" : ""}${col("title", "Title")}${col("author", "Author", "au")}${col("old", "Year", "yr")}${col("long", "Pages", "pp")}${col("rating", "Stars", "rs")}<span class="ss">${col("status", "Status")}${col("finished", "Finished")}</span></div>`;
     el.innerHTML = headRow + r.groups.map(g => `<section class="igroup">${head(g, g.books.length)}<div class="rows" role="list">${capped(g, ui).map(b => {
-      const rateable = b.status === "read" || b.status === "reading", f = ownFinish(b);
+      const rateable = ["read", "reading", "dropped"].includes(b.status), f = ownFinish(b);
       return `<div class="irow${pick.has(b.id) ? " picked" : ""}" role="listitem" tabindex="0" data-book="${esc(b.id)}" data-cue="${sel ? "Select" : "Open"}" style="${covers.paint(b)}">
         ${sel ? `<span class="tk" aria-hidden="true"></span>` : ""}
         <span class="ti"><b title="${esc(b.title)}">${esc(b.title)}</b><small><i class="tsw"></i>${esc(b.category || "Other")}${b.series ? `, ${esc(b.series)}${b.seriesIndex ? " " + esc(b.seriesIndex) : ""}` : ""}${b.favorite ? `, <span class="tfav">favourite</span>` : ""}${ownedLine(b) ? `, <span class="town">own: ${esc(ownedLine(b))}</span>` : ""}</small></span>

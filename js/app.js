@@ -1,30 +1,30 @@
 // App: loads the data, keeps the query in the address, and wires the sentence, the views and the tools together.
-import { createLibrary, today, STATUS, ownFinish, hasRead, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT, COPIES } from "./library.js?v=59c37d5daa";
-import { openLibrary, startOwnLibrary } from "./source.js?v=59c37d5daa";
-import { createPrefs } from "./prefs.js?v=59c37d5daa";
-import { SITE, siteLibrary } from "./site.js?v=59c37d5daa";
-import { createCatalogue, browserCache } from "./catalogue.js?v=59c37d5daa";
-import { createGaps } from "./gaps.js?v=59c37d5daa";
-import { createImporter } from "./importer.js?v=59c37d5daa";
-import { stacksInWorker } from "./stacks.js?v=59c37d5daa";
-import { entry as nameEntry } from "./name.js?v=59c37d5daa";
-import { makeTaste, pickWeighted } from "./taste.js?v=59c37d5daa";
-import { createCovers, clothOf } from "./covers.js?v=59c37d5daa";
-import { LISTS } from "./taste.js?v=59c37d5daa";
-import { createReader } from "./reader.js?v=59c37d5daa";
-import { sound } from "./sound.js?v=59c37d5daa";
-import { createTimer, clock } from "./timer.js?v=59c37d5daa";
-import { diary, acquire } from "./rooms.js?v=59c37d5daa";
-import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=59c37d5daa";
-import * as shelfArr from "./arrange.js?v=59c37d5daa";
-import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor, layoutOf } from "./state.js?v=59c37d5daa";
-import { createViews } from "./views.js?v=59c37d5daa";
-import { morph, snapshot } from "./flip.js?v=59c37d5daa";
-import { face } from "./shelf.js?v=59c37d5daa";
-import { startCursor } from "./cursor.js?v=59c37d5daa";
-import { createTriage } from "./triage.js?v=59c37d5daa";
-import { createProfile, cleanName, whose, copyDue, NAME_MAX } from "./profile.js?v=59c37d5daa";
-import { createInstall, inApp } from "./install.js?v=59c37d5daa";
+import { createLibrary, today, STATUS, ownFinish, hasRead, fmtFinished, finishDate, finishedIn, finishYears, MONTHS, MONTHS_SHORT, COPIES } from "./library.js?v=8b8be10342";
+import { openLibrary, startOwnLibrary } from "./source.js?v=8b8be10342";
+import { createPrefs } from "./prefs.js?v=8b8be10342";
+import { SITE, siteLibrary } from "./site.js?v=8b8be10342";
+import { createCatalogue, browserCache } from "./catalogue.js?v=8b8be10342";
+import { createGaps } from "./gaps.js?v=8b8be10342";
+import { createImporter } from "./importer.js?v=8b8be10342";
+import { stacksInWorker } from "./stacks.js?v=8b8be10342";
+import { entry as nameEntry } from "./name.js?v=8b8be10342";
+import { makeTaste, pickWeighted } from "./taste.js?v=8b8be10342";
+import { createCovers, clothOf } from "./covers.js?v=8b8be10342";
+import { LISTS } from "./taste.js?v=8b8be10342";
+import { createReader } from "./reader.js?v=8b8be10342";
+import { sound } from "./sound.js?v=8b8be10342";
+import { createTimer, clock } from "./timer.js?v=8b8be10342";
+import { diary, acquire } from "./rooms.js?v=8b8be10342";
+import { FACETS, OPTIONAL, GROUPS, SORTS, SORT_KEYS, VIEWS, MULTI, BAR, SECTIONS, vals, matches, toggle, sortOf, phrase, label, context, fromHash, toHash, run, and } from "./query.js?v=8b8be10342";
+import * as shelfArr from "./arrange.js?v=8b8be10342";
+import { next, PRESETS, applyPreset, whichView, ROOMS, roomOf as roomFor, layoutOf } from "./state.js?v=8b8be10342";
+import { createViews } from "./views.js?v=8b8be10342";
+import { morph, snapshot } from "./flip.js?v=8b8be10342";
+import { face } from "./shelf.js?v=8b8be10342";
+import { startCursor } from "./cursor.js?v=8b8be10342";
+import { createTriage } from "./triage.js?v=8b8be10342";
+import { createProfile, cleanName, whose, copyDue, NAME_MAX } from "./profile.js?v=8b8be10342";
+import { createInstall, inApp } from "./install.js?v=8b8be10342";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -46,7 +46,7 @@ const library = createLibrary(books, store);
 // or to put a downloaded copy back (backup.js)
 const importer = createImporter({ library, toast: (m, ok) => toast(m, ok), onDownload: () => downloadLibrary(), lastCopy: () => prefs.get("copied"), remember: src.remember, onDone: r => { if (r.name && !prefs.get("name")) setName(r.name); sheet.close(); setState({ s: "all", g: "shelf", o: "title" }); if (r.added && !r.restored) setTimeout(() => toast(`Added ${r.added} book${r.added === 1 ? "" : "s"}. Fill in the gaps can look up their missing details.`, true), 2600); } });
 // the catalogue keeps finished lookups in this browser; a Google Books key, if you set one, lets it ask Google too
-const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=59c37d5daa", location.href).href });
+const stacks = stacksInWorker({ url: new URL("data/stacks.json?v=38e245c048", location.href).href, isbns: new URL("data/isbns.bin?v=a50641a32e", location.href).href });
 const catalogue = createCatalogue({ cache: browserCache(), stacks, googleKey: prefs.get("google") || null });
 const gaps = createGaps({ library, catalogue, onChange: () => { if (sheetKind === "gaps") openSheet("gaps"); } });
 const covers = createCovers(meta, wiki);
@@ -388,7 +388,7 @@ const keyEl = $("#key");
 let keyPin = null; // { kind: "c" | "m", key }
 const MARK_ART = {
   read: `<i class="ks s-read"></i>`, reading: `<i class="ks s-reading"><i class="m-prog" style="--p:40%"></i></i>`, next: `<i class="ks s-to-read"><i class="m-band"></i></i>`,
-  wish: `<i class="ks s-recommended"></i>`, stars: `<i class="ks"><i class="m-stars" style="--n:4"></i></i>`, series: `<i class="ks"><i class="m-no">3</i></i>`,
+  wish: `<i class="ks s-recommended"></i>`, dropped: `<i class="ks s-dropped"><i class="m-band m-torn"></i></i>`, stars: `<i class="ks"><i class="m-stars" style="--n:4"></i></i>`, series: `<i class="ks"><i class="m-no">3</i></i>`,
   fav: `<i class="ks"><i class="m-fav">✦</i></i>`, old: `<i class="ks e-old"></i>`, classic: `<i class="ks e-classic"><i class="lbl"></i></i>`, print: `<i class="ks m-print"></i>`, both: `<i class="ks m-print m-both"></i>`, digital: `<i class="ks m-digital"></i>`,
 };
 function keyIds(kind, k) {
@@ -442,7 +442,7 @@ function bulkBar() {
   if (popFor === "own-copies") renderOwn(); // an Undo shows in the open menu
   requestAnimationFrame(liftToast);
   bar.innerHTML = `<span><b>${n}</b> chosen</span><button type="button" class="lnk" data-all>Choose all ${result.total}</button>${n ? `<button type="button" class="lnk" data-none>Clear</button>` : ""}
-    <span class="grow"></span>${[["queue", "Up next"], ["wishlist", "Wishlist"], ["markRead", "Mark read"], ["dismiss", "Not for me"]].map(([a, l]) => `<button type="button" class="btn ${a === "queue" ? "ink" : "ghost"}" data-bulk="${a}" ${n ? "" : "disabled"}>${l}</button>`).join("")}
+    <span class="grow"></span>${[["queue", "Up next"], ["wishlist", "Wishlist"], ["markRead", "Mark read"], ["drop", "Dropped"], ["dismiss", "Not for me"]].map(([a, l]) => `<button type="button" class="btn ${a === "queue" ? "ink" : "ghost"}" data-bulk="${a}" ${n ? "" : "disabled"}>${l}</button>`).join("")}
     <button type="button" class="btn ghost" data-bulkfin ${n && ui.picked.every(id => library.get(id)?.status === "read") ? "" : "disabled"} title="For books you've read">Set finish date</button>
     <button type="button" class="btn ghost" data-bulkown aria-haspopup="true" ${n ? "" : "disabled"}>Copies I own</button>`;
 }
@@ -534,7 +534,7 @@ sheet.addEventListener("close", () => { sheetKind = null; });
 function onShelved(id) {
   const b = library.get(id);
   sheet.close();
-  setState({ s: ["recommended", "to-read", "reading"].includes(b.status) ? b.status : "read", c: b.category, g: "none", o: "title", v: st.v === "time" ? "shelf" : st.v }, { fresh: true });
+  setState({ s: ["recommended", "to-read", "reading", "dropped"].includes(b.status) ? b.status : "read", c: b.category, g: "none", o: "title", v: st.v === "time" ? "shelf" : st.v }, { fresh: true });
   setTimeout(() => { const el = anchorFor(id); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); face(el); el.classList.add("arrive", "glow"); setTimeout(() => el.classList.remove("glow"), 2600); sound.play("thud"); } }, 250);
 }
 

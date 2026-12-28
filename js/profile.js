@@ -7,7 +7,7 @@
 //              (days as library.js's today() writes them; any of them may be missing)
 //            createProfile({ library, prefs, install, onName, onDownload, onRestore }) -> { render(el) }   the profile sheet
 //              install: install.js's, or null where there is nothing to install (the local app)
-import { hasRead, today, dayDiff, fmtFinished } from "./library.js?v=59c37d5daa";
+import { hasRead, today, dayDiff, fmtFinished } from "./library.js?v=8b8be10342";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const NAME_MAX = 24;
